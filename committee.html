@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="mr" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>कार्यकारिणी कमिटी | पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)</title>
+<meta name="description" content="पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) चे कार्यकारी मंडळ - अध्यक्ष मा. संजय कोंडिबा झोरे व सर्व १९ पदाधिकारी.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config={theme:{extend:{colors:{maroonDark:'#4A0707',maroon:'#6B0F0F',maroonLight:'#8B1818',gold:'#FACC15',goldDark:'#CA8A04',saffron:'#EA580C',cream:'#FBF0D9'},fontFamily:{marathi:['"Noto Sans Devanagari"','sans-serif'],english:['"Poppins"','sans-serif']}}}}
+</script>
+<style>
+body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;color:#2D1212}
+.banner-bg{background:radial-gradient(circle at top,#8B1818 0%,#5C0A0A 65%,#3B0505 100%)}
+.c-frame{border:3px solid #EAB308;background:linear-gradient(180deg,#FFF 0%,#FBF0D9 100%);box-shadow:0 6px 15px rgba(92,10,10,.18);transition:transform .25s ease}
+.c-frame:hover{transform:translateY(-4px)}
+.nameplate{background:linear-gradient(90deg,#4A0707 0%,#7A1212 50%,#4A0707 100%);border-top:2px solid #FACC15}
+</style>
+</head>
+<body class="antialiased selection:bg-saffron selection:text-white">
+
+<header class="sticky top-0 z-50 bg-maroonDark/95 backdrop-blur border-b-2 border-gold shadow-lg">
+<div class="max-w-7xl mx-auto px-3 sm:px-6 flex justify-between items-center h-16 sm:h-20">
+<a href="index.html" class="flex items-center space-x-2.5 min-w-0">
+<img src="https://raw.githubusercontent.com/shankarpatkare9/pachalpanchkroshidhangarsamaj/main/pachal.logo.png" onerror="this.onerror=null;this.src='pachal.logo.png'" alt="पाचल पंचक्रोशी धनगर समाज लोगो" class="w-11 h-11 sm:w-14 sm:h-14 rounded-full border-2 border-gold object-cover bg-maroon shrink-0">
+<div class="truncate">
+<span data-k="navTitle" class="block text-xs sm:text-base lg:text-lg font-extrabold text-gold truncate">पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)</span>
+<span data-k="navSub" class="block text-[10px] sm:text-xs text-amber-100/80 truncate">स्थापना - २०२३ | नोंदणी क्र. ११/२६</span>
+</div>
+</a>
+
+<div class="relative shrink-0">
+<button id="menu-toggle" onclick="toggleMenu()" aria-label="Menu" class="w-11 h-11 rounded-xl bg-maroon border-2 border-gold text-gold flex items-center justify-center text-xl hover:bg-maroonLight shadow-md transition">
+<i id="menu-icon" class="fas fa-bars"></i>
+</button>
+
+<div id="dropdown-menu" class="hidden absolute right-0 mt-3 w-64 rounded-2xl bg-maroonDark border-2 border-gold shadow-2xl overflow-hidden z-50">
+<div class="p-3 bg-maroon border-b border-gold/40">
+<button onclick="cycleLang()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-yellow-300 via-gold to-amber-500 text-maroonDark font-extrabold text-sm flex items-center justify-between shadow hover:brightness-105 transition">
+<span><i class="fas fa-globe mr-2"></i><span data-k="langLabel">भाषा: मराठी</span></span>
+<span class="text-xs bg-maroonDark text-gold px-2 py-0.5 rounded-full font-english" data-k="nextLangHint">English ↻</span>
+</button>
+</div>
+<nav class="py-2 font-english text-sm font-semibold">
+<a href="index.html" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-home w-6 text-gold/80"></i><span data-k="mHome">मुख्य पान (Home)</span></a>
+<a href="about.html" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-info-circle w-6 text-gold/80"></i><span data-k="mAbout">परिचय व उद्दिष्टे</span></a>
+<a href="committee.html" class="flex items-center px-4 py-2.5 bg-maroon/80 text-gold border-l-4 border-gold"><i class="fas fa-users w-6"></i><span data-k="mComm">कार्यकारिणी कमिटी</span></a>
+<a href="members.html" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-handshake w-6 text-gold/80"></i><span data-k="mMem">सभासद सहभाग</span></a>
+<a href="events.html" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-calendar-alt w-6 text-gold/80"></i><span data-k="mEv">प्रमुख उपक्रम</span></a>
+<a href="gallery.html" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-images w-6 text-gold/80"></i><span data-k="mGal">फोटो गॅलरी</span></a>
+<a href="notice.html" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-bullhorn w-6 text-gold/80"></i><span data-k="mNot">महत्त्वाच्या सूचना</span></a>
+<a href="contact.html" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-phone-alt w-6 text-gold/80"></i><span data-k="mCon">संपर्क (Contact Us)</span></a>
+</nav>
+</div>
+</div>
+</div>
+</header>
+
+<section class="banner-bg text-white py-12 text-center border-b-4 border-gold">
+<div class="max-w-5xl mx-auto px-4">
+<span class="text-gold font-bold uppercase text-xs sm:text-sm tracking-widest font-english">Executive Committee</span>
+<h1 data-k="cTitle" class="text-3xl sm:text-5xl font-extrabold text-gold mt-2">❖ कार्यकारिणी कमिटी ❖</h1>
+<p data-k="cSub" class="text-amber-100 text-base sm:text-lg mt-2">पाचल पंचक्रोशी धनगर समाज संस्था - कार्यकारी मंडळ (१९ पदाधिकारी)</p>
+</div>
+</section>
+
+<section class="py-14 bg-gradient-to-b from-cream to-amber-100/70 border-b border-amber-200">
+<div class="max-w-7xl mx-auto px-4 sm:px-6">
+<div id="c-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6"></div>
+</div>
+</section>
+
+<footer class="banner-bg text-white pt-12 pb-8 border-t-4 border-gold">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 text-center">
+<p data-k="fAddress" class="text-amber-100 text-sm sm:text-base mb-3">पत्ता: पाचल विद्यानगर, ता. राजापूर, जि. रत्नागिरी, महाराष्ट्र | संपर्क: +91 94211 24210</p>
+<div class="flex justify-center space-x-5 mb-5 text-xl">
+<a href="https://wa.me/919421124210" target="_blank" class="text-green-400 hover:scale-110 transition"><i class="fab fa-whatsapp"></i></a>
+<a href="https://www.instagram.com/pachalpanchkroshidhangarsamaj" target="_blank" class="text-pink-400 hover:scale-110 transition"><i class="fab fa-instagram"></i></a>
+<a href="https://www.youtube.com/@PachalPanchkroshDhangarSamaj" target="_blank" class="text-red-500 hover:scale-110 transition"><i class="fab fa-youtube"></i></a>
+<a href="mailto:Pachalpanchkroshidhanagarsamaj@gmail.com" class="text-gold hover:scale-110 transition"><i class="fas fa-envelope"></i></a>
+</div>
+<p class="text-2xl font-extrabold text-gold mb-2">❖ हर हर चांगभल ❖</p>
+<p data-k="fCopy" class="text-xs sm:text-sm text-amber-200">© २०२६ पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) | नोंदणी क्रमांक - ११/२६. सर्व हक्क राखीव.</p>
+</div>
+</footer>
+
+<a href="https://wa.me/919421124210" target="_blank" aria-label="WhatsApp" class="fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full bg-green-600 text-white flex items-center justify-center text-3xl shadow-2xl hover:bg-green-500 transition"><i class="fab fa-whatsapp"></i></a>
+
+<script>
+const order=['mr','en','hi'];
+const T={
+mr:{langLabel:"भाषा: मराठी",nextLangHint:"English ↻",navTitle:"पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)",navSub:"स्थापना - २०२३ | नोंदणी क्र. ११/२६",mHome:"मुख्य पान (Home)",mAbout:"परिचय व उद्दिष्टे",mComm:"कार्यकारिणी कमिटी",mMem:"सभासद सहभाग",mEv:"प्रमुख उपक्रम",mGal:"फोटो गॅलरी",mNot:"महत्त्वाच्या सूचना",mCon:"संपर्क (Contact Us)",cTitle:"❖ कार्यकारिणी कमिटी ❖",cSub:"पाचल पंचक्रोशी धनगर समाज संस्था - कार्यकारी मंडळ (१९ पदाधिकारी)",fAddress:"पत्ता: पाचल विद्यानगर, ता. राजापूर, जि. रत्नागिरी, महाराष्ट्र | संपर्क: +91 94211 24210",fCopy:"© २०२६ पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) | नोंदणी क्रमांक - ११/२६. सर्व हक्क राखीव."},
+en:{langLabel:"Language: English",nextLangHint:"हिंदी ↻",navTitle:"Pachal Panchkroshi Dhangar Samaj (Regd.)",navSub:"Est. - 2023 | Reg. No. 11/26",mHome:"Home",mAbout:"About Us",mComm:"Committee",mMem:"Members",mEv:"Events",mGal:"Gallery",mNot:"Notice",mCon:"Contact Us",cTitle:"❖ Executive Committee ❖",cSub:"Pachal Panchkroshi Dhangar Samaj Sanstha - Executive Board (19 Office Bearers)",fAddress:"Address: Pachal Vidyanagar, Tal. Rajapur, Dist. Ratnagiri, Maharashtra | Contact: +91 94211 24210",fCopy:"© 2026 Pachal Panchkroshi Dhangar Samaj (Regd. Sanstha) | Reg. No. - 11/26. All Rights Reserved."},
+hi:{langLabel:"भाषा: हिंदी",nextLangHint:"मराठी ↻",navTitle:"पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)",navSub:"स्थापना - २०२३ | पंजीकरण क्र. ११/२६",mHome:"मुख्य पृष्ठ (Home)",mAbout:"परिचय व उद्देश्य",mComm:"कार्यकारिणी समिति",mMem:"सदस्य सहभागिता",mEv:"प्रमुख कार्यक्रम",mGal:"फोटो गैलरी",mNot:"महत्वपूर्ण सूचनाएं",mCon:"संपर्क (Contact Us)",cTitle:"❖ कार्यकारिणी समिति ❖",cSub:"पाचल पंचक्रोशी धनगर समाज संस्था - कार्यकारी मंडल (१९ पदाधिकारी)",fAddress:"पता: पाचल विद्यानगर, तहसील राजापुर, जिला रत्नागिरी, महाराष्ट्र | संपर्क: +91 94211 24210",fCopy:"© २०२६ पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) | पंजीकरण क्रमांक - ११/२६. सर्वाधिकार सुरक्षित।"}
+};
+const C=[
+["१","1","संजय कोंडिबा झोरे","Sanjay Kondiba Zore","अध्यक्ष","अध्यक्ष","President"],
+["२","2","नावजी एकनाथ माने","Navaji Eknath Mane","उपाध्यक्ष","उपाध्यक्ष","Vice President"],
+["३","3","मनोहर रामचंद्र कोकरे","Manohar Ramchandra Kokare","सचिव","सचिव","Secretary"],
+["४","4","विश्वनाथ लक्ष्मण कोकरे","Vishwanath Laxman Kokare","उपसचिव","उपसचिव","Joint Secretary"],
+["५","5","जयेश आर. माने","Jayesh R. Mane","खजिनदार","कोषाध्यक्ष","Treasurer"],
+["६","6","दत्ताराम विठ्ठल शेळके","Dattaram Vitthal Shelke","उपखजिंदार","उप कोषाध्यक्ष","Joint Treasurer"],
+["७","7","तुषार राया शिंदे","Tushar Raya Shinde","कार्याध्यक्ष","कार्याध्यक्ष","Working President"],
+["८","8","सुरेश पांडुरंग शिंदे","Suresh Pandurang Shinde","उप कार्याध्यक्ष","उप कार्याध्यक्ष","Deputy Working President"],
+["९","9","शंकर धाकू पटकारे","Shankar Dhaku Patkare","भवन समिती अध्यक्ष","भवन समिति अध्यक्ष","Bhavan Committee Chairman"],
+["१०","10","गणेश गंगाराम गोरे","Ganesh Gangaram Gore","क्रीडा समिती अध्यक्ष","खेल समिति अध्यक्ष","Sports Committee Chairman"],
+["११","11","पांडुरंग बमू गोरे","Pandurang Bamu Gore","सामाजिक समिती अध्यक्ष","सामाजिक समिति अध्यक्ष","Social Committee Chairman"],
+["१२","12","अपेक्षा पांडुरंग गोरे","Apeksha Pandurang Gore","महिला समिती अध्यक्ष","महिला समिति अध्यक्ष","Women's Committee Chairperson"],
+["१३","13","रामचंद्र शाहू माने","Ramchandra Shahu Mane","सल्लागार","सलाहकार","Advisor"],
+["१४","14","प्रकाश कोंडिबा झोरे","Prakash Kondiba Zore","ज्येष्ठ सल्लागार","वरिष्ठ सलाहकार","Senior Advisor"],
+["१५","15","गंगाराम पांडुरंग शिंदे","Gangaram Pandurang Shinde","लेखा परीक्षक","लेखा परीक्षक","Auditor"],
+["१६","16","जनार्दन नवनाथ झोरे","Janardan Navnath Zore","समन्वयक","समन्वयक","Coordinator"],
+["१७","17","सुनील काळू झोरे","Sunil Kalu Zore","सदस्य","सदस्य","Member"],
+["१८","18","संजय तुकाराम जांगळे","Sanjay Tukaram Jangle","सदस्य","सदस्य","Member"],
+["१९","19","गंगाजी बाबू गोरे","Gangaji Babu Gore","सदस्य","सदस्य","Member"]
+];
+let cur=localStorage.getItem('ppds_lang')||'mr';
+function applyLang(l){
+cur=l;localStorage.setItem('ppds_lang',l);document.documentElement.lang=l;
+const d=T[l];document.querySelectorAll('[data-k]').forEach(e=>{if(d[e.dataset.k])e.textContent=d[e.dataset.k]});
+const ni=l==='en'?1:0,ri=l==='mr'?4:l==='hi'?5:6;
+document.getElementById('c-grid').innerHTML=C.map(m=>`<div class="c-frame rounded-2xl overflow-hidden flex flex-col justify-between"><div class="pt-5 pb-4 px-3 flex flex-col items-center relative"><span class="absolute top-2 left-2.5 text-xs font-bold text-maroon bg-amber-100 px-2 py-0.5 rounded-full border border-amber-300">${l==='en'?m[1]:m[0]}</span><div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-amber-100 to-amber-200 border-2 border-goldDark flex items-center justify-center text-maroon"><i class="fas fa-user text-3xl sm:text-4xl"></i></div></div><div class="nameplate px-2.5 py-3 text-center"><h3 class="text-gold font-bold text-sm sm:text-base leading-snug">${m[2+ni]}</h3><p class="text-amber-100 text-xs sm:text-sm font-medium mt-1">${m[ri]}</p></div></div>`).join('');
+}
+function cycleLang(){const next=order[(order.indexOf(cur)+1)%order.length];applyLang(next)}
+function toggleMenu(){const m=document.getElementById('dropdown-menu'),i=document.getElementById('menu-icon');m.classList.toggle('hidden');i.className=m.classList.contains('hidden')?'fas fa-bars':'fas fa-times'}
+document.addEventListener('click',e=>{const m=document.getElementById('dropdown-menu'),b=document.getElementById('menu-toggle');if(!m.contains(e.target)&&!b.contains(e.target)){m.classList.add('hidden');document.getElementById('menu-icon').className='fas fa-bars'}});
+applyLang(cur);
+</script>
+</body>
+</html>
