@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+</html><!DOCTYPE html>
 <html lang="mr" class="scroll-smooth">
 <head>
 <meta charset="UTF-8">
@@ -17,61 +17,53 @@ tailwind.config={theme:{extend:{colors:{maroonDark:'#4A0707',maroon:'#6B0F0F',ma
 body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;color:#2D1212}
 .gold-text{background:linear-gradient(to bottom,#FEF08A,#FACC15,#D97706);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .banner-bg{background:radial-gradient(circle at top,#8B1818 0%,#5C0A0A 65%,#3B0505 100%)}
-.gold-card{border:3px solid #FACC15;box-shadow:0 8px 20px rgba(92,10,10,.15)}
-.c-frame{border:3px solid #EAB308;background:linear-gradient(180deg,#FFF 0%,#FBF0D9 100%);box-shadow:0 6px 15px rgba(92,10,10,.18);transition:transform .25s ease}
-.c-frame:hover{transform:translateY(-4px)}
-.nameplate{background:linear-gradient(90deg,#4A0707 0%,#7A1212 50%,#4A0707 100%);border-top:2px solid #FACC15}
-.no-scroll::-webkit-scrollbar{display:none}.no-scroll{-ms-overflow-style:none;scrollbar-width:none}
-.l-btn.active{background:#FACC15;color:#4A0707;font-weight:800}
+.gold-card{border:3px solid #FACC15;box-shadow:0 8px 20px rgba(92,10,10,.15);transition:transform .25s ease,box-shadow .25s ease}
+.gold-card:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(92,10,10,.22)}
 </style>
 </head>
 <body class="antialiased selection:bg-saffron selection:text-white">
 
 <header class="sticky top-0 z-50 bg-maroonDark/95 backdrop-blur border-b-2 border-gold shadow-lg">
-<div class="max-w-7xl mx-auto px-3 sm:px-6 flex justify-between items-center h-16 sm:h-20 gap-2">
-<a href="#home" class="flex items-center space-x-2.5 min-w-0">
-<img src="https://raw.githubusercontent.com/shankarpatkare9/pachalpanchkroshidhangarsamaj/main/pachal.logo.png" onerror="this.onerror=null;this.src='pachal.logo.png'" alt="पाचल पंचक्रोशी धनगर समाज लोगो" class="w-10 h-10 sm:w-14 sm:h-14 rounded-full border-2 border-gold object-cover bg-maroon shrink-0">
+<div class="max-w-7xl mx-auto px-3 sm:px-6 flex justify-between items-center h-16 sm:h-20">
+<a href="index.html" class="flex items-center space-x-2.5 min-w-0">
+<img src="https://raw.githubusercontent.com/shankarpatkare9/pachalpanchkroshidhangarsamaj/main/pachal.logo.png" onerror="this.onerror=null;this.src='pachal.logo.png'" alt="पाचल पंचक्रोशी धनगर समाज लोगो" class="w-11 h-11 sm:w-14 sm:h-14 rounded-full border-2 border-gold object-cover bg-maroon shrink-0">
 <div class="truncate">
 <span data-k="navTitle" class="block text-xs sm:text-base lg:text-lg font-extrabold text-gold truncate">पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)</span>
 <span data-k="navSub" class="block text-[10px] sm:text-xs text-amber-100/80 truncate">स्थापना - २०२३ | नोंदणी क्र. ११/२६</span>
 </div>
 </a>
-<div class="hidden xl:flex items-center space-x-1 font-english text-xs font-semibold">
-<a href="#home" data-k="mHome" class="px-2.5 py-2 text-amber-100 hover:text-gold">Home</a>
-<a href="#about" data-k="mAbout" class="px-2.5 py-2 text-amber-100 hover:text-gold">About Us</a>
-<a href="#committee" data-k="mComm" class="px-2.5 py-2 text-amber-100 hover:text-gold">Committee</a>
-<a href="#members" data-k="mMem" class="px-2.5 py-2 text-amber-100 hover:text-gold">Members</a>
-<a href="#events" data-k="mEv" class="px-2.5 py-2 text-amber-100 hover:text-gold">Events</a>
-<a href="#gallery" data-k="mGal" class="px-2.5 py-2 text-amber-100 hover:text-gold">Gallery</a>
-<a href="#notice" data-k="mNot" class="px-2.5 py-2 text-amber-100 hover:text-gold">Notice</a>
-<a href="#contact" data-k="mCon" class="px-3 py-2 rounded-full bg-saffron text-white">Contact Us</a>
-<div class="ml-3 flex bg-maroon border border-gold/60 rounded-full p-0.5 text-xs">
-<button onclick="setLang('mr')" data-l="mr" class="l-btn active px-2.5 py-1 rounded-full text-amber-100">मराठी</button>
-<button onclick="setLang('hi')" data-l="hi" class="l-btn px-2.5 py-1 rounded-full text-amber-100">हिंदी</button>
-<button onclick="setLang('en')" data-l="en" class="l-btn px-2.5 py-1 rounded-full text-amber-100">EN</button>
+
+<div class="relative shrink-0">
+<button id="menu-toggle" onclick="toggleMenu()" aria-label="Menu" class="w-11 h-11 rounded-xl bg-maroon border-2 border-gold text-gold flex items-center justify-center text-xl hover:bg-maroonLight shadow-md transition">
+<i id="menu-icon" class="fas fa-bars"></i>
+</button>
+
+<div id="dropdown-menu" class="hidden absolute right-0 mt-3 w-64 rounded-2xl bg-maroonDark border-2 border-gold shadow-2xl overflow-hidden z-50">
+<div class="p-3 bg-maroon border-b border-gold/40">
+<button onclick="cycleLang()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-yellow-300 via-gold to-amber-500 text-maroonDark font-extrabold text-sm flex items-center justify-between shadow hover:brightness-105 transition">
+<span><i class="fas fa-globe mr-2"></i><span data-k="langLabel">भाषा: मराठी</span></span>
+<span class="text-xs bg-maroonDark text-gold px-2 py-0.5 rounded-full font-english" data-k="nextLangHint">English ↻</span>
+</button>
 </div>
-</div>
-<div class="flex xl:hidden bg-maroon border border-gold/60 rounded-full p-0.5 text-[11px] shrink-0">
-<button onclick="setLang('mr')" data-l="mr" class="l-btn active px-2 py-1 rounded-full text-amber-100">मराठी</button>
-<button onclick="setLang('hi')" data-l="hi" class="l-btn px-2 py-1 rounded-full text-amber-100">हिंदी</button>
-<button onclick="setLang('en')" data-l="en" class="l-btn px-2 py-1 rounded-full text-amber-100">EN</button>
-</div>
-</div>
-<nav class="xl:hidden bg-maroon border-t border-gold/30 px-3 py-2 flex items-center space-x-2 overflow-x-auto no-scroll font-english text-xs font-semibold whitespace-nowrap">
-<a href="#home" data-k="mHome" class="px-3 py-1.5 rounded-full bg-maroonDark text-gold border border-gold/40">Home</a>
-<a href="#about" data-k="mAbout" class="px-3 py-1.5 rounded-full bg-maroonDark text-amber-100 border border-gold/30">About Us</a>
-<a href="#committee" data-k="mComm" class="px-3 py-1.5 rounded-full bg-maroonDark text-amber-100 border border-gold/30">Committee</a>
-<a href="#members" data-k="mMem" class="px-3 py-1.5 rounded-full bg-maroonDark text-amber-100 border border-gold/30">Members</a>
-<a href="#events" data-k="mEv" class="px-3 py-1.5 rounded-full bg-maroonDark text-amber-100 border border-gold/30">Events</a>
-<a href="#gallery" data-k="mGal" class="px-3 py-1.5 rounded-full bg-maroonDark text-amber-100 border border-gold/30">Gallery</a>
-<a href="#notice" data-k="mNot" class="px-3 py-1.5 rounded-full bg-maroonDark text-amber-100 border border-gold/30">Notice</a>
-<a href="#contact" data-k="mCon" class="px-3 py-1.5 rounded-full bg-saffron text-white">Contact Us</a>
+<nav class="py-2 font-english text-sm font-semibold">
+<a href="index.html" class="flex items-center px-4 py-2.5 bg-maroon/80 text-gold border-l-4 border-gold"><i class="fas fa-home w-6"></i><span data-k="mHome">मुख्य पान (Home)</span></a>
+<a href="about.html" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-info-circle w-6 text-gold/80"></i><span data-k="mAbout">परिचय व उद्दिष्टे</span></a>
+<a href="committee.html" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-users w-6 text-gold/80"></i><span data-k="mComm">कार्यकारिणी कमिटी</span></a>
+<a href="members.html" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-handshake w-6 text-gold/80"></i><span data-k="mMem">सभासद सहभाग</span></a>
+<a href="events.html" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-calendar-alt w-6 text-gold/80"></i><span data-k="mEv">प्रमुख उपक्रम</span></a>
+<a href="gallery.html" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-images w-6 text-gold/80"></i><span data-k="mGal">फोटो गॅलरी</span></a>
+<a href="notice.html" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-bullhorn w-6 text-gold/80"></i><span data-k="mNot">महत्त्वाच्या सूचना</span></a>
+<a href="contact.html" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-phone-alt w-6 text-gold/80"></i><span data-k="mCon">संपर्क (Contact Us)</span></a>
 </nav>
+</div>
+</div>
+</div>
 </header>
 
-<section id="home" class="banner-bg text-white border-b-4 border-gold">
-<div class="max-w-6xl mx-auto px-4 py-12 sm:py-20 text-center">
-<div data-k="hBless" class="inline-block px-4 py-1.5 rounded-full bg-maroonDark/80 border border-gold/60 text-gold text-xs sm:text-base font-bold mb-6">॥ श्री संत बाळूमामा प्रसन्न ॥ • ॥ पुण्यश्लोक राजमाता अहिल्यादेवी होळकर ॥</div>
+<section class="banner-bg text-white border-b-4 border-gold relative overflow-hidden">
+<div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image:radial-gradient(#FACC15 1.5px,transparent 1.5px);background-size:28px 28px"></div>
+<div class="max-w-6xl mx-auto px-4 py-14 sm:py-20 text-center relative z-10">
+<div data-k="hBless" class="inline-block px-4 py-1.5 rounded-full bg-maroonDark/80 border border-gold/60 text-gold text-xs sm:text-base font-bold mb-6 shadow">॥ श्री संत बाळूमामा प्रसन्न ॥ • ॥ पुण्यश्लोक राजमाता अहिल्यादेवी होळकर ॥</div>
 <div class="flex justify-center mb-6">
 <div class="p-1.5 rounded-full bg-gradient-to-b from-yellow-300 via-gold to-amber-600 shadow-2xl">
 <img src="https://raw.githubusercontent.com/shankarpatkare9/pachalpanchkroshidhangarsamaj/main/pachal.logo.png" onerror="this.onerror=null;this.src='pachal.logo.png'" alt="पाचल पंचक्रोशी धनगर समाज लोगो" class="w-36 h-36 sm:w-44 sm:h-44 rounded-full object-cover bg-maroonDark">
@@ -79,219 +71,113 @@ body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;
 </div>
 <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold mb-3">
 <span data-k="hTitle" class="gold-text">पाचल पंचक्रोशी धनगर समाज</span>
-<span data-k="hReg" class="block sm:inline text-lg sm:text-2xl font-semibold text-amber-200">(रजि. संस्था)</span>
+<span data-k="hReg" class="block sm:inline text-lg sm:text-2xl font-semibold text-amber-200 mt-1 sm:mt-0">(रजि. संस्था)</span>
 </h1>
 <p data-k="hMotto" class="text-xl sm:text-3xl font-bold text-amber-100 mt-4 mb-6">“सह्याद्रीच्या कुशीतून अथांग समुद्रापर्यंत”</p>
 <div class="flex flex-wrap justify-center gap-3 text-sm sm:text-base font-semibold mb-8">
 <span class="px-4 py-2 rounded-lg bg-maroonDark/90 border border-gold/50 text-gold"><i class="fas fa-calendar-check mr-2"></i><span data-k="bEst">स्थापना - २०२३</span></span>
 <span class="px-4 py-2 rounded-lg bg-maroonDark/90 border border-gold/50 text-gold"><i class="fas fa-file-signature mr-2"></i><span data-k="bReg">नोंदणी क्रमांक - ११/२६</span></span>
-<span data-k="bChant" class="px-4 py-2 rounded-lg bg-saffron text-white">🚩 हर हर चांगभल 🚩</span>
+<span data-k="bChant" class="px-4 py-2 rounded-lg bg-saffron text-white shadow">🚩 हर हर चांगभल 🚩</span>
 </div>
 <div class="flex flex-wrap justify-center gap-4">
-<a href="#committee" class="px-6 py-3 rounded-full bg-gold text-maroonDark font-extrabold hover:bg-yellow-300 shadow-lg"><i class="fas fa-users mr-2"></i><span data-k="btnComm">कार्यकारिणी कमिटी पहा</span></a>
-<a href="https://wa.me/919421124210" target="_blank" class="px-6 py-3 rounded-full bg-green-600 text-white font-bold hover:bg-green-500 shadow-lg"><i class="fab fa-whatsapp mr-2 text-lg"></i><span data-k="btnCon">थेट संपर्क साधा</span></a>
+<a href="committee.html" class="px-7 py-3.5 rounded-full bg-gold text-maroonDark font-extrabold hover:bg-yellow-300 shadow-lg transition"><i class="fas fa-users mr-2"></i><span data-k="btnComm">कार्यकारिणी कमिटी पहा</span></a>
+<a href="https://wa.me/919421124210" target="_blank" class="px-7 py-3.5 rounded-full bg-green-600 text-white font-bold hover:bg-green-500 shadow-lg transition"><i class="fab fa-whatsapp mr-2 text-lg"></i><span data-k="btnCon">थेट संपर्क साधा</span></a>
 </div>
 </div>
 </section>
 
-<section id="about" class="py-14 bg-cream/60 border-b border-amber-200">
+<section class="py-14 bg-cream/70 border-b border-amber-200">
 <div class="max-w-7xl mx-auto px-4 sm:px-6">
 <div class="text-center mb-10">
-<span class="text-saffron font-bold uppercase text-sm font-english">About Us</span>
-<h2 data-k="abHead" class="text-3xl sm:text-4xl font-extrabold text-maroon mt-1">संस्थेची रचना व उद्दिष्टे</h2>
+<span data-k="hiTag" class="text-saffron font-bold uppercase text-sm tracking-wider">संस्थेची ओळख</span>
+<h2 data-k="hiTitle" class="text-3xl sm:text-4xl font-extrabold text-maroon mt-1">पाचल पंचक्रोशीची एकजूट व संकल्प</h2>
 <div class="w-24 h-1.5 bg-gradient-to-r from-maroon via-saffron to-gold mx-auto mt-3 rounded-full"></div>
 </div>
-<div class="bg-white rounded-2xl p-6 sm:p-8 gold-card mb-10">
-<h3 data-k="stTitle" class="text-xl sm:text-2xl font-bold text-maroon mb-4"><i class="fas fa-map-marked-alt mr-2 text-saffron"></i>संस्थेची रचना व कार्यक्षेत्र (“पाचल पंचक्रोशी”)</h3>
-<p data-k="stDesc" class="text-gray-800 text-base sm:text-lg leading-relaxed mb-5">“पाचल पंचक्रोशी” म्हणजे पाचल ही प्रमुख बाजारपेठ मानून आर्थिक, सामाजिक, सांस्कृतिक, शैक्षणिक, धार्मिक तसेच दैनंदिन व्यवहारांसाठी व बाजारहाटासाठी पाचलवर अवलंबून असलेल्या गावे, वाड्या व वस्त्यांचा भौगोलिक परिसर होय.</p>
-<div class="bg-cream/80 rounded-xl p-5 border border-amber-300 mb-5">
-<h4 data-k="vHead" class="font-bold text-maroon mb-3 text-base sm:text-lg">समाविष्ट गावे व परिसर:</h4>
-<div id="v-list" class="flex flex-wrap gap-2"></div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="bg-white rounded-2xl p-6 gold-card text-center">
+<div class="w-14 h-14 rounded-full bg-maroon text-gold flex items-center justify-center text-2xl mx-auto mb-4 shadow"><i class="fas fa-map-marked-alt"></i></div>
+<h3 data-k="c1t" class="text-xl font-bold text-maroon mb-2">१९ गावांचा कार्यविस्तार</h3>
+<p data-k="c1d" class="text-gray-700 text-sm leading-relaxed">पाचल मुख्य बाजारपेठेभोवती एकत्र आलेली पंचक्रोशीतील १९ गावे व वाड्या-वस्त्यांची भक्कम सामाजिक एकजूट.</p>
 </div>
-<ul class="space-y-2 text-gray-700 text-sm sm:text-base list-disc list-inside">
-<li data-k="r1">नमूद नसलेल्या, परंतु भविष्यात धनगर समाजाची नवीन वस्ती निर्माण झाली आणि ज्यांची प्रमुख बाजारपेठ पाचल असेल, अशा गावांचा किंवा वस्त्यांचा सर्वसाधारण सभेच्या विशेष ठरावाद्वारे “पाचल पंचक्रोशी” मध्ये समावेश करता येईल.</li>
-<li data-k="r2">संबंधित गावाची किंवा वस्तीची प्रमुख बाजारपेठ पाचल असणे आवश्यक राहील.</li>
-<li data-k="r3">संबंधित गाव हे राष्ट्रीय महामार्ग ६६ च्या पूर्वेस पण पाचल मुख्य बाजारपेठेपासून ३० किलोमीटर परिसरात असणे आवश्यक राहील.</li>
-</ul>
+<div class="bg-white rounded-2xl p-6 gold-card text-center">
+<div class="w-14 h-14 rounded-full bg-saffron text-white flex items-center justify-center text-2xl mx-auto mb-4 shadow"><i class="fas fa-bullseye"></i></div>
+<h3 data-k="c2t" class="text-xl font-bold text-maroon mb-2">१८ समाजविकासाची उद्दिष्टे</h3>
+<p data-k="c2d" class="text-gray-700 text-sm leading-relaxed">शिक्षण, आरोग्य, महिला सक्षमीकरण, पशुपालन विकास आणि संत श्री बाळूमामा भवन उभारणीचा ध्यास.</p>
 </div>
-<h3 data-k="obHead" class="text-2xl sm:text-3xl font-bold text-maroon text-center mb-8">संस्थेची प्रमुख १८ उद्दिष्टे</h3>
-<div id="ob-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+<div class="bg-white rounded-2xl p-6 gold-card text-center">
+<div class="w-14 h-14 rounded-full bg-maroon text-gold flex items-center justify-center text-2xl mx-auto mb-4 shadow"><i class="fas fa-users-cog"></i></div>
+<h3 data-k="c3t" class="text-xl font-bold text-maroon mb-2">१९ सदस्यांचे कार्यकारी मंडळ</h3>
+<p data-k="c3d" class="text-gray-700 text-sm leading-relaxed">अध्यक्ष मा. संजय कोंडिबा झोरे यांच्या नेतृत्वाखाली समाजाच्या प्रगतीसाठी कार्यरत शिस्तबद्ध कार्यकारिणी.</p>
+</div>
+</div>
 </div>
 </section>
 
-<section id="committee" class="py-14 bg-gradient-to-b from-cream to-amber-100/70 border-b-4 border-gold">
+<section class="py-14 bg-white border-b border-amber-200">
 <div class="max-w-7xl mx-auto px-4 sm:px-6">
 <div class="text-center mb-10">
-<span class="text-saffron font-bold uppercase text-sm font-english">Executive Committee</span>
-<div class="mt-2 inline-block px-6 py-3 rounded-full bg-maroon border-2 border-gold shadow-lg">
-<h2 data-k="cTitle" class="text-2xl sm:text-4xl font-extrabold text-gold">❖ कार्यकारिणी कमिटी ❖</h2>
+<span data-k="exTag" class="text-saffron font-bold uppercase text-sm tracking-wider">सर्व विभाग</span>
+<h2 data-k="exTitle" class="text-3xl sm:text-4xl font-extrabold text-maroon mt-1">संस्थेची माहिती व विभाग पहा</h2>
+<div class="w-24 h-1.5 bg-gradient-to-r from-maroon via-saffron to-gold mx-auto mt-3 rounded-full"></div>
 </div>
-<p data-k="cSub" class="text-maroon font-semibold mt-3 text-base sm:text-lg">पाचल पंचक्रोशी धनगर समाज संस्था - कार्यकारी मंडळ (१९ पदाधिकारी)</p>
-</div>
-<div id="c-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6"></div>
-</div>
-</section>
-
-<section id="members" class="py-14 bg-white border-b border-amber-200 text-center">
-<div class="max-w-5xl mx-auto px-4">
-<span class="text-saffron font-bold uppercase text-sm font-english">Members</span>
-<h2 data-k="memTitle" class="text-3xl sm:text-4xl font-extrabold text-maroon mt-1 mb-8">समाजबांधव व सभासद सहभाग</h2>
-<div class="bg-cream/80 rounded-2xl p-8 gold-card">
-<h3 data-k="memSub" class="text-2xl font-bold text-maroon mb-3">पाचल पंचक्रोशीतील सर्व समाजबांधवांचे स्वागत!</h3>
-<p data-k="memDesc" class="text-gray-700 text-base sm:text-lg max-w-2xl mx-auto mb-6">आपल्या पंचक्रोशीतील प्रत्येक कुटुंब, युवक, महिला आणि ज्येष्ठ नागरिक संस्थेचे आधारस्तंभ आहेत. संस्थेच्या उपक्रमांमध्ये सहभागी होण्यासाठी किंवा नवीन सभासद नोंदणीसाठी संपर्क साधा.</p>
-<a href="https://wa.me/919421124210" target="_blank" class="inline-flex items-center px-7 py-3.5 rounded-full bg-maroon text-gold font-bold border-2 border-gold shadow-lg"><i class="fab fa-whatsapp mr-2 text-xl text-green-400"></i><span data-k="memBtn">सभासद नोंदणी व माहितीसाठी संपर्क करा</span></a>
-</div>
-</div>
-</section>
-
-<section id="events" class="py-14 bg-cream/60 border-b border-amber-200">
-<div class="max-w-7xl mx-auto px-4 sm:px-6">
-<div class="text-center mb-10">
-<span class="text-saffron font-bold uppercase text-sm font-english">Events</span>
-<h2 data-k="evTitle" class="text-3xl sm:text-4xl font-extrabold text-maroon mt-1">प्रमुख उपक्रम व उत्सव</h2>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-<div class="bg-white rounded-2xl p-6 shadow-md border-t-4 border-maroon"><h3 data-k="e1t" class="text-xl font-bold text-maroon mb-2">अहिल्यादेवी होळकर जयंती</h3><p data-k="e1d" class="text-gray-600 text-sm">पुण्यश्लोक राजमाता अहिल्यादेवी होळकर यांच्या जयंतीनिमित्त अभिवादन, व्याख्यान व सामाजिक प्रबोधन सोहळा.</p></div>
-<div class="bg-white rounded-2xl p-6 shadow-md border-t-4 border-saffron"><h3 data-k="e2t" class="text-xl font-bold text-maroon mb-2">संत श्री बाळूमामा भक्ती सोहळा</h3><p data-k="e2d" class="text-gray-600 text-sm">संत श्री बाळूमामांच्या विचारांचा जागर, भंडारा व पाचल पंचक्रोशीतील समाजबांधवांचा वार्षिक स्नेहमेळावा.</p></div>
-<div class="bg-white rounded-2xl p-6 shadow-md border-t-4 border-maroon"><h3 data-k="e3t" class="text-xl font-bold text-maroon mb-2">गुणवंत विद्यार्थी गुणगौरव</h3><p data-k="e3d" class="text-gray-600 text-sm">दहावी, बारावी व उच्च शिक्षणात यश मिळवणाऱ्या समाजातील विद्यार्थ्यांचा सत्कार आणि करिअर मार्गदर्शन.</p></div>
-<div class="bg-white rounded-2xl p-6 shadow-md border-t-4 border-saffron"><h3 data-k="e4t" class="text-xl font-bold text-maroon mb-2">क्रीडा व सांस्कृतिक महोत्सव</h3><p data-k="e4d" class="text-gray-600 text-sm">युवकांच्या कलागुणांना वाव देण्यासाठी पंचक्रोशी स्तरीय क्रीडा स्पर्धा आणि पारंपरिक ढोल-ताशा व गजनृत्य सादरीकरण.</p></div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+<a href="about.html" class="block bg-cream/60 rounded-2xl p-6 gold-card group">
+<div class="w-12 h-12 rounded-xl bg-maroon text-gold flex items-center justify-center text-xl mb-4"><i class="fas fa-book-open"></i></div>
+<h3 data-k="p1t" class="text-lg font-bold text-maroon mb-2 group-hover:text-saffron">संस्थेचा परिचय व उद्दिष्टे</h3>
+<p data-k="p1d" class="text-gray-700 text-sm mb-4">संस्थेची रचना, १९ गावांची यादी आणि १८ प्रमुख उद्दिष्टे सविस्तर वाचा.</p>
+<span data-k="readMore" class="text-maroon font-bold text-sm">सविस्तर पहा →</span>
+</a>
+<a href="committee.html" class="block bg-cream/60 rounded-2xl p-6 gold-card group">
+<div class="w-12 h-12 rounded-xl bg-saffron text-white flex items-center justify-center text-xl mb-4"><i class="fas fa-user-tie"></i></div>
+<h3 data-k="p2t" class="text-lg font-bold text-maroon mb-2 group-hover:text-saffron">कार्यकारिणी कमिटी</h3>
+<p data-k="p2d" class="text-gray-700 text-sm mb-4">अध्यक्ष, उपाध्यक्ष, सचिव, खजिनदार व सर्व १९ पदाधिकाऱ्यांची माहिती.</p>
+<span data-k="readMore" class="text-maroon font-bold text-sm">सविस्तर पहा →</span>
+</a>
+<a href="events.html" class="block bg-cream/60 rounded-2xl p-6 gold-card group">
+<div class="w-12 h-12 rounded-xl bg-maroon text-gold flex items-center justify-center text-xl mb-4"><i class="fas fa-calendar-check"></i></div>
+<h3 data-k="p3t" class="text-lg font-bold text-maroon mb-2 group-hover:text-saffron">प्रमुख उपक्रम व गॅलरी</h3>
+<p data-k="p3d" class="text-gray-700 text-sm mb-4">अहिल्यादेवी जयंती, बाळूमामा सोहळा, गुणगौरव व समाज उपक्रमांची झलक.</p>
+<span data-k="readMore" class="text-maroon font-bold text-sm">सविस्तर पहा →</span>
+</a>
+<a href="contact.html" class="block bg-cream/60 rounded-2xl p-6 gold-card group">
+<div class="w-12 h-12 rounded-xl bg-saffron text-white flex items-center justify-center text-xl mb-4"><i class="fas fa-address-book"></i></div>
+<h3 data-k="p4t" class="text-lg font-bold text-maroon mb-2 group-hover:text-saffron">सूचना व संपर्क</h3>
+<p data-k="p4d" class="text-gray-700 text-sm mb-4">ताज्या सूचना, पत्ता (पाचल विद्यानगर), फोन, WhatsApp व सोशल मीडिया.</p>
+<span data-k="readMore" class="text-maroon font-bold text-sm">सविस्तर पहा →</span>
+</a>
 </div>
 </div>
 </section>
 
-<section id="gallery" class="py-14 bg-white border-b border-amber-200">
+<footer class="banner-bg text-white pt-12 pb-8 border-t-4 border-gold">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 text-center">
-<span class="text-saffron font-bold uppercase text-sm font-english">Gallery</span>
-<h2 data-k="galTitle" class="text-3xl sm:text-4xl font-extrabold text-maroon mt-1 mb-10">क्षणचित्रे (फोटो गॅलरी)</h2>
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
-<div class="rounded-2xl overflow-hidden gold-card"><div class="h-44 bg-maroon flex flex-col items-center justify-center text-gold p-4"><i class="fas fa-users text-4xl mb-2"></i><span data-k="g1" class="font-bold">समाज स्नेहमेळावा व बैठक</span></div></div>
-<div class="rounded-2xl overflow-hidden gold-card"><div class="h-44 bg-saffron flex flex-col items-center justify-center text-white p-4"><i class="fas fa-award text-4xl mb-2"></i><span data-k="g2" class="font-bold">गुणवंत विद्यार्थी सत्कार सोहळा</span></div></div>
-<div class="rounded-2xl overflow-hidden gold-card"><div class="h-44 bg-maroonDark flex flex-col items-center justify-center text-gold p-4"><i class="fas fa-landmark text-4xl mb-2"></i><span data-k="g3" class="font-bold">संत श्री बाळूमामा भवन उपक्रम</span></div></div>
+<p data-k="fAddress" class="text-amber-100 text-sm sm:text-base mb-3">पत्ता: पाचल विद्यानगर, ता. राजापूर, जि. रत्नागिरी, महाराष्ट्र | संपर्क: +91 94211 24210</p>
+<div class="flex justify-center space-x-5 mb-5 text-xl">
+<a href="https://wa.me/919421124210" target="_blank" class="text-green-400 hover:scale-110 transition"><i class="fab fa-whatsapp"></i></a>
+<a href="https://www.instagram.com/pachalpanchkroshidhangarsamaj" target="_blank" class="text-pink-400 hover:scale-110 transition"><i class="fab fa-instagram"></i></a>
+<a href="https://www.youtube.com/@PachalPanchkroshDhangarSamaj" target="_blank" class="text-red-500 hover:scale-110 transition"><i class="fab fa-youtube"></i></a>
+<a href="mailto:Pachalpanchkroshidhanagarsamaj@gmail.com" class="text-gold hover:scale-110 transition"><i class="fas fa-envelope"></i></a>
 </div>
-<a href="https://www.instagram.com/pachalpanchkroshidhangarsamaj" target="_blank" class="text-maroon font-bold hover:text-saffron"><i class="fab fa-instagram mr-2"></i><span data-k="gIns">अधिक फोटो व व्हिडिओसाठी Instagram पेजला भेट द्या →</span></a>
-</div>
-</section>
-
-<section id="notice" class="py-14 bg-cream/70 border-b border-amber-200">
-<div class="max-w-5xl mx-auto px-4">
-<div class="text-center mb-8">
-<span class="text-saffron font-bold uppercase text-sm font-english">Notice</span>
-<h2 data-k="notTitle" class="text-3xl sm:text-4xl font-extrabold text-maroon mt-1">महत्त्वाच्या सूचना</h2>
-</div>
-<div class="space-y-4">
-<div class="bg-white p-5 rounded-xl border-l-4 border-saffron shadow">
-<h3 data-k="n1t" class="font-bold text-maroon text-lg">संस्थेच्या अधिकृत वेबसाइटचे लोकार्पण</h3>
-<p data-k="n1d" class="text-gray-700 text-sm mt-1">पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) चे अधिकृत संकेतस्थळ समाजबांधवांच्या सेवेत सुरू झाले आहे. सर्व समाजबांधवांनी संस्थेच्या उपक्रमांमध्ये सक्रिय सहभाग नोंदवावा.</p>
-</div>
-<div class="bg-white p-5 rounded-xl border-l-4 border-maroon shadow">
-<h3 data-k="n2t" class="font-bold text-maroon text-lg">संत श्री बाळूमामा भवन व समाज विकास निधी</h3>
-<p data-k="n2d" class="text-gray-700 text-sm mt-1">संस्थेच्या विविध सामाजिक व शैक्षणिक उपक्रमांसाठी तसेच समाज भवन उभारणीसाठी सहकार्य करू इच्छिणाऱ्या दानशूर समाजबांधवांनी कार्यकारिणीशी संपर्क साधावा.</p>
-</div>
-</div>
-</div>
-</section>
-
-<footer id="contact" class="banner-bg text-white pt-14 pb-8 border-t-4 border-gold">
-<div class="max-w-7xl mx-auto px-4 sm:px-6">
-<div class="text-center mb-10">
-<span class="text-gold font-bold uppercase text-sm font-english">Contact Us</span>
-<h2 data-k="conTitle" class="text-3xl sm:text-4xl font-extrabold text-white mt-1">संपर्क व सोशल मीडिया</h2>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-<div class="bg-maroonDark/80 p-6 rounded-2xl border border-gold/40">
-<h3 data-k="adTitle" class="text-xl font-bold text-gold mb-2"><i class="fas fa-map-marker-alt mr-2"></i>संस्थेचा पत्ता</h3>
-<p data-k="adTxt" class="text-amber-100">पाचल विद्यानगर, ता. राजापूर, जि. रत्नागिरी, महाराष्ट्र.</p>
-</div>
-<div class="bg-maroonDark/80 p-6 rounded-2xl border border-gold/40">
-<h3 data-k="phTitle" class="text-xl font-bold text-gold mb-2"><i class="fas fa-phone-alt mr-2"></i>थेट संपर्क</h3>
-<p class="font-english text-sm space-y-2 text-amber-100">
-<a href="tel:+919421124210" class="block hover:text-gold">📞 +91 94211 24210</a>
-<a href="https://wa.me/919421124210" target="_blank" class="block hover:text-green-400">💬 WhatsApp: 9421124210</a>
-<a href="mailto:Pachalpanchkroshidhanagarsamaj@gmail.com" class="block break-all hover:text-gold">✉️ Pachalpanchkroshidhanagarsamaj@gmail.com</a>
-</p>
-</div>
-<div class="bg-maroonDark/80 p-6 rounded-2xl border border-gold/40">
-<h3 data-k="soTitle" class="text-xl font-bold text-gold mb-3">सोशल मीडिया</h3>
-<div class="space-y-2 font-english text-sm">
-<a href="https://www.instagram.com/pachalpanchkroshidhangarsamaj" target="_blank" class="block p-2.5 rounded-xl bg-maroon hover:bg-saffron border border-gold/30"><i class="fab fa-instagram mr-2 text-pink-400"></i>@pachalpanchkroshidhangarsamaj</a>
-<a href="https://www.youtube.com/@PachalPanchkroshDhangarSamaj" target="_blank" class="block p-2.5 rounded-xl bg-maroon hover:bg-red-700 border border-gold/30"><i class="fab fa-youtube mr-2 text-red-500"></i>@PachalPanchkroshDhangarSamaj</a>
-</div>
-</div>
-</div>
-<div class="border-t border-gold/30 pt-6 text-center">
 <p class="text-2xl font-extrabold text-gold mb-2">❖ हर हर चांगभल ❖</p>
-<p data-k="fCopy" class="text-sm text-amber-200">© २०२६ पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) | नोंदणी क्रमांक - ११/२६.</p>
-</div>
+<p data-k="fCopy" class="text-xs sm:text-sm text-amber-200">© २०२६ पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) | नोंदणी क्रमांक - ११/२६. सर्व हक्क राखीव.</p>
 </div>
 </footer>
 
-<a href="https://wa.me/919421124210" target="_blank" class="fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full bg-green-600 text-white flex items-center justify-center text-3xl shadow-2xl"><i class="fab fa-whatsapp"></i></a>
+<a href="https://wa.me/919421124210" target="_blank" aria-label="WhatsApp" class="fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full bg-green-600 text-white flex items-center justify-center text-3xl shadow-2xl hover:bg-green-500 transition"><i class="fab fa-whatsapp"></i></a>
 
 <script>
+const order=['mr','en','hi'];
 const T={
-mr:{navTitle:"पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)",navSub:"स्थापना - २०२३ | नोंदणी क्र. ११/२६",mHome:"मुख्य पान",mAbout:"परिचय व उद्दिष्टे",mComm:"कार्यकारिणी",mMem:"सभासद",mEv:"उपक्रम",mGal:"गॅलरी",mNot:"सूचना",mCon:"संपर्क",hBless:"॥ श्री संत बाळूमामा प्रसन्न ॥ • ॥ पुण्यश्लोक राजमाता अहिल्यादेवी होळकर ॥",hTitle:"पाचल पंचक्रोशी धनगर समाज",hReg:"(रजि. संस्था)",hMotto:"“सह्याद्रीच्या कुशीतून अथांग समुद्रापर्यंत”",bEst:"स्थापना - २०२३",bReg:"नोंदणी क्रमांक - ११/२६",bChant:"🚩 हर हर चांगभल 🚩",btnComm:"कार्यकारिणी कमिटी पहा",btnCon:"थेट संपर्क साधा",abHead:"संस्थेची रचना व उद्दिष्टे",stTitle:"संस्थेची रचना व कार्यक्षेत्र (“पाचल पंचक्रोशी”)",stDesc:"“पाचल पंचक्रोशी” म्हणजे पाचल ही प्रमुख बाजारपेठ मानून आर्थिक, सामाजिक, सांस्कृतिक, शैक्षणिक, धार्मिक तसेच दैनंदिन व्यवहारांसाठी व बाजारहाटासाठी पाचलवर अवलंबून असलेल्या गावे, वाड्या व वस्त्यांचा भौगोलिक परिसर होय.",vHead:"समाविष्ट गावे व परिसर:",r1:"नमूद नसलेल्या, परंतु भविष्यात धनगर समाजाची नवीन वस्ती निर्माण झाली आणि ज्यांची प्रमुख बाजारपेठ पाचल असेल, अशा गावांचा किंवा वस्त्यांचा सर्वसाधारण सभेच्या विशेष ठरावाद्वारे “पाचल पंचक्रोशी” मध्ये समावेश करता येईल.",r2:"संबंधित गावाची किंवा वस्तीची प्रमुख बाजारपेठ पाचल असणे आवश्यक राहील.",r3:"संबंधित गाव हे राष्ट्रीय महामार्ग ६६ च्या पूर्वेस पण पाचल मुख्य बाजारपेठेपासून ३० किलोमीटर परिसरात असणे आवश्यक राहील.",obHead:"संस्थेची प्रमुख १८ उद्दिष्टे",cTitle:"❖ कार्यकारिणी कमिटी ❖",cSub:"पाचल पंचक्रोशी धनगर समाज संस्था - कार्यकारी मंडळ (१९ पदाधिकारी)",memTitle:"समाजबांधव व सभासद सहभाग",memSub:"पाचल पंचक्रोशीतील सर्व समाजबांधवांचे स्वागत!",memDesc:"आपल्या पंचक्रोशीतील प्रत्येक कुटुंब, युवक, महिला आणि ज्येष्ठ नागरिक संस्थेचे आधारस्तंभ आहेत. संस्थेच्या उपक्रमांमध्ये सहभागी होण्यासाठी किंवा नवीन सभासद नोंदणीसाठी संपर्क साधा.",memBtn:"सभासद नोंदणी व माहितीसाठी संपर्क करा",evTitle:"प्रमुख उपक्रम व उत्सव",e1t:"अहिल्यादेवी होळकर जयंती",e1d:"पुण्यश्लोक राजमाता अहिल्यादेवी होळकर यांच्या जयंतीनिमित्त अभिवादन, व्याख्यान व सामाजिक प्रबोधन सोहळा.",e2t:"संत श्री बाळूमामा भक्ती सोहळा",e2d:"संत श्री बाळूमामांच्या विचारांचा जागर, भंडारा व पाचल पंचक्रोशीतील समाजबांधवांचा वार्षिक स्नेहमेळावा.",e3t:"गुणवंत विद्यार्थी गुणगौरव",e3d:"दहावी, बारावी व उच्च शिक्षणात यश मिळवणाऱ्या समाजातील विद्यार्थ्यांचा सत्कार आणि करिअर मार्गदर्शन.",e4t:"क्रीडा व सांस्कृतिक महोत्सव",e4d:"युवकांच्या कलागुणांना वाव देण्यासाठी पंचक्रोशी स्तरीय क्रीडा स्पर्धा आणि पारंपरिक ढोल-ताशा व गजनृत्य सादरीकरण.",galTitle:"क्षणचित्रे (फोटो गॅलरी)",g1:"समाज स्नेहमेळावा व बैठक",g2:"गुणवंत विद्यार्थी सत्कार सोहळा",g3:"संत श्री बाळूमामा भवन उपक्रम",gIns:"अधिक फोटो व व्हिडिओसाठी Instagram पेजला भेट द्या →",notTitle:"महत्त्वाच्या सूचना",n1t:"संस्थेच्या अधिकृत वेबसाइटचे लोकार्पण",n1d:"पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) चे अधिकृत संकेतस्थळ समाजबांधवांच्या सेवेत सुरू झाले आहे. सर्व समाजबांधवांनी संस्थेच्या उपक्रमांमध्ये सक्रिय सहभाग नोंदवावा.",n2t:"संत श्री बाळूमामा भवन व समाज विकास निधी",n2d:"संस्थेच्या विविध सामाजिक व शैक्षणिक उपक्रमांसाठी तसेच समाज भवन उभारणीसाठी सहकार्य करू इच्छिणाऱ्या दानशूर समाजबांधवांनी कार्यकारिणीशी संपर्क साधावा.",conTitle:"संपर्क व सोशल मीडिया",adTitle:"संस्थेचा पत्ता",adTxt:"पाचल विद्यानगर, ता. राजापूर, जि. रत्नागिरी, महाराष्ट्र.",phTitle:"थेट संपर्क",soTitle:"सोशल मीडिया",fCopy:"© २०२६ पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) | नोंदणी क्रमांक - ११/२६."},
-hi:{navTitle:"पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)",navSub:"स्थापना - २०२३ | पंजीकरण क्र. ११/२६",mHome:"मुख्य पृष्ठ",mAbout:"परिचय व उद्देश्य",mComm:"कार्यकारिणी",mMem:"सदस्य",mEv:"कार्यक्रम",mGal:"गैलरी",mNot:"सूचना",mCon:"संपर्क",hBless:"॥ श्री संत बाळूमामा प्रसन्न ॥ • ॥ पुण्यश्लोक राजमाता अहिल्यादेवी होळकर ॥",hTitle:"पाचल पंचक्रोशी धनगर समाज",hReg:"(रजि. संस्था)",hMotto:"“सह्याद्री की गोद से अथाह समुद्र तक”",bEst:"स्थापना - २०२३",bReg:"पंजीकरण क्रमांक - ११/२६",bChant:"🚩 हर हर चांगभल 🚩",btnComm:"कार्यकारिणी समिति देखें",btnCon:"सीधा संपर्क करें",abHead:"संस्था की संरचना एवं उद्देश्य",stTitle:"संस्था की संरचना एवं कार्यक्षेत्र (“पाचल पंचक्रोशी”)",stDesc:"“पाचल पंचक्रोशी” का अर्थ पाचल को प्रमुख बाज़ार मानकर आर्थिक, सामाजिक, सांस्कृतिक, शैक्षणिक, धार्मिक तथा दैनिक व्यवहारों के लिए पाचल पर निर्भर गाँवों, वाड़ियों और बस्तियों का भौगोलिक क्षेत्र है।",vHead:"सम्मिलित गाँव एवं क्षेत्र:",r1:"उल्लिखित न किए गए, परंतु भविष्य में धनगर समाज की नई बस्ती बनने पर और जिनका प्रमुख बाज़ार पाचल हो, ऐसे गाँवों या बस्तियों को आम सभा के विशेष प्रस्ताव द्वारा “पाचल पंचक्रोशी” में शामिल किया जा सकेगा।",r2:"संबंधित गाँव या बस्ती का प्रमुख बाज़ार पाचल होना आवश्यक रहेगा।",r3:"संबंधित गाँव राष्ट्रीय राजमार्ग ६६ के पूर्व में परंतु पाचल मुख्य बाज़ार से ३० किलोमीटर के दायरे में होना आवश्यक रहेगा।",obHead:"संस्था के प्रमुख १८ उद्देश्य",cTitle:"❖ कार्यकारिणी समिति ❖",cSub:"पाचल पंचक्रोशी धनगर समाज संस्था - कार्यकारी मंडल (१९ पदाधिकारी)",memTitle:"समाजबंधु एवं सदस्य सहभागिता",memSub:"पाचल पंचक्रोशी के सभी समाजबंधुओं का स्वागत!",memDesc:"हमारी पंचक्रोशी का प्रत्येक परिवार, युवा, महिला और वरिष्ठ नागरिक संस्था के आधारस्तंभ हैं। संस्था के उपक्रमों में भाग लेने या सदस्य पंजीकरण हेतु संपर्क करें।",memBtn:"सदस्य पंजीकरण एवं जानकारी हेतु संपर्क करें",evTitle:"प्रमुख उपक्रम एवं उत्सव",e1t:"अहिल्यादेवी होलकर जयंती",e1d:"पुण्यश्लोक राजमाता अहिल्यादेवी होलकर की जयंती पर अभिवादन, व्याख्यान एवं सामाजिक प्रबोधन समारोह।",e2t:"संत श्री बाळूमामा भक्ति समारोह",e2d:"संत श्री बाळूमामा के विचारों का जागरण, भंडारा एवं वार्षिक स्नेह सम्मेलन।",e3t:"मेधावी छात्र सम्मान समारोह",e3d:"दसवीं, बारहवीं एवं उच्च शिक्षा में सफल विद्यार्थियों का सम्मान और करियर मार्गदर्शन।",e4t:"खेल एवं सांस्कृतिक महोत्सव",e4d:"पंचक्रोशी स्तरीय खेल प्रतियोगिताएं और पारंपरिक ढोल-ताशा व गजनृत्य प्रस्तुति।",galTitle:"झलकियाँ (फोटो गैलरी)",g1:"समाज स्नेह सम्मेलन एवं बैठक",g2:"मेधावी छात्र सम्मान समारोह",g3:"संत श्री बाळूमामा भवन उपक्रम",gIns:"अधिक फोटो और वीडियो के लिए Instagram पेज पर जाएं →",notTitle:"महत्वपूर्ण सूचनाएं",n1t:"संस्था की आधिकारिक वेबसाइट का लोकार्पण",n1d:"पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) की आधिकारिक वेबसाइट समाजबंधुओं की सेवा में प्रारंभ हो गई है।",n2t:"संत श्री बाळूमामा भवन एवं समाज विकास निधि",n2d:"समाज भवन निर्माण एवं सामाजिक उपक्रमों में सहयोग करने के इच्छुक दानवीर समाजबंधु कार्यकारिणी से संपर्क करें।",conTitle:"संपर्क एवं सोशल मीडिया",adTitle:"संस्था का पता",adTxt:"पाचल विद्यानगर, तहसील राजापुर, जिला रत्नागिरी, महाराष्ट्र।",phTitle:"सीधा संपर्क",soTitle:"सोशल मीडिया",fCopy:"© २०२६ पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) | पंजीकरण क्रमांक - ११/२६."},
-en:{navTitle:"Pachal Panchkroshi Dhangar Samaj (Regd.)",navSub:"Est. - 2023 | Reg. No. 11/26",mHome:"Home",mAbout:"About Us",mComm:"Committee",mMem:"Members",mEv:"Events",mGal:"Gallery",mNot:"Notice",mCon:"Contact Us",hBless:"॥ Shree Sant Balumama Prasanna ॥ • ॥ Punyashlok Rajmata Ahilyadevi Holkar ॥",hTitle:"Pachal Panchkroshi Dhangar Samaj",hReg:"(Regd. Sanstha)",hMotto:"“From the Lap of Sahyadri to the Boundless Ocean”",bEst:"Established - 2023",bReg:"Registration No. - 11/26",bChant:"🚩 Har Har Changbhala 🚩",btnComm:"View Executive Committee",btnCon:"Connect Directly",abHead:"Organizational Structure & Objectives",stTitle:"Structure & Jurisdiction (“Pachal Panchkroshi”)",stDesc:"“Pachal Panchkroshi” refers to the geographical region of villages, hamlets, and settlements relying on Pachal as their primary market hub for economic, social, cultural, educational, and religious activities.",vHead:"Included Villages & Area:",r1:"Any unlisted new Dhangar settlement formed in the future whose primary market is Pachal may be included in “Pachal Panchkroshi” via a special General Body resolution.",r2:"The primary market hub of the respective village or settlement must be Pachal.",r3:"The village must lie east of National Highway 66 and within 30 km of the main Pachal market.",obHead:"18 Core Objectives of the Organization",cTitle:"❖ Executive Committee ❖",cSub:"Pachal Panchkroshi Dhangar Samaj Sanstha - Executive Board (19 Members)",memTitle:"Community & Member Participation",memSub:"Welcome to All Community Members of Pachal Panchkroshi!",memDesc:"Every family, youth, woman, and senior citizen is a pillar of this organization. Connect with us to participate in initiatives or for membership details.",memBtn:"Contact for Membership & Information",evTitle:"Major Initiatives & Festivals",e1t:"Ahilyadevi Holkar Jayanti",e1d:"Tribute ceremony, lectures, and social awareness programs marking Rajmata Ahilyadevi Holkar Jayanti.",e2t:"Sant Shree Balumama Bhakti Sohala",e2d:"Spiritual gathering, Bhandara, and annual community get-together of Pachal Panchkroshi.",e3t:"Meritorious Students Felicitation",e3d:"Honoring 10th, 12th, and higher education achievers with career guidance workshops.",e4t:"Sports & Cultural Festival",e4d:"Panchkroshi-level sports tournaments and traditional Dhol-Tasha & Gajanrutya performances.",galTitle:"Glimpses (Photo Gallery)",g1:"Community Get-Together & Meeting",g2:"Student Felicitation Ceremony",g3:"Sant Shree Balumama Bhavan Initiative",gIns:"Visit our Instagram page for more photos & videos →",notTitle:"Important Notices",n1t:"Launch of Official Organization Website",n1d:"The official website of Pachal Panchkroshi Dhangar Samaj (Regd. Sanstha) is now live for all community members.",n2t:"Sant Shree Balumama Bhavan & Development Fund",n2d:"Generous community members wishing to contribute towards Samaj Bhavan and social initiatives may contact the committee.",conTitle:"Contact Us & Social Media",adTitle:"Organization Address",adTxt:"Pachal Vidyanagar, Tal. Rajapur, Dist. Ratnagiri, Maharashtra, India.",phTitle:"Direct Contact",soTitle:"Social Media",fCopy:"© 2026 Pachal Panchkroshi Dhangar Samaj (Regd. Sanstha) | Reg. No. - 11/26."}
+mr:{langLabel:"भाषा: मराठी",nextLangHint:"English ↻",navTitle:"पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)",navSub:"स्थापना - २०२३ | नोंदणी क्र. ११/२६",mHome:"मुख्य पान (Home)",mAbout:"परिचय व उद्दिष्टे",mComm:"कार्यकारिणी कमिटी",mMem:"सभासद सहभाग",mEv:"प्रमुख उपक्रम",mGal:"फोटो गॅलरी",mNot:"महत्त्वाच्या सूचना",mCon:"संपर्क (Contact Us)",hBless:"॥ श्री संत बाळूमामा प्रसन्न ॥ • ॥ पुण्यश्लोक राजमाता अहिल्यादेवी होळकर ॥",hTitle:"पाचल पंचक्रोशी धनगर समाज",hReg:"(रजि. संस्था)",hMotto:"“सह्याद्रीच्या कुशीतून अथांग समुद्रापर्यंत”",bEst:"स्थापना - २०२३",bReg:"नोंदणी क्रमांक - ११/२६",bChant:"🚩 हर हर चांगभल 🚩",btnComm:"कार्यकारिणी कमिटी पहा",btnCon:"थेट संपर्क साधा",hiTag:"संस्थेची ओळख",hiTitle:"पाचल पंचक्रोशीची एकजूट व संकल्प",c1t:"१९ गावांचा कार्यविस्तार",c1d:"पाचल मुख्य बाजारपेठेभोवती एकत्र आलेली पंचक्रोशीतील १९ गावे व वाड्या-वस्त्यांची भक्कम सामाजिक एकजूट.",c2t:"१८ समाजविकासाची उद्दिष्टे",c2d:"शिक्षण, आरोग्य, महिला सक्षमीकरण, पशुपालन विकास आणि संत श्री बाळूमामा भवन उभारणीचा ध्यास.",c3t:"१९ सदस्यांचे कार्यकारी मंडळ",c3d:"अध्यक्ष मा. संजय कोंडिबा झोरे यांच्या नेतृत्वाखाली समाजाच्या प्रगतीसाठी कार्यरत शिस्तबद्ध कार्यकारिणी.",exTag:"सर्व विभाग",exTitle:"संस्थेची माहिती व विभाग पहा",p1t:"संस्थेचा परिचय व उद्दिष्टे",p1d:"संस्थेची रचना, १९ गावांची यादी आणि १८ प्रमुख उद्दिष्टे सविस्तर वाचा.",p2t:"कार्यकारिणी कमिटी",p2d:"अध्यक्ष, उपाध्यक्ष, सचिव, खजिनदार व सर्व १९ पदाधिकाऱ्यांची माहिती.",p3t:"प्रमुख उपक्रम व गॅलरी",p3d:"अहिल्यादेवी जयंती, बाळूमामा सोहळा, गुणगौरव व समाज उपक्रमांची झलक.",p4t:"सूचना व संपर्क",p4d:"ताज्या सूचना, पत्ता (पाचल विद्यानगर), फोन, WhatsApp व सोशल मीडिया.",readMore:"सविस्तर पहा →",fAddress:"पत्ता: पाचल विद्यानगर, ता. राजापूर, जि. रत्नागिरी, महाराष्ट्र | संपर्क: +91 94211 24210",fCopy:"© २०२६ पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) | नोंदणी क्रमांक - ११/२६. सर्व हक्क राखीव."},
+en:{langLabel:"Language: English",nextLangHint:"हिंदी ↻",navTitle:"Pachal Panchkroshi Dhangar Samaj (Regd.)",navSub:"Est. - 2023 | Reg. No. 11/26",mHome:"Home",mAbout:"About Us",mComm:"Committee",mMem:"Members",mEv:"Events",mGal:"Gallery",mNot:"Notice",mCon:"Contact Us",hBless:"॥ Shree Sant Balumama Prasanna ॥ • ॥ Punyashlok Rajmata Ahilyadevi Holkar ॥",hTitle:"Pachal Panchkroshi Dhangar Samaj",hReg:"(Regd. Sanstha)",hMotto:"“From the Lap of Sahyadri to the Boundless Ocean”",bEst:"Established - 2023",bReg:"Registration No. - 11/26",bChant:"🚩 Har Har Changbhala 🚩",btnComm:"View Executive Committee",btnCon:"Connect Directly",hiTag:"Introduction",hiTitle:"Unity & Vision of Pachal Panchkroshi",c1t:"19 Villages Network",c1d:"Strong social unity across 19 villages and hamlets centered around the Pachal market hub.",c2t:"18 Core Objectives",c2d:"Dedicated to education, health, women empowerment, livestock development, and Sant Balumama Bhavan.",c3t:"19-Member Executive Board",c3d:"Disciplined committee working for community welfare under President Sanjay Kondiba Zore.",exTag:"Explore Pages",exTitle:"Explore Organization Sections",p1t:"About Us & Objectives",p1d:"Read organizational structure, 19 villages jurisdiction, and 18 core objectives.",p2t:"Executive Committee",p2d:"Meet the President, Vice President, Secretary, Treasurer, and all 19 office bearers.",p3t:"Events & Gallery",p3d:"Glimpses of Ahilyadevi Jayanti, Balumama Sohala, student felicitation, and sports.",p4t:"Notices & Contact Us",p4d:"Latest announcements, address (Pachal Vidyanagar), phone, WhatsApp, and social media.",readMore:"Explore More →",fAddress:"Address: Pachal Vidyanagar, Tal. Rajapur, Dist. Ratnagiri, Maharashtra | Contact: +91 94211 24210",fCopy:"© 2026 Pachal Panchkroshi Dhangar Samaj (Regd. Sanstha) | Reg. No. - 11/26. All Rights Reserved."},
+hi:{langLabel:"भाषा: हिंदी",nextLangHint:"मराठी ↻",navTitle:"पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)",navSub:"स्थापना - २०२३ | पंजीकरण क्र. ११/२६",mHome:"मुख्य पृष्ठ (Home)",mAbout:"परिचय व उद्देश्य",mComm:"कार्यकारिणी समिति",mMem:"सदस्य सहभागिता",mEv:"प्रमुख कार्यक्रम",mGal:"फोटो गैलरी",mNot:"महत्वपूर्ण सूचनाएं",mCon:"संपर्क (Contact Us)",hBless:"॥ श्री संत बाळूमामा प्रसन्न ॥ • ॥ पुण्यश्लोक राजमाता अहिल्यादेवी होलकर ॥",hTitle:"पाचल पंचक्रोशी धनगर समाज",hReg:"(रजि. संस्था)",hMotto:"“सह्याद्री की गोद से अथाह समुद्र तक”",bEst:"स्थापना - २०२३",bReg:"पंजीकरण क्रमांक - ११/२६",bChant:"🚩 हर हर चांगभल 🚩",btnComm:"कार्यकारिणी समिति देखें",btnCon:"सीधा संपर्क करें",hiTag:"संस्था का परिचय",hiTitle:"पाचल पंचक्रोशी की एकता एवं संकल्प",c1t:"१९ गाँवों का कार्यक्षेत्र",c1d:"पाचल मुख्य बाज़ार के चारों ओर एकत्रित पंचक्रोशी के १९ गाँवों व बस्तियों की मजबूत सामाजिक एकता।",c2t:"१८ समाज विकास उद्देश्य",c2d:"शिक्षा, स्वास्थ्य, महिला सशक्तिकरण, पशुपालन विकास एवं संत श्री बाळूमामा भवन निर्माण का संकल्प।",c3t:"१९ सदस्यीय कार्यकारिणी मंडल",c3d:"अध्यक्ष मा. संजय कोंडिबा झोरे के नेतृत्व में समाज की प्रगति हेतु कार्यरत अनुशासित कार्यकारिणी।",exTag:"सभी विभाग",exTitle:"संस्था की जानकारी व विभाग देखें",p1t:"संस्था परिचय व उद्देश्य",p1d:"संस्था की संरचना, १९ गाँवों की सूची और १८ प्रमुख उद्देश्य विस्तार से पढ़ें।",p2t:"कार्यकारिणी समिति",p2d:"अध्यक्ष, उपाध्यक्ष, सचिव, कोषाध्यक्ष एवं सभी १९ पदाधिकारियों की जानकारी।",p3t:"प्रमुख कार्यक्रम व गैलरी",p3d:"अहिल्यादेवी जयंती, बाळूमामा समारोह, छात्र सम्मान व सामाजिक उपक्रमों की झलक।",p4t:"सूचनाएं एवं संपर्क",p4d:"ताज़ा सूचनाएं, पता (पाचल विद्यानगर), फ़ोन, WhatsApp एवं सोशल मीडिया।",readMore:"विस्तार से देखें →",fAddress:"पता: पाचल विद्यानगर, तहसील राजापुर, जिला रत्नागिरी, महाराष्ट्र | संपर्क: +91 94211 24210",fCopy:"© २०२६ पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) | पंजीकरण क्रमांक - ११/२६. सर्वाधिकार सुरक्षित।"}
 };
-
-const V=[["पाचल","पाचल","Pachal"],["तळवडे","तलवडे","Talavade"],["ताम्हाणे","ताम्हाणे","Tamhane"],["आजीवली","आजीवली","Ajivali"],["मिळंद","मिलंद","Miland"],["काजिर्डा","काजिर्डा","Kajirda"],["कोळंब","कोलंब","Kolamb"],["वाळवड","वालवड","Walvad"],["मुर","मुर","Mur"],["करक पांगरी","करक पांगरी","Karak Pangri"],["कारवली","कारवली","Karavali"],["येरडव","येरडव","Yerdav"],["झर्ये","झर्ये","Zarye"],["कोंडगे","कोंडगे","Kondge"],["कुरुंग","कुरुंग","Kurung"],["रिंगणे","रिंगणे","Ringane"],["परुळे","परुले","Parule"],["ओझर","ओझर","Ozhar"],["कोळवण","कोलवण","Kolvan"]];
-
-const OB=[
-["समाज संघटन व एकता","समाजातील सर्व समाजबांधवांमध्ये एकोपा, बंधुभाव, परस्पर सहकार्य व संघटनाची भावना निर्माण करून सर्वांगीण विकासासाठी कार्य करणे.","समाज संगठन एवं एकता","समाज के सभी बंधुओं में एकता, भाईचारा, आपसी सहयोग और संगठन की भावना पैदा कर सर्वांगीण विकास करना।","Community Unity & Organization","Foster unity, brotherhood, mutual cooperation, and organizational spirit among all community members."],
-["इतिहास, संस्कृती व वारसा संवर्धन","धनगर समाजाचा इतिहास, परंपरा, लोककला, लोकसाहित्य तसेच संत बाळूमामा व महापुरुषांच्या विचारांचे जतन व संवर्धन करणे.","इतिहास, संस्कृति एवं विरासत संरक्षण","धनगर समाज के इतिहास, परंपरा, लोककला तथा संत बाळूमामा व महापुरुषों के विचारों का संरक्षण करना।","Preservation of History & Heritage","Preserve and promote community history, folk arts, and teachings of Sant Balumama and great leaders."],
-["युवक विकास व नेतृत्वनिर्मिती","युवकांमध्ये नेतृत्वगुण, व्यक्तिमत्त्व विकास व संघटन कौशल्य विकसित करण्यासाठी प्रशिक्षण शिबिरे व कार्यशाळा आयोजित करणे.","युवा विकास एवं नेतृत्व निर्माण","युवाओं में नेतृत्व गुण, व्यक्तित्व विकास व संगठन कौशल बढ़ाने हेतु प्रशिक्षण शिविर आयोजित करना।","Youth Development & Leadership","Organize training camps and workshops to nurture leadership and organizational skills among youth."],
-["क्रीडा प्रोत्साहन","विविध क्रीडा स्पर्धा, प्रशिक्षण शिबिरे, खेळाडू गौरव व क्रीडा साहित्य सहाय्य उपक्रम राबवून आरोग्यदायी जीवनशैलीला प्रोत्साहन देणे.","खेल प्रोत्साहन","खेल प्रतियोगिताएं, प्रशिक्षण शिविर, खिलाड़ी सम्मान व खेल सामग्री सहायता उपक्रम चलाना।","Sports Promotion","Organize sports tournaments, athlete felicitations, and sports equipment support for healthy living."],
-["महिला सक्षमीकरण","महिलांच्या शैक्षणिक, सामाजिक, आर्थिक व व्यावसायिक विकासासाठी बचत गट, कौशल्य विकास व उद्योजकता उपक्रम राबविणे.","महिला सशक्तिकरण","महिलाओं के विकास हेतु महिला बचत समूह, कौशल प्रशिक्षण और उद्यमिता को बढ़ावा देना।","Women Empowerment","Empower women through self-help groups, skill training, and entrepreneurship programs."],
-["सामाजिक कल्याण व जनसेवा","गरीब, गरजू, आर्थिकदृष्ट्या दुर्बल, विधवा, दिव्यांग, निराधार, अनाथ व वंचित व्यक्तींना नियमानुसार मदत व सहकार्य करणे.","सामाजिक कल्याण एवं जनसेवा","गरीब, जरूरतमंद, विधवा, दिव्यांग, निराश्रित, अनाथ और वंचित व्यक्तियों को सहायता प्रदान करना।","Social Welfare & Public Service","Provide support and assistance to underprivileged, widows, differently-abled, and orphans."],
-["आरोग्य सेवा व जनजागृती","आरोग्य तपासणी, रक्तदान, नेत्रतपासणी व वैद्यकीय सल्ला शिबिरे आयोजित करून प्रतिबंधात्मक आरोग्यसेवेबाबत जागरूकता निर्माण करणे.","स्वास्थ्य सेवा एवं जनजागरूकता","स्वास्थ्य जांच, रक्तदान, नेत्र जांच व चिकित्सा शिविर आयोजित कर स्वास्थ्य जागरूकता बढ़ाना।","Healthcare & Awareness","Conduct health check-up, blood donation, and eye-care camps to promote preventive healthcare."],
-["पशुपालन व पारंपरिक व्यवसाय विकास","शेळीपालन, मेंढीपालन, दुग्धव्यवसाय, पशुसंवर्धन व चारा व्यवस्थापनाचे आधुनिकीकरण आणि शासकीय योजनांबाबत मार्गदर्शन करणे.","पशुपालन एवं पारंपरिक व्यवसाय विकास","बकरी पालन, भेड़ पालन, दुग्ध व्यवसाय व पशुसंवर्धन का आधुनिकीकरण तथा सरकारी योजनाओं का मार्गदर्शन।","Animal Husbandry & Livelihoods","Modernize goat/sheep rearing, dairy farming, and guide members on allied government schemes."],
-["समाज भवन व पायाभूत सुविधा निर्मिती","समाजाच्या उपयोगासाठी समाज भवन, वाचनालय, अभ्यासिका, क्रीडांगण, वसतिगृह व इतर समाजोपयोगी सुविधा उभारणे व देखभाल करणे.","समाज भवन एवं बुनियादी सुविधा निर्माण","समाज भवन, पुस्तकालय, अध्ययन कक्ष, खेल मैदान, छात्रावास व जनोपयोगी सुविधाएं निर्मित करना।","Samaj Bhavan & Infrastructure","Build and maintain community halls, libraries, study rooms, playgrounds, and hostels."],
-["शिक्षण, शिष्यवृत्ती व करिअर मार्गदर्शन","विद्यार्थ्यांना शिष्यवृत्ती, शैक्षणिक सहाय्य, गुणगौरव, स्पर्धा परीक्षा व करिअर मार्गदर्शन उपलब्ध करून देणे.","शिक्षा, छात्रवृत्ति एवं करियर मार्गदर्शन","विद्यार्थियों को छात्रवृत्ति, शैक्षणिक सहायता, मेधावी सम्मान व प्रतियोगी परीक्षा मार्गदर्शन देना।","Education & Career Guidance","Provide scholarships, academic aid, competitive exam coaching, and career counseling."],
-["कौशल्य विकास व स्वयंरोजगार मार्गदर्शन","उद्योजकता व व्यवसाय प्रशिक्षण आयोजित करणे आणि केंद्र व राज्य शासनाच्या कल्याणकारी योजनांचा लाभ मिळवून देणे.","कौशल विकास एवं स्वरोजगार मार्गदर्शन","उद्यमिता प्रशिक्षण आयोजित करना और सरकारी कल्याणकारी योजनाओं का लाभ दिलाने हेतु समन्वय करना।","Skill Development & Self-Employment","Organize vocational training and facilitate access to Central and State welfare schemes."],
-["कायदेशीर जनजागृती व मार्गदर्शन","समाजबांधवांना त्यांचे कायदेशीर हक्क, शासकीय प्रक्रिया व कागदपत्रांबाबत मार्गदर्शन करणे व कायदेविषयक शिबिरे आयोजित करणे.","कानूनी जनजागरूकता एवं मार्गदर्शन","समाजबंधुओं को कानूनी अधिकारों, सरकारी प्रक्रियाओं व दस्तावेजों की जानकारी एवं शिविर आयोजित करना।","Legal Awareness & Guidance","Educate members on legal rights, government procedures, and documentation via awareness camps."],
-["सामाजिक, सांस्कृतिक व शैक्षणिक कार्यक्रम","मेळावे, अधिवेशने, व्याख्याने, चर्चासत्रे व सामाजिक प्रबोधन कार्यक्रम आयोजित करून सामाजिक ऐक्य वाढविणे.","सामाजिक, सांस्कृतिक एवं शैक्षणिक कार्यक्रम","सम्मेलन, अधिवेशन, व्याख्यान, संगोष्ठी और सामाजिक प्रबोधन कार्यक्रम आयोजित करना।","Social & Cultural Programs","Host conventions, seminars, lectures, and cultural events to strengthen community unity."],
-["पर्यावरण संवर्धन व ग्रामविकास","वृक्षारोपण, जलसंधारण, पाणी बचत, स्वच्छता अभियान व प्लास्टिकमुक्त परिसरासाठी उपक्रम राबविणे.","पर्यावरण संरक्षण एवं ग्राम विकास","वृक्षारोपण, जल संचयन, स्वच्छता अभियान, प्लास्टिक मुक्त परिसर व ग्राम विकास कार्य करना।","Environment & Rural Development","Lead tree plantation, water conservation, cleanliness, and plastic-free rural initiatives."],
-["आपत्ती व्यवस्थापन व मदतकार्य","पूर, दुष्काळ, अतिवृष्टी, आग व साथीचे रोग यांसारख्या आपत्तींच्या काळात बाधित नागरिकांना अन्न, वस्त्र, औषधे व निवारा मदत देणे.","आपदा प्रबंधन एवं राहत कार्य","बाढ़, सूखा, अतिवृष्टि, आग व महामारी के समय प्रभावित नागरिकों को भोजन, वस्त्र व दवाइयां देना।","Disaster Management & Relief","Provide food, clothing, medicine, and shelter relief during floods, droughts, or epidemics."],
-["राष्ट्रीय एकात्मता व सामाजिक सलोखा","समाजातील सर्व जाती, धर्म, पंथ व घटकांमध्ये परस्पर आदर, बंधुभाव व सामाजिक सलोखा वाढविण्यासाठी कार्य करणे.","राष्ट्रीय एकता एवं सामाजिक सद्भाव","सभी जातियों, धर्मों और वर्गों के बीच आपसी सम्मान, भाईचारा और राष्ट्रीय एकता बढ़ाना।","National Integration & Harmony","Promote mutual respect, brotherhood, peace, and national integration across all communities."],
-["निधी व साधनसंपत्ती संकलन","कायदे व नियमांच्या अधीन राहून देणग्या, वर्गणी, अनुदाने व वैध आर्थिक सहाय्य संकलित करून त्यांचा विनियोग उद्दिष्टांसाठी करणे.","निधि एवं संसाधन संकलन","नियमों के अधीन दान, सदस्यता शुल्क व अनुदान एकत्रित कर उनका उपयोग संस्था के उद्देश्यों हेतु करना।","Fundraising & Resource Mobilization","Lawfully collect donations and grants and utilize them strictly for organizational goals."],
-["इतर समाजोपयोगी उपक्रम","वरील उद्दिष्टांच्या पूर्ततेस पूरक असतील असे इतर शैक्षणिक, सामाजिक, सांस्कृतिक, आरोग्यविषयक व जनकल्याणकारी उपक्रम राबविणे.","अन्य समाजोपयोगी उपक्रम","उद्देश्यों की पूर्ति में सहायक अन्य शैक्षणिक, सामाजिक, सांस्कृतिक व जनकल्याणकारी उपक्रम चलाना।","Other Public Welfare Initiatives","Undertake any other lawful educational, social, cultural, or health welfare activities."]
-];
-
-const C=[
-["१","1","संजय कोंडिबा झोरे","Sanjay Kondiba Zore","अध्यक्ष","अध्यक्ष","President"],
-["२","2","नावजी एकनाथ माने","Navaji Eknath Mane","उपाध्यक्ष","उपाध्यक्ष","Vice President"],
-["३","3","मनोहर रामचंद्र कोकरे","Manohar Ramchandra Kokare","सचिव","सचिव","Secretary"],
-["४","4","विश्वनाथ लक्ष्मण कोकरे","Vishwanath Laxman Kokare","उपसचिव","उपसचिव","Joint Secretary"],
-["५","5","जयेश आर. माने","Jayesh R. Mane","खजिनदार","कोषाध्यक्ष","Treasurer"],
-["६","6","दत्ताराम विठ्ठल शेळके","Dattaram Vitthal Shelke","उपखजिंदार","उप कोषाध्यक्ष","Joint Treasurer"],
-["७","7","तुषार राया शिंदे","Tushar Raya Shinde","कार्याध्यक्ष","कार्याध्यक्ष","Working President"],
-["८","8","सुरेश पांडुरंग शिंदे","Suresh Pandurang Shinde","उप कार्याध्यक्ष","उप कार्याध्यक्ष","Deputy Working President"],
-["९","9","शंकर धाकू पटकारे","Shankar Dhaku Patkare","भवन समिती अध्यक्ष","भवन समिति अध्यक्ष","Bhavan Committee Chairman"],
-["१०","10","गणेश गंगाराम गोरे","Ganesh Gangaram Gore","क्रीडा समिती अध्यक्ष","खेल समिति अध्यक्ष","Sports Committee Chairman"],
-["११","11","पांडुरंग बमू गोरे","Pandurang Bamu Gore","सामाजिक समिती अध्यक्ष","सामाजिक समिति अध्यक्ष","Social Committee Chairman"],
-["१२","12","अपेक्षा पांडुरंग गोरे","Apeksha Pandurang Gore","महिला समिती अध्यक्ष","महिला समिति अध्यक्ष","Women's Committee Chairperson"],
-["१३","13","रामचंद्र शाहू माने","Ramchandra Shahu Mane","सल्लागार","सलाहकार","Advisor"],
-["१४","14","प्रकाश कोंडिबा झोरे","Prakash Kondiba Zore","ज्येष्ठ सल्लागार","वरिष्ठ सलाहकार","Senior Advisor"],
-["१५","15","गंगाराम पांडुरंग शिंदे","Gangaram Pandurang Shinde","लेखा परीक्षक","लेखा परीक्षक","Auditor"],
-["१६","16","जनार्दन नवनाथ झोरे","Janardan Navnath Zore","समन्वयक","समन्वयक","Coordinator"],
-["१७","17","सुनील काळू झोरे","Sunil Kalu Zore","सदस्य","सदस्य","Member"],
-["१८","18","संजय तुकाराम जांगळे","Sanjay Tukaram Jangle","सदस्य","सदस्य","Member"],
-["१९","19","गंगाजी बाबू गोरे","Gangaji Babu Gore","सदस्य","सदस्य","Member"]
-];
-
-function setLang(l){
-document.documentElement.lang=l;
-document.querySelectorAll('.l-btn').forEach(b=>b.classList.toggle('active',b.dataset.l===l));
-const d=T[l];
-document.querySelectorAll('[data-k]').forEach(e=>{if(d[e.dataset.k])e.textContent=d[e.dataset.k]});
-const vi=l==='mr'?0:l==='hi'?1:2;
-document.getElementById('v-list').innerHTML=V.map(x=>`<span class="px-3 py-1 bg-white border border-amber-400 rounded-full text-sm font-semibold text-maroon">${x[vi]}</span>`).join('');
-const ti=l==='mr'?0:l==='hi'?2:4;
-document.getElementById('ob-grid').innerHTML=OB.map((o,i)=>`<div class="bg-white p-5 rounded-xl border-l-4 ${i%2===0?'border-maroon':'border-saffron'} shadow-sm"><div class="flex items-center space-x-2 mb-2"><span class="w-7 h-7 rounded-full bg-maroon text-gold text-xs font-bold flex items-center justify-center shrink-0">${l==='en'?i+1:C[i][0]}</span><h4 class="font-bold text-maroon text-lg">${o[ti]}</h4></div><p class="text-sm text-gray-700 leading-relaxed">${o[ti+1]}</p></div>`).join('');
-const ni=l==='en'?1:0,ri=l==='mr'?4:l==='hi'?5:6;
-document.getElementById('c-grid').innerHTML=C.map(m=>`<div class="c-frame rounded-2xl overflow-hidden flex flex-col justify-between"><div class="pt-5 pb-4 px-3 flex flex-col items-center relative"><span class="absolute top-2 left-2.5 text-xs font-bold text-maroon bg-amber-100 px-2 py-0.5 rounded-full border border-amber-300">${l==='en'?m[1]:m[0]}</span><div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-amber-100 to-amber-200 border-2 border-goldDark flex items-center justify-center text-maroon"><i class="fas fa-user text-3xl sm:text-4xl"></i></div></div><div class="nameplate px-2.5 py-3 text-center"><h3 class="text-gold font-bold text-sm sm:text-base leading-snug">${m[2+ni]}</h3><p class="text-amber-100 text-xs sm:text-sm font-medium mt-1">${m[ri]}</p></div></div>`).join('');
-}
-setLang('mr');
+let cur=localStorage.getItem('ppds_lang')||'mr';
+function applyLang(l){cur=l;localStorage.setItem('ppds_lang',l);document.documentElement.lang=l;const d=T[l];document.querySelectorAll('[data-k]').forEach(e=>{if(d[e.dataset.k])e.textContent=d[e.dataset.k]})}
+function cycleLang(){const next=order[(order.indexOf(cur)+1)%order.length];applyLang(next)}
+function toggleMenu(){const m=document.getElementById('dropdown-menu'),i=document.getElementById('menu-icon');m.classList.toggle('hidden');i.className=m.classList.contains('hidden')?'fas fa-bars':'fas fa-times'}
+document.addEventListener('click',e=>{const m=document.getElementById('dropdown-menu'),b=document.getElementById('menu-toggle');if(!m.contains(e.target)&&!b.contains(e.target)){m.classList.add('hidden');document.getElementById('menu-icon').className='fas fa-bars'}});
+applyLang(cur);
 </script>
 </body>
 </html>
