@@ -1,12 +1,290 @@
 <!DOCTYPE html>
-<html lang="mr">
+<html lang="mr" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>पाचल पंचक्रोशी धनगर समाज</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)</title>
+    <meta name="description" content="पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) - सह्याद्रीच्या कुशीतून अथांग समुद्रापर्यंत. स्थापना - २०२३, नोंदणी क्रमांक - ११/२६.">
+    
+    <!-- Google Fonts: Noto Sans Devanagari & Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        maroonDark: '#4A0707',
+                        maroon: '#6B0F0F',
+                        maroonLight: '#8B1818',
+                        gold: '#FACC15',
+                        goldDark: '#CA8A04',
+                        saffron: '#EA580C',
+                        cream: '#FBF0D9',
+                        creamLight: '#FFFDF7',
+                    },
+                    fontFamily: {
+                        marathi: ['"Noto Sans Devanagari"', 'sans-serif'],
+                        english: ['"Poppins"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            background-color: #FFFDF7;
+            color: #2D1212;
+        }
+        .gold-gradient-text {
+            background: linear-gradient(to bottom, #FEF08A, #FACC15, #D97706);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .royal-banner-bg {
+            background: radial-gradient(circle at top center, #8B1818 0%, #5C0A0A 65%, #3B0505 100%);
+        }
+        .gold-border-card {
+            border: 3px solid #FACC15;
+            box-shadow: 0 8px 20px rgba(92, 10, 10, 0.15);
+        }
+        .committee-frame {
+            border: 3px solid #EAB308;
+            background: linear-gradient(180deg, #FFFFFF 0%, #FBF0D9 100%);
+            box-shadow: 0 6px 15px rgba(92, 10, 10, 0.18);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .committee-frame:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(92, 10, 10, 0.28);
+        }
+        .nameplate-bg {
+            background: linear-gradient(90deg, #4A0707 0%, #7A1212 50%, #4A0707 100%);
+            border-top: 2px solid #FACC15;
+        }
+    </style>
 </head>
-<body>
-  <h1>पाचल पंचक्रोशी धनगर समाज</h1>
-  <p>आमच्या अधिकृत वेबसाइटवर आपले सहर्ष स्वागत आहे!</p>
-</body>
-</html>
+<body class="antialiased selection:bg-saffron selection:text-white">
+
+    <!-- 1. NAVIGATION BAR -->
+    <header class="sticky top-0 z-50 bg-maroonDark/95 backdrop-blur-md border-b-2 border-gold shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Brand Logo & Title -->
+                <a href="#home" class="flex items-center space-x-3 group">
+                    <img src="logo.png" alt="पाचल पंचक्रोशी धनगर समाज लोगो" 
+                         onerror="this.src='https://via.placeholder.com/60/6B0F0F/FACC15?text=लोगो'"
+                         class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-gold object-cover shadow-md group-hover:scale-105 transition">
+                    <div>
+                        <span class="block text-base sm:text-lg font-extrabold text-gold leading-tight">
+                            पाचल पंचक्रोशी धनगर समाज <span class="text-xs sm:text-sm font-medium text-amber-200">(रजि. संस्था)</span>
+                        </span>
+                        <span class="block text-xs text-amber-100/80">स्थापना - २०२३ | नोंदणी क्र. ११/२६</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Menu -->
+                <nav class="hidden lg:flex items-center space-x-1 font-english text-sm font-medium">
+                    <a href="#home" class="px-3 py-2 rounded-md text-amber-100 hover:text-gold hover:bg-maroon transition">Home</a>
+                    <a href="#about" class="px-3 py-2 rounded-md text-amber-100 hover:text-gold hover:bg-maroon transition">About Us</a>
+                    <a href="#committee" class="px-3 py-2 rounded-md text-amber-100 hover:text-gold hover:bg-maroon transition">Committee</a>
+                    <a href="#members" class="px-3 py-2 rounded-md text-amber-100 hover:text-gold hover:bg-maroon transition">Members</a>
+                    <a href="#events" class="px-3 py-2 rounded-md text-amber-100 hover:text-gold hover:bg-maroon transition">Events</a>
+                    <a href="#gallery" class="px-3 py-2 rounded-md text-amber-100 hover:text-gold hover:bg-maroon transition">Gallery</a>
+                    <a href="#notice" class="px-3 py-2 rounded-md text-amber-100 hover:text-gold hover:bg-maroon transition">Notice</a>
+                    <a href="#contact" class="ml-2 px-4 py-2 rounded-full bg-gradient-to-r from-saffron to-amber-600 text-white font-semibold hover:from-amber-600 hover:to-saffron shadow transition">Contact Us</a>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="lg:hidden text-gold hover:text-white focus:outline-none p-2" aria-label="Menu">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-maroonDark border-t border-gold/30 px-4 pt-2 pb-4 space-y-1 font-english text-sm">
+            <a href="#home" class="mobile-link block px-3 py-2 rounded-md text-amber-100 hover:bg-maroon hover:text-gold">Home</a>
+            <a href="#about" class="mobile-link block px-3 py-2 rounded-md text-amber-100 hover:bg-maroon hover:text-gold">About Us</a>
+            <a href="#committee" class="mobile-link block px-3 py-2 rounded-md text-amber-100 hover:bg-maroon hover:text-gold">Committee</a>
+            <a href="#members" class="mobile-link block px-3 py-2 rounded-md text-amber-100 hover:bg-maroon hover:text-gold">Members</a>
+            <a href="#events" class="mobile-link block px-3 py-2 rounded-md text-amber-100 hover:bg-maroon hover:text-gold">Events</a>
+            <a href="#gallery" class="mobile-link block px-3 py-2 rounded-md text-amber-100 hover:bg-maroon hover:text-gold">Gallery</a>
+            <a href="#notice" class="mobile-link block px-3 py-2 rounded-md text-amber-100 hover:bg-maroon hover:text-gold">Notice</a>
+            <a href="#contact" class="mobile-link block px-3 py-2 rounded-md bg-saffron text-white font-semibold text-center mt-2">Contact Us</a>
+        </div>
+    </header>
+
+    <!-- 2. HOME / HERO BANNER -->
+    <section id="home" class="royal-banner-bg text-white relative overflow-hidden border-b-4 border-gold">
+        <!-- Decorative Background Pattern -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#FACC15 1.5px, transparent 1.5px); background-size: 28px 28px;"></div>
+        
+        <div class="max-w-6xl mx-auto px-4 py-14 sm:py-20 text-center relative z-10">
+            <!-- Top Chant -->
+            <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-maroonDark/80 border border-gold/60 text-gold text-sm sm:text-base font-bold mb-6 shadow">
+                <span>॥ श्री संत बाळूमामा प्रसन्न ॥</span>
+                <span>•</span>
+                <span>॥ पुण्यश्लोक राजमाता अहिल्यादेवी होळकर ॥</span>
+            </div>
+
+            <!-- Main Circular Logo -->
+            <div class="flex justify-center mb-6">
+                <div class="p-1.5 rounded-full bg-gradient-to-b from-yellow-300 via-gold to-amber-600 shadow-2xl">
+                    <img src="logo.png" alt="पाचल पंचक्रोशी धनगर समाज लोगो" 
+                         onerror="this.src='https://via.placeholder.com/180/6B0F0F/FACC15?text=संस्था+लोगो'"
+                         class="w-36 h-36 sm:w-44 sm:h-44 rounded-full object-cover bg-maroonDark">
+                </div>
+            </div>
+
+            <!-- Main Title -->
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight mb-3 drop-shadow-md">
+                <span class="gold-gradient-text">पाचल पंचक्रोशी धनगर समाज</span>
+                <span class="block sm:inline text-lg sm:text-2xl md:text-3xl font-semibold text-amber-200 mt-1 sm:mt-0">(रजि. संस्था)</span>
+            </h1>
+
+            <!-- Motto -->
+            <p class="text-xl sm:text-2xl md:text-3xl font-bold text-amber-100 mt-4 mb-6 tracking-wide">
+                “सह्याद्रीच्या कुशीतून अथांग समुद्रापर्यंत”
+            </p>
+
+            <!-- Registration Badges -->
+            <div class="flex flex-wrap justify-center gap-3 sm:gap-5 text-sm sm:text-base font-semibold mb-8">
+                <span class="px-4 py-2 rounded-lg bg-maroonDark/90 border border-gold/50 text-gold">
+                    <i class="fas fa-calendar-check mr-2"></i>स्थापना - २०२३
+                </span>
+                <span class="px-4 py-2 rounded-lg bg-maroonDark/90 border border-gold/50 text-gold">
+                    <i class="fas fa-file-signature mr-2"></i>नोंदणी क्रमांक - ११/२६
+                </span>
+                <span class="px-4 py-2 rounded-lg bg-saffron text-white shadow">
+                    🚩 हर हर चांगभल 🚩
+                </span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="#committee" class="px-6 py-3 rounded-full bg-gold text-maroonDark font-extrabold text-base hover:bg-yellow-300 shadow-lg transition">
+                    <i class="fas fa-users mr-2"></i>कार्यकारिणी कमिटी पहा
+                </a>
+                <a href="https://wa.me/919421124210" target="_blank" class="px-6 py-3 rounded-full bg-green-600 text-white font-bold text-base hover:bg-green-500 shadow-lg transition">
+                    <i class="fab fa-whatsapp mr-2 text-lg"></i>थेट संपर्क साधा
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. ABOUT US (संस्थेची रचना व उद्दिष्टे) -->
+    <section id="about" class="py-16 bg-cream/60 border-b border-amber-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <span class="text-saffron font-bold uppercase tracking-wider text-sm font-english">About Us</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-maroon mt-1">संस्थेची रचना व उद्दिष्टे</h2>
+                <div class="w-24 h-1.5 bg-gradient-to-r from-maroon via-saffron to-gold mx-auto mt-3 rounded-full"></div>
+            </div>
+
+            <!-- संस्थेची रचना (Structure & Villages) -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 gold-border-card mb-12">
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="w-10 h-10 rounded-full bg-maroon text-gold flex items-center justify-center font-bold text-lg">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-maroon">संस्थेची रचना व कार्यक्षेत्र (“पाचल पंचक्रोशी”)</h3>
+                </div>
+                
+                <p class="text-gray-800 text-base sm:text-lg leading-relaxed mb-5">
+                    <strong>“पाचल पंचक्रोशी”</strong> म्हणजे पाचल ही प्रमुख बाजारपेठ मानून आर्थिक, सामाजिक, सांस्कृतिक, शैक्षणिक, धार्मिक तसेच दैनंदिन व्यवहारांसाठी व बाजारहाटासाठी पाचलवर अवलंबून असलेल्या गावे, वाड्या व वस्त्यांचा भौगोलिक परिसर होय.
+                </p>
+
+                <div class="bg-cream/80 rounded-xl p-5 border border-amber-300 mb-5">
+                    <h4 class="font-bold text-maroon mb-3 text-base sm:text-lg">
+                        <i class="fas fa-village mr-2 text-saffron"></i>समाविष्ट गावे व परिसर:
+                    </h4>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1.5 bg-white border border-amber-400 rounded-full text-sm font-semibold text-maroon">पाचल</span>
+                        <span class="px-3 py-1.5 bg-white border border-amber-400 rounded-full text-sm font-semibold text-maroon">तळवडे</span>
+                        <span class="px-3 py-1.5 bg-white border border-amber-400 rounded-full text-sm font-semibold text-maroon">ताम्हाणे</span>
+                        <span class="px-3 py-1.5 bg-white border border-amber-400 rounded-full text-sm font-semibold text-maroon">आजीवली</span>
+                        <span class="px-3 py-1.5 bg-white border border-amber-400 rounded-full text-sm font-semibold text-maroon">मिळंद</span>
+                        <span class="px-3 py-1.5 bg-white border border-amber-400 rounded-full text-sm font-semibold text-maroon">काजिर्डा</span>
+                        <span class="px-3 py-1.5 bg-white border border-amber-400 rounded-full text-sm font-semibold text-maroon">कोळंब</span>
+                        <span class="px-3 py-1.5 bg-white border border-amber-400 rounded-full text-sm font-semibold text-maroon">वाळवड</span>
+                        <span class="px-3 py-1.5 bg-white border border-amber-400 rounded-full text-sm font-semibold text-maroon">मुर</span>
+                        <span class="px-3 py-1.5 bg-white border border-amber-400 rounded-full text-sm font-semibold text-maroon">करक पांगरी</span>
+                        <span class="px-3 py-1.5 bg-white border border-amber-400 rounded-full text-sm font-semibold text-maroon">कारवली</span>
+                        <span class="px-3 py-1.5 bg-white border border-amber-400 rounded-full text-sm font-semibold text-maroon">येरडव</span>
+                        <span class="px-3 py-1.5 bg-white border border-amber-400 rounded-full text-sm font-semibold text-maroon">झर्ये</span>
+                        <span class="px-3 py-1.5 bg-white border border-amber-400 rounded-full text-sm font-semibold text-maroon">कोंडगे</span>
+                        <span class="px-3 py-1.5 bg-white border border-amber-400 rounded-full text-sm font-semibold text-maroon">कुरुंग</span>
+                        <span class="px-3 py-1.5 bg-white border border-amber-400 rounded-full text-sm font-semibold text-maroon">रिंगणे</span>
+                        <span class="px-3 py-1.5 bg-white border border-amber-400 rounded-full text-sm font-semibold text-maroon">परुळे</span>
+                        <span class="px-3 py-1.5 bg-white border border-amber-400 rounded-full text-sm font-semibold text-maroon">ओझर</span>
+                        <span class="px-3 py-1.5 bg-white border border-amber-400 rounded-full text-sm font-semibold text-maroon">कोळवण</span>
+                    </div>
+                </div>
+
+                <ul class="space-y-2 text-gray-700 text-sm sm:text-base list-disc list-inside">
+                    <li>नमूद नसलेल्या, परंतु भविष्यात धनगर समाजाची नवीन वस्ती निर्माण झाली आणि ज्यांची प्रमुख बाजारपेठ पाचल असेल, अशा गावांचा किंवा वस्त्यांचा सर्वसाधारण सभेच्या विशेष ठरावाद्वारे <strong>“पाचल पंचक्रोशी”</strong> मध्ये समावेश करता येईल.</li>
+                    <li>संबंधित गावाची किंवा वस्तीची प्रमुख बाजारपेठ पाचल असणे आवश्यक राहील.</li>
+                    <li>संबंधित गाव हे राष्ट्रीय महामार्ग ६६ च्या पूर्वेस पण पाचल मुख्य बाजारपेठेपासून ३० किलोमीटर परिसरात असणे आवश्यक राहील.</li>
+                </ul>
+            </div>
+
+            <!-- संस्थेची १८ उद्दिष्टे (18 Objectives) -->
+            <div>
+                <h3 class="text-2xl sm:text-3xl font-bold text-maroon text-center mb-8">
+                    <i class="fas fa-bullseye text-saffron mr-2"></i>संस्थेची प्रमुख १८ उद्दिष्टे
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- 1 -->
+                    <div class="bg-white p-5 rounded-xl border-l-4 border-maroon shadow-sm hover:shadow-md transition">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <span class="w-7 h-7 rounded-full bg-maroon text-gold text-xs font-bold flex items-center justify-center">१</span>
+                            <h4 class="font-bold text-maroon text-lg">समाज संघटन व एकता</h4>
+                        </div>
+                        <p class="text-sm text-gray-700 leading-relaxed">समाजातील सर्व समाजबांधवांमध्ये एकोपा, बंधुभाव, परस्पर सहकार्य व संघटनाची भावना निर्माण करणे. कुटुंबे, युवक, महिला व ज्येष्ठ नागरिक यांना एकत्र आणून सामाजिक सलोखा व एकात्मता टिकवून ठेवणे.</p>
+                    </div>
+
+                    <!-- 2 -->
+                    <div class="bg-white p-5 rounded-xl border-l-4 border-saffron shadow-sm hover:shadow-md transition">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <span class="w-7 h-7 rounded-full bg-maroon text-gold text-xs font-bold flex items-center justify-center">२</span>
+                            <h4 class="font-bold text-maroon text-lg">इतिहास, संस्कृती व वारसा संवर्धन</h4>
+                        </div>
+                        <p class="text-sm text-gray-700 leading-relaxed">धनगर समाजाचा इतिहास, परंपरा, लोककला, लोकसाहित्य तसेच संत बाळूमामा व महापुरुषांच्या जीवनकार्याचे जतन, संशोधन व पुढील पिढ्यांसाठी डिजिटल व मुद्रित स्वरूपात संवर्धन करणे.</p>
+                    </div>
+
+                    <!-- 3 -->
+                    <div class="bg-white p-5 rounded-xl border-l-4 border-maroon shadow-sm hover:shadow-md transition">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <span class="w-7 h-7 rounded-full bg-maroon text-gold text-xs font-bold flex items-center justify-center">३</span>
+                            <h4 class="font-bold text-maroon text-lg">युवक विकास व नेतृत्वनिर्मिती</h4>
+                        </div>
+                        <p class="text-sm text-gray-700 leading-relaxed">समाजातील युवकांमध्ये नेतृत्वगुण, व्यक्तिमत्त्व विकास, सामाजिक जाणीव, संघटन कौशल्य व राष्ट्रीय एकात्मतेची भावना विकसित करण्यासाठी प्रशिक्षण शिबिरे व कार्यशाळा आयोजित करणे.</p>
+                    </div>
+
+                    <!-- 4 -->
+                    <div class="bg-white p-5 rounded-xl border-l-4 border-saffron shadow-sm hover:shadow-md transition">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <span class="w-7 h-7 rounded-full bg-maroon text-gold text-xs font-bold flex items-center justify-center">४</span>
+                            <h4 class="font-bold text-maroon text-lg">क्रीडा प्रोत्साहन</h4>
+                        </div>
+                        <p class="text-sm text-gray-700 leading-relaxed">युवक व नागरिकांना क्रीडा क्षेत्रात प्रोत्साहन देण्यासाठी विविध क्रीडा स्पर्धा, प्रशिक्षण शिबिरे, खेळाडू गौरव कार्यक्रम व क्रीडा साहित्य सहाय्य उपक्रम राबवून आरोग्यदायी जीवनशैलीला प्रोत्साहन देणे.</p>
+                    </div>
+
+                    <!-- 5 -->
+                    <div class="bg-white p-5 rounded-xl border-l-4 border-maroon shadow-sm hover:shadow-md transition">
+                        <div class="flex items-center space-x-2 mb-2">
+                            <span class="w-7 h-7 rounded-full bg-maroon text-gold text-xs font-bold flex items-center justify-center">५</span>
+                            <h4 class="font-bold text-maroon text-lg">महिला सक्षमीकरण</h4>
+                        </div>
+                        <p class="text-sm text-gray-700 leading-relaxed">महिलांच्या शैक्षणिक, सामाजिक, आर्थिक व व्यावसायिक विकासासाठी महिला बचत गटांची स्
