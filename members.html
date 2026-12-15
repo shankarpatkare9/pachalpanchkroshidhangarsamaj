@@ -362,10 +362,10 @@ document.getElementById('memberForm').addEventListener('submit', async function(
     });
 
     const shareText = encodeURIComponent(
-      `मी *पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)* चा अधिकृत सभासद झालो आहे!\n` +
+      `मी *पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)* चा अधिकृत सभासद झालो आहे! आपण सुद्धा आजच सभासद व्हा!\n` +
       `सभासद क्रमांक: *${memberIdMr}*\n` +
       `गाव: ${village} (${wadi})\n` +
-      `वेबसाइट: https://pachalpanchkroshidhangarsamaj.online`
+      `वेबसाइट: https://pachalpanchkroshidhangarsamaj.online/members`
     );
     document.getElementById('waShareBtn').href = `https://wa.me/?text=${shareText}`;
 
