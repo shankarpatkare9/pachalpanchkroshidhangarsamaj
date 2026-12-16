@@ -157,7 +157,6 @@
         <select id="memberType" required>
           <option value="साधारण / वार्षिक सभासद">साधारण / वार्षिक सभासद</option>
           <option value="आजीव सभासद">आजीव सभासद</option>
-          <option value="सन्माननीय सभासद">सन्माननीय सभासद</option>
         </select>
       </div>
     </div>
@@ -211,11 +210,10 @@
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyoFuv-6mdmrUjwino3E2Ue623QOQJ--wtItO5TjZZsm39DVsw5gg8sTXp7AavQqBzdKg/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyK6PeH-rm6ryH_E2bUpxgTit5G_AH980vkw5-xGXAwyvFHi9AkG6dZ0tdVvNl1X-H76A/exec";
 
   let compressedPhotoBase64 = "";
 
-  // फोटो कॉम्प्रेस करून Base64 मध्ये बदलणे (जेणेकरून शीट व ड्राइव्हवर फास्ट सेव्ह होईल)
   document.getElementById("photoInput").addEventListener("change", function(e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -267,7 +265,6 @@
       const result = await res.json();
 
       if (result.status === "success") {
-        // ID Card वर माहिती भरणे
         document.getElementById("cardId").innerText = result.memberId;
         document.getElementById("cardName").innerText = payload.fullName;
         document.getElementById("cardVillage").innerText = payload.village;
@@ -277,7 +274,6 @@
         document.getElementById("cardDate").innerText = result.date;
         document.getElementById("cardPhoto").src = compressedPhotoBase64;
 
-        // WhatsApp Share लिंक तयार करणे
         const shareMsg = encodeURIComponent(
           `*पाचल पंचक्रोशी धनगर समाज संस्था*\n` +
           `माझी सभासद नोंदणी यशस्वी झाली आहे!\n` +
@@ -301,7 +297,6 @@
     }
   });
 
-  // ID Card PNG स्वरूपात डाउनलोड करणे
   function downloadCard() {
     const card = document.getElementById("printableCard");
     html2canvas(card, { scale: 3, useCORS: true }).then(canvas => {
