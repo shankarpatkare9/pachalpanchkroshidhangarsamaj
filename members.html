@@ -145,7 +145,7 @@ body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;
 </div>
 <div class="p-5 flex gap-4 items-center">
 <div class="w-24 h-28 rounded-xl border-2 border-maroon bg-white overflow-hidden shrink-0 flex items-center justify-center shadow">
-<img id="cardPhoto" src="" alt="Member Photo" class="w-full h-full object-cover hidden" crossorigin="anonymous">
+<img id="cardPhoto" src="" alt="Member Photo" class="w-full h-full object-cover hidden" referrerpolicy="no-referrer">
 <span id="cardPhotoPlaceholder" class="text-xs text-maroon font-bold text-center px-1">फोटो</span>
 </div>
 <div class="space-y-1.5 text-sm flex-1 min-w-0">
@@ -340,7 +340,7 @@ function formatDrivePhoto(url) {
   if (!url) return "";
   const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
   if (match && match[1]) {
-    return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w400`;
+    return `https://lh3.googleusercontent.com/d/${match[1]}=w400`;
   }
   return url;
 }
