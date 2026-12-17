@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>पाचल एक्सप्रेस: महासंग्राम</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #0f172a; color: #f8fafc; }
+    #map { width: 100%; height: 100%; z-index: 1; }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed; top: 10px; left: 10px; right: 10px; z-index: 1000;
+      display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; pointer-events: none;
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 10px;
+      padding: 6px 10px; font-size: 12px; pointer-events: auto;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .hp-bar { width: 90px; height: 8px; background: #334155; border-radius: 4px; overflow: hidden; margin-top: 3px; }
+    .hp-fill { height: 100%; background: #22c55e; transition: width 0.25s; }
+    .badge { display: inline-block; padding: 2px 6px; border-radius: 6px; font-weight: bold; font-size: 11px; }
+    .bg-gold { background: #eab308; color: #000; }
+    .bg-red { background: #ef4444; color: #fff; }
+    .bg-blue { background: #3b82f6; color: #fff; }
+
+    /* Kill Feed */
+    #killFeed {
+      position: fixed; top: 72px; right: 10px; z-index: 1000;
+      display: flex; flex-direction: column; gap: 4px; max-width: 270px; pointer-events: none;
+    }
+    .feed-msg {
+      background: rgba(0,0,0,0.82); border-left: 3px solid #f59e0b;
+      padding: 5px 8px; border-radius: 6px; font-size: 11px; color: #fef08a;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateX(15px); } to { opacity: 1; transform: translateX(0); } }
+
+    /* Bottom Controls */
+    .hud-bottom {
+      position: fixed; bottom: 10px; left: 10px; right: 10px; z-index: 1000;
+      display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: flex-end; pointer-events: none;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 5px; pointer-events: auto; }
+    button {
+      background: #1e293b; color: #fff; border: 1px solid #475569;
+      padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: #334155; }
+    button.active { background: #16a34a; border-color: #4ade80; }
+    button.danger { background: #dc2626; border-color: #f87171; }
+    button.shop { background: #d97706; border-color: #fbbf24; }
+    button.sound-btn { background: #4f46e5; border-color: #818cf8; }
+
+    /* Modals */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      z-index: 2000; justify-content: center; align-items: center; padding: 15px;
+    }
+    .modal {
+      background: #0f172a; border: 1px solid #475569; border-radius: 14px;
+      width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto; padding: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+    .modal h3 { margin-bottom: 10px; color: #fbbf24; display: flex; justify-content: space-between; align-items: center; }
+    .item-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px; border-bottom: 1px solid #1e293b; font-size: 13px; gap: 8px;
+    }
+    .target-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px; }
+    .scope-view {
+      text-align: center; padding: 10px; border: 2px dashed #22c55e; border-radius: 10px;
+      background: radial-gradient(circle, rgba(22,163,74,0.2), rgba(0,0,0,0.9)); margin-bottom: 10px;
+    }
+    .bot-icon, .loot-icon, .env-icon { text-align: center; font-size: 20px; line-height: 1; text-shadow: 0 2px 4px #000; }
+    .player-icon { font-size: 24px; filter: drop-shadow(0 0 6px #38bdf8); }
+  </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<!-- Top HUD -->
+<div class="hud-top">
+  <div class="card">
+    <div><strong>पाचल एक्सप्रेस: महासंग्राम</strong> <span id="rankBadge" class="badge bg-gold">नवीन प्रवासी</span></div>
+    <div style="display:flex; gap:10px; margin-top:4px; align-items:center;">
+      <div>❤️ <span id="hpText">100</span>/100 <div class="hp-bar"><div id="hpFill" class="hp-fill" style="width:100%"></div></div></div>
+      <div>💰 ₹<span id="moneyText">1000</span></div>
+      <div>🤖 <span id="aliveText">30</span>/30</div>
+    </div>
+  </div>
+  <div class="card" style="text-align:right;">
+    <div>⏱️ झोन: <span id="zoneTimer" class="badge bg-red">07:00</span></div>
+    <div style="margin-top:4px;">🎒 बॅग: <strong id="weightText">1 / 2 kg</strong> | 🔫 <strong id="weaponText">काठी</strong></div>
+  </div>
+</div>
+
+<!-- Kill Feed -->
+<div id="killFeed"></div>
+
+<!-- Bottom HUD -->
+<div class="hud-bottom">
+  <div class="btn-group">
+    <button id="modeBus" class="active" onclick="setMode('bus')">🚌 लालपरी (फ्री)</button>
+    <button id="modeCar" onclick="setMode('car')">🚗 कार (₹100)</button>
+    <button id="modeWalk" onclick="setMode('walk')">🚶 चालत (फ्री)</button>
+  </div>
+  <div class="btn-group">
+    <button onclick="openInventory()">🎒 बॅग / हत्यारे</button>
+    <button class="shop" onclick="openShop()">🛒 पाचल बाजारपेठ</button>
+    <button class="danger" onclick="healAtHospital()">🏥 करक हॉस्पिटल</button>
+    <button class="sound-btn" id="soundToggle" onclick="toggleSound()">🔊 आवाज: सुरू</button>
+  </div>
+</div>
+
+<!-- Inventory Modal -->
+<div id="invModal" class="modal-overlay">
+  <div class="modal">
+    <h3><span>🎒 माझी बॅग (<span id="invWeightLabel">1/2</span> kg)</span> <button onclick="closeModals()">✖</button></h3>
+    <div id="invList"></div>
+  </div>
+</div>
+
+<!-- Shop Modal -->
+<div id="shopModal" class="modal-overlay">
+  <div class="modal">
+    <h3><span>🛒 पाचल बाजारपेठ (₹<span id="shopMoney">1000</span>)</span> <button onclick="closeModals()">✖</button></h3>
+    <div id="shopList"></div>
+  </div>
+</div>
+
+<!-- Combat / Hitbox Modal -->
+<div id="combatModal" class="modal-overlay">
+  <div class="modal">
+    <h3><span>⚔️ हल्ला: <span id="targetName">बॉट</span></span> <button onclick="closeModals()">✖</button></h3>
+    <div id="scopeBox" class="scope-view"></div>
+    <div style="font-size:12px; margin-bottom:6px;">
+      तुमचे हत्यार: <strong id="cWeapon">काठी</strong> | बॉट हेल्थ: <strong id="cBotHp">100</strong> HP
+    </div>
+    <div class="target-grid" id="targetButtons"></div>
+  </div>
+</div>
+
+<!-- Game Over / Win Modal -->
+<div id="endModal" class="modal-overlay">
+  <div class="modal" style="text-align:center;">
+    <h2 id="endTitle" style="color:#fbbf24; margin-bottom:10px;">मॅच समाप्त</h2>
+    <p id="endDesc" style="margin-bottom:14px; font-size:14px;"></p>
+    <button class="active" onclick="location.reload()">🔄 नवीन मॅच सुरू करा</button>
+  </div>
+</div>
+
+<script>
+// ================= AUDIO (Web Audio API - No external MP3 needed) =================
+let soundEnabled = true;
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('soundToggle').innerText = soundEnabled ? '🔊 आवाज: सुरू' : '🔇 आवाज: बंद';
+}
+function playTone(freq, type, duration, vol=0.1, slide=null) {
+  if (!soundEnabled) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  if (slide) osc.frequency.exponentialRampToValueAtTime(slide, audioCtx.currentTime + duration);
+  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(); osc.stop(audioCtx.currentTime + duration);
+}
+function playBusHorn() { playTone(220, 'sawtooth', 0.35, 0.07, 190); setTimeout(()=>playTone(260,'sawtooth',0.35,0.07,230),180); }
+function playGoatSound() {
+  // "म्याँ... म्याँ..." vibrato effect
+  playTone(420, 'triangle', 0.45, 0.06, 360);
+  setTimeout(()=>playTone(460,'triangle',0.3,0.05,390),220);
+}
+function playDogBark() {
+  // "भो... भो..."
+  playTone(180, 'square', 0.14, 0.06, 90);
+  setTimeout(()=>playTone(200,'square',0.14,0.06,95),180);
+}
+function playGunShot(isHeavy) { playTone(isHeavy ? 120 : 280, 'sawtooth', isHeavy ? 0.25 : 0.12, 0.12, 40); }
+
+// ================= MAP & VILLAGES (Pachal + 19 Villages) =================
+const centerPachal = [16.696, 73.635];
+const map = L.map('map', { zoomControl: true }).setView(centerPachal, 12);
+
+const roadLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: 'OSM' });
+const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Esri' });
+satLayer.addTo(map);
+L.control.layers({ 'सॅटेलाइट (खेडेगाव व्ह्यू)': satLayer, 'रोड नकाशा': roadLayer }).addTo(map);
+
+const villages = [
+  { name: 'पाचल', lat: 16.696, lng: 73.635, color: '#ef4444' },
+  { name: 'ओझर', lat: 16.715, lng: 73.615, color: '#f97316' },
+  { name: 'तळवडे', lat: 16.678, lng: 73.655, color: '#eab308' },
+  { name: 'येरडव', lat: 16.720, lng: 73.665, color: '#84cc16' },
+  { name: 'झर्ये', lat: 16.655, lng: 73.620, color: '#22c55e' },
+  { name: 'कोळवणखडी', lat: 16.685, lng: 73.595, color: '#14b8a6' },
+  { name: 'करक', lat: 16.705, lng: 73.680, color: '#06b6d4' },
+  { name: 'रायपाटण', lat: 16.670, lng: 73.580, color: '#0ea5e9' },
+  { name: 'तुळसवडे', lat: 16.735, lng: 73.630, color: '#3b82f6' },
+  { name: 'आडवली', lat: 16.645, lng: 73.655, color: '#6366f1' },
+  { name: 'सोगमवाडी', lat: 16.685, lng: 73.695, color: '#8b5cf6' },
+  { name: 'वाडा पेठ', lat: 16.710, lng: 73.590, color: '#a855f7' },
+  { name: 'पिंपळवाडी', lat: 16.660, lng: 73.675, color: '#d946ef' },
+  { name: 'खडकवाडी', lat: 16.725, lng: 73.685, color: '#ec4899' },
+  { name: 'भंडारवाडी', lat: 16.690, lng: 73.612, color: '#f43f5e' },
+  { name: 'धोंडवाडी', lat: 16.675, lng: 73.630, color: '#fb7185' },
+  { name: 'माळवाडी', lat: 16.702, lng: 73.652, color: '#fb923c' },
+  { name: 'नदीकाठ', lat: 16.682, lng: 73.668, color: '#facc15' },
+  { name: 'तांबडवाडी', lat: 16.728, lng: 73.608, color: '#4ade80' },
+  { name: 'गायवाडी', lat: 16.665, lng: 73.605, color: '#2dd4bf' }
+];
+
+const landmarks = [
+  { name: 'अर्जुना धरण', lat: 16.730, lng: 73.650, icon: '🌊' },
+  { name: 'अर्जुना नदी', lat: 16.688, lng: 73.645, icon: '🏞️' },
+  { name: 'अनुस्कुरा घाट', lat: 16.738, lng: 73.690, icon: '⛰️' },
+  { name: 'करक हॉस्पिटल', lat: 16.705, lng: 73.680, icon: '🏥' },
+  { name: 'पाचल पंचक्रोशी धनगर समाज संस्था', lat: 16.694, lng: 73.638, icon: '🏛️' }
+];
+
+// Draw 20 village boundaries + rural village icons (homes, farms, trees)
+villages.forEach(v => {
+  L.circle([v.lat, v.lng], { radius: 950, color: v.color, weight: 2, fillOpacity: 0.08 }).addTo(map);
+  L.marker([v.lat, v.lng], {
+    icon: L.divIcon({ className: 'env-icon', html: `<div style="font-size:11px;background:rgba(0,0,0,0.65);color:#fff;padding:1px 4px;border-radius:4px;white-space:nowrap;">${v.name}</div>` })
+  }).addTo(map);
+  // Rural huts/farms/trees scatter
+  ['🏠','🌾','🌳','🐐'].forEach((em, idx) => {
+    const dLat = (Math.random() - 0.5) * 0.008;
+    const dLng = (Math.random() - 0.5) * 0.008;
+    L.marker([v.lat + dLat, v.lng + dLng], {
+      interactive: false,
+      icon: L.divIcon({ className: 'env-icon', html: `<span style="font-size:13px;opacity:0.85;">${em}</span>` })
+    }).addTo(map);
+  });
+});
+
+landmarks.forEach(lm => {
+  L.marker([lm.lat, lm.lng], {
+    icon: L.divIcon({ className: 'env-icon', html: `<div style="font-size:16px;">${lm.icon}</div>` })
+  }).bindPopup(`<strong>${lm.name}</strong>`).addTo(map);
+});
+
+// ================= GAME DATA & STATE =================
+const ranks = [
+  { name: 'नवीन प्रवासी', minRP: 0, speed: 0.00018, agg: 0.2 },
+  { name: 'गावकरी', minRP: 201, speed: 0.00028, agg: 0.35 },
+  { name: 'पंचक्रोशी वस्ताद', minRP: 501, speed: 0.00040, agg: 0.5 },
+  { name: 'एक्सप्रेस डॉन', minRP: 1001, speed: 0.00055, agg: 0.7 },
+  { name: 'पाचलचा बादशहा', minRP: 2001, speed: 0.00072, agg: 0.9 }
+];
+
+const catalog = [
+  { id: 'stick', name: 'लाकडी काठी', weight: 1, dmg: 15, price: 0, isGun: false },
+  { id: 'koyta', name: 'कोयता / गुप्ती', weight: 2, dmg: 25, price: 150, isGun: false },
+  { id: 'rod', name: 'लोखंडी रॉड', weight: 3, dmg: 35, price: 250, isGun: false },
+  { id: 'airgun', name: 'एअर गन', weight: 4, dmg: 45, price: 400, isGun: true },
+  { id: 'shotgun', name: 'शॉटगन', weight: 6, dmg: 65, price: 700, isGun: true },
+  { id: 'rifle', name: 'रायफल', weight: 8, dmg: 85, price: 1000, isGun: true },
+  { id: 'medkit', name: 'मेडकिट (+50 HP)', weight: 2, dmg: 0, price: 200, isMed: true },
+  { id: 'scope2', name: '2x दुर्बिण', weight: 0.5, scope: 2, acc: 0.65, price: 150, isScope: true },
+  { id: 'scope4', name: '4x दुर्बिण', weight: 0.5, scope: 4, acc: 0.85, price: 350, isScope: true },
+  { id: 'scope8', name: '8x स्नायपर दुर्बिण', weight: 0.5, scope: 8, acc: 0.95, price: 650, isScope: true }
+];
+
+let player = {
+  lat: 16.696, lng: 73.635, hp: 100, money: 1000, mode: 'bus',
+  bagCap: 2, // 2kg no bag -> 10kg -> 20kg
+  inv: [{ ...catalog[0] }],
+  equipped: catalog[0],
+  scope: null,
+  rp: parseInt(localStorage.getItem('pachal_rp') || '0'),
+  kills: 0
+};
+
+function getCurrentRank() {
+  let r = ranks[0];
+  for (const rk of ranks) if (player.rp >= rk.minRP) r = rk;
+  return r;
+}
+function getBagWeight() {
+  return Number(player.inv.reduce((s, i) => s + i.weight, 0).toFixed(1));
+}
+
+const playerMarker = L.marker([player.lat, player.lng], {
+  zIndexOffset: 999,
+  icon: L.divIcon({ className: 'player-icon', html: '🧑' })
+}).addTo(map);
+
+// ================= RANDOM FINAL SAFE ZONE =================
+const zoneCandidates = [...villages, ...landmarks];
+const finalZoneCenter = zoneCandidates[Math.floor(Math.random() * zoneCandidates.length)];
+let zoneRadius = 9000;
+let timeLeft = 420; // 7 minutes
+
+const safeCircle = L.circle([finalZoneCenter.lat, finalZoneCenter.lng], {
+  radius: zoneRadius, color: '#ef4444', weight: 3, dashArray: '6,6', fillColor: '#ef4444', fillOpacity: 0.04
+}).addTo(map);
+
+addFeed(`🎯 अंतिम सेफ झोन या मॅचमध्ये: <strong>${finalZoneCenter.name}</strong>`);
+
+// ================= 30 CARTOON BOTS =================
+const botNames = [
+  'गंप्या डॉन','तात्या विंचू','बंड्या मास्तर','निंजा नाना','राघ्या पैलवान','रोबो दादा',
+  'सखाराम शेठ','चंपू चतुर','टिल्लू टपोरी','गोट्या भाई','बबन्या बॉस','शांताराम शूटर',
+  'मंग्या मवाली','कप्या किंग','पप्पू पायलट','दगडू डॉन','विश्या वस्ताद','सोन्या स्नायपर',
+  'रम्या रायफल','बंटी बाउन्सर','चिंटू चपळ','काळू काका','धोंडू धमक','राजू रॅम्बो',
+  'बाळू बुलेट','नंदू निंजा','शिवा शूर','गण्या गन','लख्या लढवय्या','म्याव मास्तर'
+];
+const botEmojis = ['😎','🤡','🥷','🤠','😈','🤖','👺','🥸','😤','🧐'];
+
+let bots = botNames.map((name, i) => {
+  const v = villages[i % villages.length];
+  const lat = v.lat + (Math.random() - 0.5) * 0.015;
+  const lng = v.lng + (Math.random() - 0.5) * 0.015;
+  const marker = L.marker([lat, lng], {
+    icon: L.divIcon({
+      className: 'bot-icon',
+      html: `<div>${botEmojis[i % botEmojis.length]}</div><div style="font-size:9px;background:#000;color:#fff;padding:0 3px;border-radius:3px;">${name}</div>`
+    })
+  }).addTo(map);
+  const bot = { id: i, name, lat, lng, hp: 100, alive: true, slowed: 0, marker };
+  marker.on('click', () => openCombat(bot));
+  return bot;
+});
+
+// ================= RANDOM LOOT BOXES =================
+let lootBoxes = [];
+function spawnLoot(count = 14) {
+  for (let i = 0; i < count; i++) {
+    const v = villages[Math.floor(Math.random() * villages.length)];
+    const lat = v.lat + (Math.random() - 0.5) * 0.01;
+    const lng = v.lng + (Math.random() - 0.5) * 0.01;
+    const item = catalog[1 + Math.floor(Math.random() * (catalog.length - 1))];
+    const m = L.marker([lat, lng], {
+      icon: L.divIcon({ className: 'loot-icon', html: '📦' })
+    }).addTo(map);
+    const box = { lat, lng, item, marker: m };
+    m.on('click', () => pickupLoot(box));
+    lootBoxes.push(box);
+  }
+}
+spawnLoot(16);
+
+function pickupLoot(box) {
+  if (getBagWeight() + box.item.weight > player.bagCap) {
+    addFeed(`⚠️ बॅग फुल! <strong>${box.item.name}</strong> (${box.item.weight}kg) उचलता येत नाही. मोठी बॅग घ्या!`);
+    return;
+  }
+  player.inv.push({ ...box.item });
+  map.removeLayer(box.marker);
+  lootBoxes = lootBoxes.filter(b => b !== box);
+  addFeed(`📦 तुम्हाला <strong>${box.item.name}</strong> मिळाले!`);
+  updateHUD();
+}
+
+// ================= TRAVEL MODES =================
+function setMode(m) {
+  player.mode = m;
+  ['modeBus','modeCar','modeWalk'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById(m === 'bus' ? 'modeBus' : m === 'car' ? 'modeCar' : 'modeWalk').classList.add('active');
+}
+
+map.on('click', (e) => {
+  if (player.mode === 'car') {
+    if (player.money < 100) { addFeed('❌ कारसाठी ₹100 लागतात! लालपरी किंवा चालत जा.'); return; }
+    player.money -= 100;
+    addFeed('🚗 कारने वेगाने प्रवास केला (-₹100)');
+  } else if (player.mode === 'bus') {
+    playBusHorn();
+    addFeed('🚌 लालपरीने मोफत प्रवास केला!');
+  }
+  player.lat = e.latlng.lat;
+  player.lng = e.latlng.lng;
+  playerMarker.setLatLng([player.lat, player.lng]);
+  if (Math.random() < 0.35) playGoatSound();
+  if (Math.random() < 0.35) playDogBark();
+  updateHUD();
+});
+
+// ================= INVENTORY & SHOP =================
+function openInventory() {
+  document.getElementById('invWeightLabel').innerText = `${getBagWeight()}/${player.bagCap}`;
+  const list = document.getElementById('invList');
+  list.innerHTML = '';
+  player.inv.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    let actions = '';
+    if (item.isMed) actions = `<button class="active" onclick="useMed(${idx})">वापरा</button>`;
+    else if (item.isScope) actions = `<button class="active" onclick="equipScope(${idx})">बंदुकीला लावा</button>`;
+    else actions = `<button class="active" onclick="equipWeapon(${idx})">${player.equipped.id === item.id ? 'हातात आहे' : 'वापरा'}</button>`;
+    if (idx > 0) actions += ` <button class="danger" onclick="dropItem(${idx})">टाका</button>`;
+    row.innerHTML = `<div><strong>${item.name}</strong> (${item.weight} kg)</div><div>${actions}</div>`;
+    list.appendChild(row);
+  });
+  document.getElementById('invModal').style.display = 'flex';
+}
+function equipWeapon(idx) { player.equipped = player.inv[idx]; updateHUD(); openInventory(); }
+function equipScope(idx) {
+  if (!player.equipped.isGun) { addFeed('⚠️ दुर्बिण फक्त बंदुकीला (एअर गन/शॉटगन/रायफल) लावता येते!'); return; }
+  player.scope = player.inv[idx];
+  addFeed(`🔭 <strong>${player.scope.name}</strong> ${player.equipped.name} ला जोडली!`);
+  updateHUD(); openInventory();
+}
+function useMed(idx) {
+  player.hp = Math.min(100, player.hp + 50);
+  player.inv.splice(idx, 1);
+  addFeed('💊 मेडकिट वापरले (+50 HP)');
+  updateHUD(); openInventory();
+}
+function dropItem(idx) { player.inv.splice(idx, 1); updateHUD(); openInventory(); }
+
+function openShop() {
+  document.getElementById('shopMoney').innerText = player.money;
+  const list = document.getElementById('shopList');
+  list.innerHTML = `
+    <div class="item-row"><div><strong>🎒 लहान बॅग (10 kg)</strong></div><button class="shop" onclick="buyBag(10,150)">₹150</button></div>
+    <div class="item-row"><div><strong>🎒 मोठी बॅग (20 kg)</strong></div><button class="shop" onclick="buyBag(20,300)">₹300</button></div>
+  `;
+  catalog.slice(1).forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'item-row';
+    row.innerHTML = `<div><strong>${item.name}</strong> (${item.weight} kg)</div><button class="shop" onclick="buyItem('${item.id}')">₹${item.price}</button>`;
+    list.appendChild(row);
+  });
+  document.getElementById('shopModal').style.display = 'flex';
+}
+function buyBag(cap, price) {
+  if (player.bagCap >= cap) { addFeed('तुमच्याकडे आधीच ही किंवा मोठी बॅग आहे!'); return; }
+  if (player.money < price) { addFeed('❌ पुरेसे पैसे नाहीत!'); return; }
+  player.money -= price; player.bagCap = cap;
+  addFeed(`🎒 अभिनंदन! तुम्ही <strong>${cap} kg बॅग</strong> विकत घेतली!`);
+  updateHUD(); openShop();
+}
+function buyItem(id) {
+  const item = catalog.find(c => c.id === id);
+  if (player.money < item.price) { addFeed('❌ पुरेसे पैसे नाहीत!'); return; }
+  if (getBagWeight() + item.weight > player.bagCap) { addFeed('⚠️ बॅगमध्ये जागा नाही! आधी मोठी बॅग घ्या.'); return; }
+  player.money -= item.price; player.inv.push({ ...item });
+  addFeed(`🛒 तुम्ही <strong>${item.name}</strong> विकत घेतले!`);
+  updateHUD(); openShop();
+}
+function healAtHospital() {
+  player.hp = 100;
+  player.lat = 16.705; player.lng = 73.680;
+  playerMarker.setLatLng([player.lat, player.lng]);
+  addFeed('🏥 करक हॉस्पिटलमध्ये तुमची हेल्थ पूर्ण भरली (100 HP)!');
+  updateHUD();
+}
+
+// ================= COMBAT WITH HITBOX & SCOPE =================
+let activeBot = null;
+function openCombat(bot) {
+  if (!bot.alive) return;
+  activeBot = bot;
+  document.getElementById('targetName').innerText = bot.name;
+  document.getElementById('cWeapon').innerText = player.equipped.name + (player.scope && player.equipped.isGun ? ` (${player.scope.name})` : '');
+  document.getElementById('cBotHp').innerText = bot.hp;
+
+  const hasScope = player.equipped.isGun && player.scope;
+  const headAcc = hasScope ? Math.round(player.scope.acc * 100) : 40;
+  document.getElementById('scopeBox').innerHTML = hasScope
+    ? `🎯 <strong>${player.scope.name} सक्रिय!</strong> लांबून अचूक नेम (हेडशॉट: ${headAcc}%)`
+    : `साधा नेम (हेडशॉट अचूकता: 40%) — भारी अचूकतेसाठी दुर्बिण घ्या!`;
+
+  const btns = document.getElementById('targetButtons');
+  btns.innerHTML = `
+    <button class="danger" onclick="attackBot('head')">🎯 डोक्यावर मारा (2.0x डॅमेज | ${headAcc}% अचूक)</button>
+    <button class="shop" onclick="attackBot('body')">🛡️ शरीरावर मारा (1.0x डॅमेज | 80% अचूक)</button>
+    <button onclick="attackBot('legs')">🦵 पायावर मारा (0.5x डॅमेज + बॉट मंदावतो | 95% अचूक)</button>
+  `;
+  document.getElementById('combatModal').style.display = 'flex';
+}
+
+function attackBot(part) {
+  if (!activeBot || !activeBot.alive) return;
+  const hasScope = player.equipped.isGun && player.scope;
+  let acc = part === 'head' ? (hasScope ? player.scope.acc : 0.4) : part === 'body' ? 0.8 : 0.95;
+  let mult = part === 'head' ? 2.0 : part === 'body' ? 1.0 : 0.5;
+
+  playGunShot(player.equipped.dmg >= 60);
+  if (Math.random() > acc) {
+    addFeed(`💨 तुमचा नेम चुकला! ${activeBot.name} ने पलटवार केला!`);
+    player.hp = Math.max(0, player.hp - 12);
+  } else {
+    const dmg = Math.round(player.equipped.dmg * mult);
+    activeBot.hp -= dmg;
+    if (part === 'legs') activeBot.slowed = 10;
+    addFeed(`💥 तुम्ही ${activeBot.name} ला <strong>${dmg} डॅमेज</strong> दिला!`);
+    if (activeBot.hp <= 0) {
+      activeBot.alive = false;
+      map.removeLayer(activeBot.marker);
+      player.money += 500;
+      player.kills++;
+      player.rp += 25;
+      localStorage.setItem('pachal_rp', player.rp);
+      addFeed(`🔥 तुम्ही <strong>${activeBot.name}</strong> ला ठार केले! (+₹500)`);
+      closeModals();
+      checkWin();
+      updateHUD();
+      return;
+    } else {
+      player.hp = Math.max(0, player.hp - Math.round(10 + getCurrentRank().agg * 10));
+    }
+  }
+  document.getElementById('cBotHp').innerText = Math.max(0, activeBot.hp);
+  updateHUD();
+  if (player.hp <= 0) endGame(false);
+}
+
+function closeModals() { document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none'); }
+function addFeed(html) {
+  const f = document.getElementById('killFeed');
+  const d = document.createElement('div'); d.className = 'feed-msg'; d.innerHTML = html;
+  f.prepend(d);
+  if (f.children.length > 5) f.lastChild.remove();
+}
+function updateHUD() {
+  document.getElementById('hpText').innerText = player.hp;
+  document.getElementById('hpFill').style.width = `${player.hp}%`;
+  document.getElementById('hpFill').style.background = player.hp > 40 ? '#22c55e' : '#ef4444';
+  document.getElementById('moneyText').innerText = player.money;
+  document.getElementById('aliveText').innerText = bots.filter(b => b.alive).length;
+  document.getElementById('weightText').innerText = `${getBagWeight()} / ${player.bagCap} kg`;
+  document.getElementById('weaponText').innerText = player.equipped.name;
+  document.getElementById('rankBadge').innerText = getCurrentRank().name;
+}
+function checkWin() {
+  if (bots.filter(b => b.alive).length === 0) {
+    player.rp += 100;
+    localStorage.setItem('pachal_rp', player.rp);
+    endGame(true);
+  }
+}
+function endGame(win) {
+  closeModals();
+  document.getElementById('endTitle').innerText = win ? '🏆 तुम्ही विजयी झालात!' : '💀 तुम्ही ठार झालात!';
+  document.getElementById('endDesc').innerHTML = win
+    ? `सर्व ३० Bots ना ठार केले! तुम्ही <strong>पाचल एक्सप्रेस महासंग्राम</strong> चे विजेते ठरलात! (+100 RP)`
+    : `तुम्ही <strong>${player.kills}</strong> Bots ना ठार केले. पुन्हा प्रयत्न करा!`;
+  document.getElementById('endModal').style.display = 'flex';
+}
+
+// ================= GAME LOOP (Zone Shrink + Bot AI) =================
+setInterval(() => {
+  if (timeLeft > 0) timeLeft--;
+  const mins = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+  const secs = String(timeLeft % 60).padStart(2, '0');
+  document.getElementById('zoneTimer').innerText = `${mins}:${secs}`;
+  zoneRadius = Math.max(450, (timeLeft / 420) * 9000);
+  safeCircle.setRadius(zoneRadius);
+
+  const rk = getCurrentRank();
+  const aliveBots = bots.filter(b => b.alive);
+  aliveBots.forEach(b => {
+    const spd = b.slowed > 0 ? rk.speed * 0.4 : rk.speed;
+    if (b.slowed > 0) b.slowed--;
+    // Move slightly toward safe zone
+    b.lat += (finalZoneCenter.lat - b.lat) * 0.015 + (Math.random() - 0.5) * spd;
+    b.lng += (finalZoneCenter.lng - b.lng) * 0.015 + (Math.random() - 0.5) * spd;
+    b.marker.setLatLng([b.lat, b.lng]);
+  });
+
+  // Random bot vs bot fight
+  if (aliveBots.length > 1 && Math.random() < 0.08 * (1 + rk.agg)) {
+    const a = aliveBots[Math.floor(Math.random() * aliveBots.length)];
+    const b = aliveBots[Math.floor(Math.random() * aliveBots.length)];
+    if (a.id !== b.id) {
+      b.alive = false;
+      map.removeLayer(b.marker);
+      addFeed(`⚔️ <strong>${a.name}</strong> ने <strong>${b.name}</strong> ला ठार केले!`);
+      updateHUD();
+      checkWin();
+    }
+  }
+}, 1000);
+
+updateHUD();
+</script>
+</body>
+</html>
