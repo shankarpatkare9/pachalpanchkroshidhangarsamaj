@@ -871,9 +871,9 @@
   function setProfileEditState(editable) {
     profileUnlocked = !!editable;
     inpName.readOnly = !profileUnlocked;
-    inpVillage.disabled = !profileUnlocked;
+    inpVillage.disabled = false;
     inpName.style.opacity = profileUnlocked ? '1' : '0.85';
-    inpVillage.style.opacity = profileUnlocked ? '1' : '0.85';
+    inpVillage.style.opacity = '1';
     if (profileUnlocked) inpName.focus();
   }
 
