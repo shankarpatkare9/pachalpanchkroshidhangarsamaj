@@ -1038,14 +1038,7 @@
     inpMobile.focus();
   };
 
-  // Auto-fill most recent mobile number on load
-  const lastMobile = cleanMobile(safeGet(LS_LAST_MOBILE, ''));
-  if (lastMobile.length === 10) {
-    inpMobile.value = lastMobile;
-    lookupAccountByMobile(lastMobile);
-  } else {
-    updateLobbyRankUI();
-  }
+  <div style="display:flex;justify-content:center;margin:6px 0 4px;"><img src="https://raw.githubusercontent.com/ShankarPatkare/तुमचे-रेपो/main/pachal.logo.png" onerror="this.onerror=null;this.src='../pachal.logo.png';" alt="pachal.logo.png" style="width:84px;height:84px;object-fit:contain;border-radius:16px;border:1px solid rgba(250,204,21,0.45);background:#0b1220;padding:4px;" /></div>
 
   // Sheet Link Config Modal
   const sheetCfgModal = document.getElementById('sheet-cfg-modal');
