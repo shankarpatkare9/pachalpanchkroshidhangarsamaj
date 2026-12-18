@@ -2467,7 +2467,7 @@
     }
 
     const px = tx(player.x), py = ty(player.z);
-    const mapAngle = Math.atan2(-Math.sin(player.yaw), -Math.cos(player.yaw));
+    const mapAngle = -player.yaw;
     ctx.save(); ctx.translate(px, py); ctx.rotate(mapAngle);
     ctx.fillStyle = 'rgba(56,189,248,0.25)';
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, showNames ? 28 : 20, -Math.PI / 2 - 0.45, -Math.PI / 2 + 0.45); ctx.closePath(); ctx.fill();
