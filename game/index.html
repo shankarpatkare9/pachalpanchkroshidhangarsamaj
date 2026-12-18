@@ -479,7 +479,9 @@
 <div id="lobby-screen">
   <div class="lobby-card">
     <div class="lobby-title">पाचल पंचक्रोशी - महासंग्राम</div>
-    <div style="display:flex;justify-content:center;margin:6px 0 4px;"><img src="https://raw.githubusercontent.com/ShankarPatkare/तुमचे-रेपो/main/pachal.logo.png" onerror="this.onerror=null;this.src='../pachal.logo.png';" alt="pachal.logo.png" style="width:84px;height:84px;object-fit:contain;border-radius:16px;border:1px solid rgba(250,204,21,0.45);background:#0b1220;padding:4px;" /></div>
+    <div style="display:flex;justify-content:center;margin:6px 0 4px;">
+      <img src="https://raw.githubusercontent.com/ShankarPatkare/तुमचे-रेपो/main/pachal.logo.png" onerror="this.onerror=null;this.src='../pachal.logo.png';" alt="pachal.logo.png" style="width:84px;height:84px;object-fit:contain;border-radius:16px;border:1px solid rgba(250,204,21,0.45);background:#0b1220;padding:4px;" />
+    </div>
 
     <div class="mobile-row">
       <div class="field-group">
@@ -507,7 +509,7 @@
     </div>
 
     <div class="field-row">
-    <div class="field-group">
+      <div class="field-group">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
           <label class="field-label" for="inp-name">👤 खेळाडूचे नाव *</label>
           <button type="button" id="btn-edit-profile-inline" title="नाव/गाव बदला" style="background:#1e293b;color:#fde047;border:1px solid rgba(250,204,21,0.5);border-radius:8px;padding:2px 8px;font-size:11px;cursor:pointer;">✏️</button>
@@ -886,7 +888,8 @@
         : '🔒 नाव व गाव लॉक केले आहे.';
     });
   }
- function applyAccountToLobby(rec, isExisting) {
+
+  function applyAccountToLobby(rec, isExisting) {
     currentProfile = {
       mobile: rec.mobile,
       name: rec.name || '',
@@ -920,7 +923,7 @@
       setProfileEditState(true);
     }
   }
-  
+
   function parseDateNum(str) {
     const t = Date.parse(str || '');
     return isNaN(t) ? 0 : t;
@@ -996,7 +999,6 @@
     if (isEnd) {
       currentProfile.matches += 1;
       if (won) currentProfile.wins += 1;
-      // Add current match kills first, then subtract 1 on death (clamped >= 0)
       currentProfile.kills = Math.max(0, (Number(currentProfile.kills) || 0) + matchKills - (won ? 0 : 1));
       if (rankAchieved > 0) {
         currentProfile.bestRank = currentProfile.bestRank > 0
@@ -1009,7 +1011,6 @@
     currentProfile.profileRank = PROFILE_RANKS[currentProfile.rankIdx].name;
     currentProfile.updatedAt = new Date().toISOString();
 
-    // NEVER duplicate rows — always key by exact 10-digit mobile number
     const db = loadPlayersDB();
     db[mobile] = {
       mobile: currentProfile.mobile,
@@ -1064,23 +1065,31 @@
       matches: 0, kills: 0, wins: 0, bestRank: 0, profileRank: 'सभासद', rankIdx: 0, updatedAt: ''
     };
     updateLobbyRankUI();
+    setProfileEditState(true);
     inpMobile.focus();
   };
 
-  // Sheet Link Config Modal
+  // Sheet Link Config Modal (safe optional checks)
   const sheetCfgModal = document.getElementById('sheet-cfg-modal');
-  document.getElementById('btn-open-sheet-cfg').onclick = () => {
-    document.getElementById('inp-sheet-url').value = safeGet(LS_SHEET_URL, '');
-    sheetCfgModal.style.display = 'flex';
-  };
-  document.getElementById('btn-close-sheet-cfg').onclick = () => { sheetCfgModal.style.display = 'none'; };
-  document.getElementById('btn-save-sheet-url').onclick = () => {
-    const val = document.getElementById('inp-sheet-url').value.trim();
-    safeSet(LS_SHEET_URL, val);
-    refreshLobbySyncChip();
-    sheetCfgModal.style.display = 'none';
-    if (cleanMobile(inpMobile.value).length === 10) lookupAccountByMobile(inpMobile.value);
-  };
+  const btnOpenSheetCfg = document.getElementById('btn-open-sheet-cfg');
+  if (btnOpenSheetCfg && sheetCfgModal) {
+    btnOpenSheetCfg.onclick = () => {
+      document.getElementById('inp-sheet-url').value = safeGet(LS_SHEET_URL, '');
+      sheetCfgModal.style.display = 'flex';
+    };
+  }
+  const btnCloseSheetCfg = document.getElementById('btn-close-sheet-cfg');
+  if (btnCloseSheetCfg && sheetCfgModal) btnCloseSheetCfg.onclick = () => { sheetCfgModal.style.display = 'none'; };
+  const btnSaveSheetUrl = document.getElementById('btn-save-sheet-url');
+  if (btnSaveSheetUrl && sheetCfgModal) {
+    btnSaveSheetUrl.onclick = () => {
+      const val = document.getElementById('inp-sheet-url').value.trim();
+      safeSet(LS_SHEET_URL, val);
+      refreshLobbySyncChip();
+      sheetCfgModal.style.display = 'none';
+      if (cleanMobile(inpMobile.value).length === 10) lookupAccountByMobile(inpMobile.value);
+    };
+  }
 
   // Leaderboard Modal
   const lbModal = document.getElementById('leaderboard-modal');
@@ -1754,7 +1763,7 @@
   const playerAvatar = createArticulatedSoldier(PLAYER_DRESS, true);
   scene.add(playerAvatar.root);
 
-  let gameState = 'lobby', isEvening = false, scopeLevel = 0; // 0=1x, 1=4x, 2=8x
+  let gameState = 'lobby', isEvening = false, scopeLevel = 0;
   const player = {
     x: 0, y: 20, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: -0.1,
     hp: 100, armor: 0, medkits: 1, kills: 0,
@@ -1897,7 +1906,8 @@
   });
   document.getElementById('btn-layout-reset').onclick = () => { hudLayout = JSON.parse(JSON.stringify(DEFAULT_LAYOUT)); applyLayout(); if (selectedCtrlKey) selectCtrl(selectedCtrlKey); };
   document.getElementById('btn-layout-save').onclick = () => closeLayoutEditor(true);
-  document.getElementById('btn-lobby-layout').onclick = () => openLayoutEditor();
+  const btnLobbyLayout = document.getElementById('btn-lobby-layout');
+  if (btnLobbyLayout) btnLobbyLayout.onclick = () => openLayoutEditor();
   document.getElementById('btn-hud-layout').onclick = () => openLayoutEditor();
 
   let dragCtrl = null;
@@ -1916,7 +1926,7 @@
   window.addEventListener('pointerup', () => { dragCtrl = null; });
 
   // =========================================================================
-  // 9. MATCH START (WITH MANDATORY 10-DIGIT MOBILE & NAME CHECK)
+  // 9. MATCH START (WITH MANDATORY 10-DIGIT MOBILE, NAME & VILLAGE CHECK)
   // =========================================================================
   function startMatchNow() {
     const mobile = cleanMobile(inpMobile.value);
@@ -1932,7 +1942,8 @@
       acctStatus.textContent = '⚠️ कृपया खेळाडूचे नाव लिहा!';
       inpName.focus();
       return;
-      const village = (inpVillage.value || '').trim();
+    }
+    const village = (inpVillage.value || '').trim();
     if (!village) {
       setProfileEditState(true);
       acctStatus.className = 'acct-status warn';
@@ -1953,7 +1964,7 @@
     const groundY = getGroundY(startPos.x, startPos.z);
     player.x = startPos.x;
     player.z = startPos.z;
-    player.y = groundY + 34; // quick parachute drop
+    player.y = groundY + 34;
     player.vx = 0; player.vy = 0; player.vz = 0;
     player.yaw = Math.random() * Math.PI * 2;
     player.pitch = -0.18;
@@ -1991,7 +2002,6 @@
     spawnLootItem(BALUMAMA_BHAVAN.x + 3, BALUMAMA_BHAVAN.z + 6, 'weapon', 'awm', false);
     spawnLootItem(KARAK_HOSPITAL.x + 2, KARAK_HOSPITAL.z + 6, 'med', null, false);
 
-    // Shuffle 20 villages -> 25 bots spread evenly, >=75m from player
     const vIndices = VILLAGES.map((_, idx) => idx);
     for (let i = vIndices.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -2854,6 +2864,3 @@
 </script>
 </body>
 </html>
-```[cite: 4]
-
-आता हा संपूर्ण कोड कॉपी करून GitHub वर `game/index.html` मध्ये पेस्ट करून **Commit changes** कर — गेम लाईव्ह होऊन सर्व डेटा थेट तुझ्या Google Sheet मध्ये सेव्ह होईल!
