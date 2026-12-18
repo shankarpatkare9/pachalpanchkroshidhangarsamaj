@@ -865,7 +865,28 @@
     }
   }
 
-  function applyAccountToLobby(rec, isExisting) {
+  let profileUnlocked = true;
+  const btnEditInline = document.getElementById('btn-edit-profile-inline');
+
+  function setProfileEditState(editable) {
+    profileUnlocked = !!editable;
+    inpName.readOnly = !profileUnlocked;
+    inpVillage.disabled = !profileUnlocked;
+    inpName.style.opacity = profileUnlocked ? '1' : '0.85';
+    inpVillage.style.opacity = profileUnlocked ? '1' : '0.85';
+    if (profileUnlocked) inpName.focus();
+  }
+
+  if (btnEditInline) {
+    btnEditInline.addEventListener('click', () => {
+      setProfileEditState(!profileUnlocked);
+      acctStatus.className = 'acct-status new';
+      acctStatus.textContent = profileUnlocked
+        ? '✏️ नाव आणि गाव बदलता येईल; नंतर खेळ सुरू करा दाबा.'
+        : '🔒 नाव व गाव लॉक केले आहे.';
+    });
+  }
+ function applyAccountToLobby(rec, isExisting) {
     currentProfile = {
       mobile: rec.mobile,
       name: rec.name || '',
@@ -876,6 +897,29 @@
       bestRank: Math.max(0, Number(rec.bestRank) || 0),
       updatedAt: rec.updatedAt || ''
     };
+    currentProfile.rankIdx = computeRankIdx(currentProfile.matches, currentProfile.kills);
+    currentProfile.profileRank = PROFILE_RANKS[currentProfile.rankIdx].name;
+
+    inpName.value = currentProfile.name;
+    if (VILLAGES.some(v => v.name === currentProfile.village)) {
+      inpVillage.value = currentProfile.village;
+    }
+
+    safeSet(LS_LAST_MOBILE, currentProfile.mobile);
+    updateLobbyRankUI();
+
+    if (isExisting) {
+      acctStatus.className = 'acct-status found';
+      acctStatus.textContent = '✅ जुने खाते सापडले! जुने स्टॅट्स व रँक पुन्हा उघडले.';
+      switchAcctRow.style.display = 'flex';
+      setProfileEditState(false);
+    } else {
+      acctStatus.className = 'acct-status new';
+      acctStatus.textContent = '🆕 नवीन खाते तयार केले जाईल — नाव आणि गाव निवडा.';
+      switchAcctRow.style.display = 'none';
+      setProfileEditState(true);
+    }
+  }
     currentProfile.rankIdx = computeRankIdx(currentProfile.matches, currentProfile.kills);
     currentProfile.profileRank = PROFILE_RANKS[currentProfile.rankIdx].name;
 
@@ -1907,6 +1951,13 @@
       acctStatus.className = 'acct-status warn';
       acctStatus.textContent = '⚠️ कृपया खेळाडूचे नाव लिहा!';
       inpName.focus();
+      return;
+      const village = (inpVillage.value || '').trim();
+    if (!village) {
+      setProfileEditState(true);
+      acctStatus.className = 'acct-status warn';
+      acctStatus.textContent = '⚠️ कृपया गावाचे नाव निवडा (उदा. ओझर)!';
+      inpVillage.focus();
       return;
     }
 
