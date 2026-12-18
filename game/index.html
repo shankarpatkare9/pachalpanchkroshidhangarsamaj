@@ -1,2058 +1,1071 @@
 <!DOCTYPE html>
 <html lang="mr">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>पाचल एक्सप्रेस: महासंग्राम</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #102016; font-family: system-ui, -apple-system, "Noto Sans Devanagari", "Segoe UI", sans-serif; color: #fff; }
-  #canvas-wrap { position: fixed; inset: 0; width: 100%; height: 100%; }
-  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>पाचल पंचक्रोशी - महासंग्राम</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b1120; font-family: system-ui, -apple-system, 'Noto Sans Devanagari', sans-serif; color: #f8fafc; }
+    #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
 
-  /* Top HUD */
-  .top-hud {
-    position: fixed; top: 10px; left: 10px; right: 10px; z-index: 20;
-    display: flex; flex-direction: column; gap: 8px; pointer-events: none;
-  }
-  .badge-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .title-badge {
-    pointer-events: auto; display: inline-flex; align-items: center; gap: 10px;
-    background: rgba(14, 24, 34, 0.86); backdrop-filter: blur(8px);
-    border: 1.5px solid rgba(255, 204, 64, 0.55); border-radius: 16px;
-    padding: 7px 14px; box-shadow: 0 6px 18px rgba(0,0,0,0.35);
-  }
-  .title-badge .icon { font-size: 20px; }
-  .title-badge .sub { font-size: 11px; color: #ffd666; font-weight: 700; letter-spacing: 0.2px; }
-  .title-badge .cur { font-size: 14px; font-weight: 800; color: #fff; }
+    /* Overlay Screens */
+    .screen { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at top, rgba(15,23,42,0.88), rgba(2,6,23,0.96)); padding: 14px; overflow-y: auto; }
+    .screen.hidden { display: none !important; }
+    .card { width: 100%; max-width: 440px; background: linear-gradient(160deg, #131c31, #0b1222); border: 1.5px solid rgba(251,191,36,0.55); border-radius: 20px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.7), 0 0 24px rgba(251,191,36,0.12); position: relative; }
 
-  .toolbar {
-    pointer-events: auto; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
-    scrollbar-width: none;
-  }
-  .toolbar::-webkit-scrollbar { display: none; }
-  .btn {
-    flex: 0 0 auto; border: 1.5px solid rgba(255,255,255,0.2); border-radius: 999px;
-    padding: 7px 13px; font-size: 12px; font-weight: 700; color: #fff;
-    background: rgba(18, 30, 42, 0.85); backdrop-filter: blur(6px);
-    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.28); transition: transform 0.12s, background 0.15s;
-  }
-  .btn:active { transform: scale(0.95); }
-  .btn.active { background: #f59e0b; color: #111827; border-color: #fde68a; }
-  .btn.teal { background: #0d9488; border-color: #5eead4; }
-  .btn.blue { background: #0284c7; border-color: #7dd3fc; }
-  .btn.orange { background: #ea580c; border-color: #fdba74; }
-  .btn.red { background: #dc2626; border-color: #fca5a5; }
-  .btn.purple { background: #6d28d9; border-color: #c4b5fd; }
+    /* Lobby */
+    .lobby-title { text-align: center; font-size: 22px; font-weight: 900; color: #fbbf24; margin: 0 0 4px; text-shadow: 0 2px 10px rgba(251,191,36,0.35); }
+    .lobby-sub { text-align: center; font-size: 12px; color: #94a3b8; margin-bottom: 14px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
+    .field input, .field select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; outline: none; user-select: text; -webkit-user-select: text; touch-action: auto; }
+    .field input:focus, .field select:focus { border-color: #fbbf24; }
+    .row-2 { display: flex; gap: 8px; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.1s; }
+    .btn:active { transform: scale(0.97); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #0b1120; box-shadow: 0 6px 18px rgba(245,158,11,0.35); }
+    .btn-dark { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; font-size: 13px; padding: 9px 10px; }
+    .btn-blue { background: #2563eb; color: #fff; font-size: 13px; padding: 9px 10px; }
+    .rank-summary { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.3); font-size: 12px; }
+    .status-msg { font-size: 12px; text-align: center; min-height: 18px; margin: 6px 0; color: #38bdf8; }
 
-  /* Info toast */
-  #info-bar {
-    position: fixed; top: 108px; left: 50%; transform: translateX(-50%);
-    z-index: 22; max-width: 92%; background: rgba(17, 24, 39, 0.9);
-    border: 1.5px solid #f59e0b; border-radius: 12px; padding: 7px 14px;
-    font-size: 12px; font-weight: 700; color: #fef3c7; text-align: center;
-    display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.35);
-  }
+    /* Top HUD */
+    #hud { position: fixed; inset: 0; z-index: 10; pointer-events: none; display: none; }
+    #hud.active { display: block; }
+    .hud-left { position: absolute; top: 10px; left: 10px; display: flex; flex-direction: column; gap: 5px; max-width: 56%; }
+    .pill { background: rgba(15,23,42,0.78); border: 1px solid rgba(148,163,184,0.35); backdrop-filter: blur(4px); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; width: fit-content; }
+    .pill-gold { border-color: rgba(251,191,36,0.65); color: #fde68a; }
+    .hud-right { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    #minimapWrap { width: 108px; height: 108px; border-radius: 14px; border: 2px solid #fbbf24; background: rgba(2,6,23,0.85); overflow: hidden; position: relative; pointer-events: auto; }
+    #minimap { width: 100%; height: 100%; display: block; }
+    .map-badge { position: absolute; bottom: 2px; right: 4px; font-size: 9px; background: rgba(0,0,0,0.75); color: #fbbf24; padding: 1px 4px; border-radius: 4px; font-weight: 800; }
+    .icon-row { display: flex; gap: 6px; pointer-events: auto; }
+    .icon-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); background: rgba(15,23,42,0.82); color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    #killFeed { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; max-width: 170px; }
+    .kf-item { background: rgba(15,23,42,0.8); border-right: 3px solid #ef4444; padding: 2px 7px; border-radius: 4px; font-size: 10px; color: #f8fafc; white-space: nowrap; }
 
-  /* Walk Mode D-Pad */
-  #walk-controls {
-    position: fixed; left: 14px; bottom: 68px; z-index: 25;
-    display: none; flex-direction: column; align-items: center; gap: 6px;
-  }
-  .dpad-row { display: flex; gap: 6px; }
-  .dpad-btn {
-    width: 48px; height: 48px; border-radius: 14px;
-    background: rgba(15, 23, 42, 0.82); border: 1.5px solid rgba(255,255,255,0.35);
-    color: #fff; font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center;
-    touch-action: none; cursor: pointer;
-  }
-  .dpad-btn:active { background: #f59e0b; color: #111; }
-  .walk-hint {
-    font-size: 11px; background: rgba(0,0,0,0.72); padding: 4px 8px; border-radius: 8px; color: #fde68a;
-  }
+    /* Crosshair & Scope */
+    #crosshair { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 22px; height: 22px; pointer-events: none; z-index: 9; }
+    #crosshair::before, #crosshair::after { content: ''; position: absolute; background: rgba(255,255,255,0.9); box-shadow: 0 0 3px #000; }
+    #crosshair::before { left: 10px; top: 0; width: 2px; height: 22px; }
+    #crosshair::after { top: 10px; left: 0; height: 2px; width: 22px; }
+    #scopeOverlay { position: fixed; inset: 0; z-index: 8; pointer-events: none; display: none; background: radial-gradient(circle, transparent 28%, rgba(0,0,0,0.92) 48%); }
+    #scopeOverlay.active { display: block; }
 
-  /* Mini-map */
-  #minimap-box {
-    position: fixed; right: 12px; bottom: 66px; z-index: 21;
-    width: 128px; height: 128px; border-radius: 14px; overflow: hidden;
-    border: 2px solid #f59e0b; background: #0f2417;
-    box-shadow: 0 8px 22px rgba(0,0,0,0.45); cursor: pointer;
-  }
-  #minimap-canvas { width: 100%; height: 100%; display: block; }
-  .minimap-n {
-    position: absolute; top: 4px; left: 50%; transform: translateX(-50%);
-    background: rgba(0,0,0,0.75); color: #fde047; font-size: 10px; font-weight: 800;
-    padding: 1px 6px; border-radius: 99px; pointer-events: none;
-  }
-  .minimap-cap {
-    position: absolute; bottom: 0; left: 0; right: 0; text-align: center;
-    background: rgba(10, 18, 28, 0.85); color: #fff; font-size: 10px; font-weight: 700;
-    padding: 3px 4px; pointer-events: none;
-  }
+    /* Bottom Touch Controls */
+    #joyBase { position: fixed; bottom: 26px; left: 26px; width: 112px; height: 112px; border-radius: 50%; background: rgba(15,23,42,0.52); border: 2px solid rgba(255,255,255,0.28); pointer-events: auto; }
+    #joyStick { position: absolute; top: 50%; left: 50%; width: 46px; height: 46px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #fde047, #d97706); box-shadow: 0 0 12px rgba(251,191,36,0.55); }
+    #fireBtn { position: fixed; bottom: 42px; right: 26px; width: 78px; height: 78px; border-radius: 50%; border: 3px solid #fef08a; background: radial-gradient(circle, #f97316, #dc2626); color: #fff; font-size: 28px; display: flex; align-items: center; justify-content: center; pointer-events: auto; box-shadow: 0 0 20px rgba(239,68,68,0.55); }
+    .action-cluster { position: fixed; bottom: 132px; right: 22px; display: flex; gap: 8px; pointer-events: auto; }
+    .act-btn { width: 48px; height: 48px; border-radius: 50%; background: rgba(15,23,42,0.82); border: 1.5px solid rgba(255,255,255,0.35); color: #fff; font-size: 10px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+    #crouchBtn { position: fixed; bottom: 42px; right: 116px; }
+    #bottomBar { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); width: min(300px, 60vw); display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+    .hp-wrap { width: 100%; height: 10px; background: rgba(0,0,0,0.65); border-radius: 99px; overflow: hidden; border: 1px solid rgba(255,255,255,0.25); }
+    #hpFill { height: 100%; width: 100%; background: linear-gradient(90deg, #ef4444, #22c55e); transition: width 0.15s; }
+    .wep-row { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; color: #f8fafc; text-shadow: 0 1px 3px #000; }
 
-  /* Bottom village quick-jump */
-  .bottom-bar {
-    position: fixed; bottom: 10px; left: 10px; right: 10px; z-index: 20;
-    display: flex; gap: 6px; overflow-x: auto; padding: 6px;
-    background: rgba(14, 24, 34, 0.84); backdrop-filter: blur(8px);
-    border: 1.5px solid rgba(255, 204, 64, 0.4); border-radius: 999px;
-    scrollbar-width: none;
-  }
-  .bottom-bar::-webkit-scrollbar { display: none; }
-  .v-chip {
-    flex: 0 0 auto; border: none; border-radius: 999px; padding: 7px 13px;
-    font-size: 12px; font-weight: 700; color: #e5e7eb; background: rgba(255,255,255,0.1);
-    cursor: pointer; transition: 0.15s;
-  }
-  .v-chip.active, .v-chip:hover { background: #facc15; color: #111827; }
+    /* Aim Drag Layer */
+    #aimZone { position: fixed; top: 0; right: 0; width: 52%; height: 100%; z-index: 5; pointer-events: auto; }
 
-  /* Modals */
-  .modal-bg {
-    position: fixed; inset: 0; z-index: 40; background: rgba(6, 12, 18, 0.88);
-    backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 14px;
-  }
-  .modal-card {
-    width: min(560px, 100%); max-height: 90vh; overflow-y: auto;
-    background: #111c27; border: 2px solid #f59e0b; border-radius: 18px;
-    padding: 14px; display: flex; flex-direction: column; gap: 10px;
-  }
-  .modal-head { display: flex; align-items: center; justify-content: space-between; }
-  .modal-head h3 { font-size: 15px; color: #fde047; }
-  .close-btn {
-    border: none; background: #ef4444; color: #fff; font-weight: 800;
-    width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 15px;
-  }
-  #fullmap-canvas {
-    width: 100%; aspect-ratio: 1/1; border-radius: 12px; border: 1.5px solid rgba(255,255,255,0.2);
-    background: #112a18; cursor: crosshair;
-  }
-  .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .stat-box {
-    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 12px; padding: 10px;
-  }
-  .stat-box .k { font-size: 11px; color: #94a3b8; }
-  .stat-box .v { font-size: 16px; font-weight: 800; color: #fde047; margin-top: 2px; }
-  #loading-screen {
-    position: fixed; inset: 0; z-index: 60; background: #0d1d14;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-  }
-  .spinner {
-    width: 42px; height: 42px; border: 4px solid rgba(255,255,255,0.2);
-    border-top-color: #facc15; border-radius: 50%; animation: spin 0.8s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-</style>
+    /* Victory / End Screen */
+    #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 31; }
+    .end-card { z-index: 32; text-align: center; }
+    .wwcd-banner { display: inline-block; background: linear-gradient(90deg, #b45309, #fbbf24, #b45309); color: #0f172a; font-weight: 900; font-size: 12px; padding: 6px 14px; border-radius: 999px; letter-spacing: 0.4px; margin-bottom: 8px; box-shadow: 0 0 18px rgba(251,191,36,0.5); }
+    .end-title { font-size: 20px; font-weight: 900; color: #fde047; margin: 4px 0; }
+    .end-player { font-size: 18px; font-weight: 800; color: #fff; margin: 6px 0; }
+    .announce-box { background: rgba(251,191,36,0.12); border: 1.5px solid rgba(251,191,36,0.6); border-radius: 14px; padding: 10px; margin: 10px 0; }
+    .announce-box .main { font-size: 14px; font-weight: 800; color: #fef08a; }
+    .announce-box .sub { font-size: 11px; color: #cbd5e1; margin-top: 3px; }
+    .penalty-badge { display: inline-block; background: rgba(239,68,68,0.2); border: 1px solid #ef4444; color: #fca5a5; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; margin-bottom: 8px; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    .stat-box { background: rgba(30,41,59,0.8); border: 1px solid #334155; border-radius: 12px; padding: 8px; }
+    .stat-box .lbl { font-size: 11px; color: #94a3b8; }
+    .stat-box .val { font-size: 20px; font-weight: 900; color: #fbbf24; }
+    .rank-card { background: rgba(15,23,42,0.85); border: 1px solid rgba(251,191,36,0.4); border-radius: 14px; padding: 10px; margin: 10px 0; }
+    .rank-card .r-head { font-size: 13px; font-weight: 800; color: #fde68a; margin-bottom: 6px; }
+    .rank-active-pill { display: inline-block; background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #0f172a; font-weight: 900; font-size: 12px; padding: 4px 12px; border-radius: 999px; margin-bottom: 8px; }
+    .rank-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+    .r-node { font-size: 9px; padding: 3px 6px; border-radius: 6px; background: #1e293b; color: #64748b; border: 1px solid #334155; }
+    .r-node.done { color: #fde68a; border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.1); }
+    .r-node.active { color: #0f172a; background: #fbbf24; border-color: #fef08a; font-weight: 900; box-shadow: 0 0 8px rgba(251,191,36,0.7); }
+
+    /* Modals */
+    .modal { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(2,6,23,0.85); padding: 16px; }
+    .modal.hidden { display: none !important; }
+    .lb-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 8px; }
+    .lb-table th, .lb-table td { padding: 6px 4px; border-bottom: 1px solid #1e293b; text-align: left; }
+    .lb-table th { color: #fbbf24; }
+    #bigMapCanvas { width: 100%; max-width: 340px; height: 340px; border: 2px solid #fbbf24; border-radius: 12px; display: block; margin: 8px auto; background: #0f172a; }
+  </style>
 </head>
 <body>
 
-<div id="loading-screen">
-  <div class="spinner"></div>
-  <div style="font-size:15px;font-weight:800;color:#fde047;">पाचल पंचक्रोशी 3D नकाशा तयार होत आहे...</div>
-  <div style="font-size:12px;color:#cbd5e1;">सह्याद्री घाट • अर्जुना नदी • पूल • १२० घरे • बाळूमामा भवन</div>
-</div>
+  <canvas id="gameCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+  <div id="scopeOverlay"></div>
+  <div id="aimZone" style="display:none;"></div>
 
-<div id="canvas-wrap"></div>
+  <!-- LOBBY SCREEN -->
+  <div id="lobbyScreen" class="screen">
+    <div class="card">
+      <h1 class="lobby-title">🏆 पाचल पंचक्रोशी - महासंग्राम</h1>
+      <div class="lobby-sub">२० कोकणी गावे • २५ स्मार्ट मराठी बॉट्स • १०-स्तरीय रँक</div>
 
-<!-- Top HUD -->
-<div class="top-hud">
-  <div class="badge-row">
-    <div class="title-badge">
-      <div class="icon">🗺️</div>
-      <div>
-        <div class="sub">पाचल पंचक्रोशी – फायनल 3D गेम मॅप</div>
-        <div class="cur">सध्याचे गाव: <span id="current-village">पाचल</span></div>
+      <div class="field">
+        <label>मोबाईल नंबर (१० अंक - जुने खाते आपोआप उघडेल)</label>
+        <input id="inpMobile" type="tel" maxlength="10" inputmode="numeric" placeholder="उदा. 9876543210" />
+      </div>
+      <div class="row-2">
+        <div class="field" style="flex:1.1;">
+          <label>खेळाडूचे नाव</label>
+          <input id="inpName" type="text" placeholder="उदा. शंकर पटकारे" />
+        </div>
+        <div class="field" style="flex:1;">
+          <label>गाव</label>
+          <select id="inpVillage"></select>
+        </div>
+      </div>
+
+      <button class="btn btn-blue" id="btnLookup" style="margin-bottom:6px;">🔍 खाते शोधा / लॉगिन</button>
+      <div class="status-msg" id="syncStatus"></div>
+
+      <div class="rank-summary" id="lobbyRankBox">
+        प्रोफाइल रँक: <b>सभासद (१/१०)</b> • मॅचेस: 0 • किल्स: 0 • विजय: 0
+      </div>
+
+      <button class="btn btn-gold" id="btnStart">🎮 खेळ सुरू करा</button>
+      <div class="row-2" style="margin-top:8px;">
+        <button class="btn btn-dark" id="btnLeaderboard">🏆 लीडरबोर्ड</button>
+        <button class="btn btn-dark" id="btnSheetSettings">⚙️ शीट लिंक</button>
       </div>
     </div>
   </div>
 
-  <div class="toolbar">
-    <button class="btn blue active" id="btn-overview">🗺️ पूर्ण व्ह्यू</button>
-    <button class="btn teal" id="btn-walk">🚶 गावात उभे रहा</button>
-    <button class="btn orange" id="btn-bhavan">🏛️ बाळूमामा भवन</button>
-    <button class="btn purple" id="btn-ghat">🏔️ अनुस्कुरा घाट</button>
-    <button class="btn" id="btn-bridge">🌉 पूल व्ह्यू</button>
-    <button class="btn" id="btn-arch">⛩️ कमानी व्ह्यू</button>
-    <button class="btn red" id="btn-car">🚗 गाडी व्ह्यू</button>
-    <button class="btn" id="btn-roads">🛣️ रस्ते: स्पष्ट</button>
-    <button class="btn" id="btn-bounds">🗺️ हद्दी: रेषा</button>
-    <button class="btn" id="btn-labels">🏷️ नावे: चालू</button>
-    <button class="btn" id="btn-time">☀️ दिवस</button>
-    <button class="btn" id="btn-gamedata">🎮 गेम-डेटा</button>
-  </div>
-</div>
-
-<div id="info-bar"></div>
-
-<!-- Walk D-Pad -->
-<div id="walk-controls">
-  <div class="walk-hint">बोटाने ३६०° फिरवा • चालण्यासाठी बटणे दाबा</div>
-  <div class="dpad-row">
-    <button class="dpad-btn" data-dir="f">▲</button>
-  </div>
-  <div class="dpad-row">
-    <button class="dpad-btn" data-dir="l">◀</button>
-    <button class="dpad-btn" data-dir="b">▼</button>
-    <button class="dpad-btn" data-dir="r">▶</button>
-  </div>
-</div>
-
-<!-- Mini Map -->
-<div id="minimap-box" title="मोठा नकाशा पहा">
-  <canvas id="minimap-canvas" width="256" height="256"></canvas>
-  <div class="minimap-n">उत्तर (N)</div>
-  <div class="minimap-cap">🗺️ मोठा नकाशा</div>
-</div>
-
-<!-- Bottom Village Selector -->
-<div class="bottom-bar" id="village-bar"></div>
-
-<!-- Full 2D Map Modal -->
-<div class="modal-bg" id="fullmap-modal">
-  <div class="modal-card">
-    <div class="modal-head">
-      <h3>🗺️ पाचल पंचक्रोशी – पूर्ण 2D नकाशा (गावावर क्लिक करा)</h3>
-      <button class="close-btn" id="close-fullmap">✕</button>
+  <!-- GAME HUD -->
+  <div id="hud">
+    <div id="crosshair"></div>
+    <div class="hud-left">
+      <div class="pill pill-gold" id="hudPlayer">👤 खेळाडू</div>
+      <div class="pill" id="hudRank">🎖️ सभासद (१/१०)</div>
+      <div class="pill"><span id="hudAlive">जिवंत: 26</span> | <span id="hudKills">किल्स: 0</span></div>
+      <div class="pill" id="hudVillage">📍 ओझर</div>
+      <div class="pill" id="hudCompass">उत्तर (N) • झोन: 0:45</div>
     </div>
-    <canvas id="fullmap-canvas" width="720" height="720"></canvas>
-    <div style="font-size:11px;color:#cbd5e1;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
-      <span>🟡 मुख्य रस्ता</span>
-      <span>🟤 गाव रस्ता</span>
-      <span>🔵 अर्जुना नदी</span>
-      <span>⬜ सिमेंट पूल</span>
-      <span>🏛️ बाळूमामा भवन</span>
-      <span>🏥 करक हॉस्पिटल</span>
+    <div class="hud-right">
+      <div id="minimapWrap">
+        <canvas id="minimap" width="120" height="120"></canvas>
+        <div class="map-badge">M</div>
+      </div>
+      <div class="icon-row">
+        <button class="icon-btn" id="btnView" title="कॅमेरा व्ह्यू (V)">TPP</button>
+        <button class="icon-btn" id="btnSound" title="आवाज">🔊</button>
+      </div>
+      <div id="killFeed"></div>
+    </div>
+
+    <div id="joyBase"><div id="joyStick"></div></div>
+    <div class="action-cluster">
+      <button class="act-btn" id="btnScope">🔭<span id="scopeLbl">1x</span></button>
+      <button class="act-btn" id="btnMed">➕<span>मेड (<b id="medCnt">2</b>)</span></button>
+      <button class="act-btn" id="btnReload">🔄<span>रीलोड</span></button>
+    </div>
+    <button class="act-btn" id="crouchBtn">🧎<span id="crouchLbl">बसा</span></button>
+    <button id="fireBtn">🔥</button>
+
+    <div id="bottomBar">
+      <div class="wep-row">
+        <span id="wepName">M416</span>
+        <span id="ammoLbl">30 / 120</span>
+      </div>
+      <div class="hp-wrap"><div id="hpFill"></div></div>
     </div>
   </div>
-</div>
 
-<!-- Game Data Modal -->
-<div class="modal-bg" id="gamedata-modal">
-  <div class="modal-card">
-    <div class="modal-head">
-      <h3>🎮 गेम-रेडी मॅप डेटा (window.PACHAL_MAP)</h3>
-      <button class="close-btn" id="close-gamedata">✕</button>
-    </div>
-    <div class="stat-grid" id="gamedata-stats"></div>
-    <div style="font-size:12px;color:#cbd5e1;line-height:1.5;">
-      हा मॅप बॅटल रॉयल गेमप्लेसाठी तयार आहे. JavaScript मध्ये थेट
-      <code style="color:#fde047;">window.PACHAL_MAP</code> मधून
-      <b>COLLIDERS</b>, <b>LOOT_SPAWN_POINTS</b>, <b>BRIDGES</b>, <b>HOUSES</b> आणि
-      <b>getTerrainHeight(x, z)</b> वापरता येतात.
+  <!-- END / VICTORY SCREEN -->
+  <div id="endScreen" class="screen hidden">
+    <div class="card end-card">
+      <div class="wwcd-banner" id="endBanner">🍗 WINNER WINNER CHICKEN DINNER! 🍗</div>
+      <div class="end-title" id="endTitle">🏆 पाचल एक्सप्रेस - महासंग्राम 🏆</div>
+      <div class="end-player" id="endPlayer">शंकर पटकारे आपण विजयी झालात!</div>
+
+      <div class="announce-box" id="endAnnounce">
+        <div class="main" id="endAnnounceMain">आपल्याला Winner Winner चिकन डिनर घोषित करण्यात येत आहे!</div>
+        <div class="sub" id="endAnnounceSub">गाव: ओझर • डेटा सुरक्षित सेव्ह झाला</div>
+      </div>
+      <div class="penalty-badge hidden" id="penaltyBadge">💀 मृत्यू दंड: -१ किल</div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="lbl">रँक</div><div class="val" id="stRank">#1</div></div>
+        <div class="stat-box"><div class="lbl">किल्स</div><div class="val" id="stKills">0</div></div>
+        <div class="stat-box"><div class="lbl">एकूण विजय</div><div class="val" id="stWins">0</div></div>
+        <div class="stat-box"><div class="lbl">एकूण मॅचेस</div><div class="val" id="stMatches">0</div></div>
+      </div>
+
+      <div class="rank-card">
+        <div class="r-head">🎖️ प्रोफाइल रँक (एकूण १० स्तर)</div>
+        <div class="rank-active-pill" id="endRankBadge">सभासद (स्तर १/१०)</div>
+        <div class="rank-strip" id="endRankStrip"></div>
+      </div>
+
+      <div class="row-2">
+        <button class="btn btn-gold" id="btnReplay">🔄 पुन्हा खेळा</button>
+        <button class="btn btn-dark" id="btnLobby">🏠 लॉबी</button>
+      </div>
     </div>
   </div>
-</div>
 
-<!-- Three.js r128 + OrbitControls -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- SHEET SETTINGS MODAL -->
+  <div id="sheetModal" class="modal hidden">
+    <div class="card">
+      <h3 style="margin:0 0 8px; color:#fbbf24;">⚙️ Google Sheet API लिंक</h3>
+      <div class="field">
+        <label>Apps Script Web App (/exec) URL:</label>
+        <input id="inpSheetUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="row-2">
+        <button class="btn btn-gold" id="btnSaveSheetUrl">सेव्ह करा</button>
+        <button class="btn btn-dark" id="btnCloseSheet">बंद करा</button>
+      </div>
+    </div>
+  </div>
 
-<script>
-(function () {
-  'use strict';
+  <!-- LEADERBOARD MODAL -->
+  <div id="lbModal" class="modal hidden">
+    <div class="card">
+      <h3 style="margin:0 0 6px; color:#fbbf24;">🏆 पाचल पंचक्रोशी लीडरबोर्ड</h3>
+      <div id="lbBody" style="max-height:280px; overflow-y:auto; font-size:12px;">लोड होत आहे...</div>
+      <button class="btn btn-dark" id="btnCloseLb" style="margin-top:10px;">बंद करा</button>
+    </div>
+  </div>
 
-  // =========================================================================
-  // 1. CONSTANTS, SEEDED PRNG & GEOGRAPHIC DATA
-  // =========================================================================
-  const MAP_SIZE = 960;
-  const HALF = MAP_SIZE / 2;
-  const WATER_LEVEL = 4.6;
+  <!-- BIG MAP MODAL -->
+  <div id="mapModal" class="modal hidden">
+    <div class="card" style="text-align:center;">
+      <h3 style="margin:0; color:#fbbf24;">🗺️ पाचल पंचक्रोशी (२० गावे)</h3>
+      <canvas id="bigMapCanvas" width="340" height="340"></canvas>
+      <button class="btn btn-dark" id="btnCloseMap">नकाशा बंद करा (M)</button>
+    </div>
+  </div>
 
-  function mulberry32(seed) {
-    let a = seed >>> 0;
-    return function () {
-      a |= 0; a = (a + 0x6D2B79F5) | 0;
-      let t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  <script>
+    // === 1. CONFIGURATION & CONSTANTS ===
+    const DEFAULT_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycby24JPzHAJ2AhbJ86r0iGHAy8lDjQtaOjHybiByqgcLpKZ11_hL_Y4V9YM4zCb6cH8/exec';
+    function getSheetUrl() {
+      try { return localStorage.getItem('pachal_sheet_api_url') || DEFAULT_SHEET_API_URL; }
+      catch (e) { return DEFAULT_SHEET_API_URL; }
+    }
+
+    const RANK_TIERS = [
+      { name: 'सभासद', m: 0, k: 0 },
+      { name: 'सदस्य १', m: 3, k: 25 },
+      { name: 'सदस्य २', m: 5, k: 50 },
+      { name: 'उपखजिनदार', m: 10, k: 100 },
+      { name: 'खजिनदार', m: 20, k: 200 },
+      { name: 'उपसचिव', m: 40, k: 400 },
+      { name: 'कार्याध्यक्ष', m: 80, k: 800 },
+      { name: 'सचिव', m: 160, k: 1600 },
+      { name: 'उपाध्यक्ष', m: 320, k: 3200 },
+      { name: 'अध्यक्ष', m: 640, k: 6400 }
+    ];
+
+    const VILLAGES = [
+      { name: 'पाचल', x: 0, z: 0 }, { name: 'ओझर', x: -160, z: -130 },
+      { name: 'सौंदळ', x: 150, z: -120 }, { name: 'तळवडे', x: -240, z: 30 },
+      { name: 'राजापूर फाटा', x: 240, z: 40 }, { name: 'देवाचे गोठणे', x: -120, z: 170 },
+      { name: 'कशेळी', x: 130, z: 165 }, { name: 'वाडा', x: 0, z: -260 },
+      { name: 'कोंडवाडी', x: 0, z: 255 }, { name: 'कुंभवडे', x: -300, z: -160 },
+      { name: 'येरडव', x: 295, z: -165 }, { name: 'जुवाठी', x: -290, z: 185 },
+      { name: 'चिखलगाव', x: 285, z: 180 }, { name: 'हसोळ', x: -130, z: -290 },
+      { name: 'सोलगाव', x: 125, z: -285 }, { name: 'करक', x: -135, z: 305 },
+      { name: 'अणसुरे', x: 135, z: 300 }, { name: 'साखर', x: -360, z: -15 },
+      { name: 'कोदवली', x: 360, z: -10 }, { name: 'फुपेरे', x: 0, z: -120 }
+    ];
+
+    const BOT_NAMES = [
+      'संदेश','मंगेश','संजय','प्रवीण','राहुल','सचिन','महेश','सागर','विशाल','निखिल',
+      'रोहित','अमित','गणेश','दीपक','विजय','सुरेश','तुषार','जयेश','दत्ताराम','प्रमोद',
+      'आकाश','शुभम','योगेश','किरण','ओमकार'
+    ];
+
+    const MAP_HALF = 450;
+    const DB_KEY = 'pachal_players_db_v1';
+
+    function safeGet(key, fallback) {
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    function cleanMobile(v) { return String(v || '').replace(/\D/g, '').slice(0, 10); }
+
+    function getRankInfo(matches, kills) {
+      let idx = 0;
+      for (let i = 0; i < RANK_TIERS.length; i++) {
+        if (matches >= RANK_TIERS[i].m && kills >= RANK_TIERS[i].k) idx = i;
+      }
+      const next = RANK_TIERS[idx + 1] || null;
+      return { index: idx, level: idx + 1, name: RANK_TIERS[idx].name, next };
+    }
+
+    // === 2. PLAYER ACCOUNT & GOOGLE SHEETS SYNC ===
+    let playerProfile = { mobile: '', name: 'शंकर पटकारे', village: 'ओझर', matches: 0, kills: 0, wins: 0, bestRank: 0 };
+
+    function loadLocalDB() { return safeGet(DB_KEY, {}); }
+    function saveLocalProfile(p) {
+      if (!/^\d{10}$/.test(p.mobile)) return;
+      const db = loadLocalDB();
+      db[p.mobile] = { ...p };
+      safeSet(DB_KEY, db);
+    }
+
+    function applyProfileToUI() {
+      const r = getRankInfo(playerProfile.matches, playerProfile.kills);
+      const nextTxt = r.next ? ` | पुढील रँक (${r.next.name}): ${r.next.m} मॅचेस, ${r.next.k} किल्स` : ' | सर्वोच्च पद प्राप्त!';
+      document.getElementById('lobbyRankBox').innerHTML =
+        `प्रोफाइल रँक: <b>${r.name} (${r.level}/१०)</b><br>मॅचेस: <b>${playerProfile.matches}</b> • किल्स: <b>${playerProfile.kills}</b> • विजय: <b>${playerProfile.wins}</b>${nextTxt}`;
+      if (playerProfile.name) document.getElementById('inpName').value = playerProfile.name;
+      if (playerProfile.village) document.getElementById('inpVillage').value = playerProfile.village;
+    }
+
+    async function lookupAccount(mobile) {
+      const st = document.getElementById('syncStatus');
+      const m = cleanMobile(mobile);
+      if (m.length !== 10) {
+        st.textContent = 'कृपया १०-अंकी मोबाईल नंबर टाका.';
+        return;
+      }
+      playerProfile.mobile = m;
+      const db = loadLocalDB();
+      if (db[m]) {
+        playerProfile = { ...db[m] };
+        applyProfileToUI();
+        st.textContent = 'लोकल खाते सापडले! Google Sheet तपासत आहे...';
+      } else {
+        st.textContent = 'Google Sheet वर खाते शोधत आहे...';
+      }
+      try {
+        const res = await fetch(`${getSheetUrl()}?action=get&mobile=${encodeURIComponent(m)}`);
+        const data = await res.json();
+        if (data && data.ok && data.found && data.player) {
+          playerProfile = {
+            mobile: m,
+            name: data.player.name || playerProfile.name,
+            village: data.player.village || playerProfile.village,
+            matches: Math.max(0, Number(data.player.matches) || 0),
+            kills: Math.max(0, Number(data.player.kills) || 0),
+            wins: Math.max(0, Number(data.player.wins) || 0),
+            bestRank: Math.max(0, Number(data.player.bestRank) || 0)
+          };
+          saveLocalProfile(playerProfile);
+          applyProfileToUI();
+          st.textContent = `✅ जुने खाते उघडले: ${playerProfile.name}`;
+        } else if (data && data.ok && !data.found) {
+          st.textContent = db[m] ? '✅ लोकल खाते लोड झाले.' : 'नवीन खेळाडू! नाव व गाव भरून खेळ सुरू करा.';
+        } else {
+          st.textContent = 'ऑफलाइन मोडवर लोकल डेटा वापरला जाईल.';
+        }
+      } catch (e) {
+        st.textContent = db[m] ? 'ऑफलाइन: जुने लोकल खाते लोड झाले.' : 'ऑफलाइन मोड सुरू आहे.';
+      }
+    }
+
+    async function syncProfileToSheet(p) {
+      saveLocalProfile(p);
+      const r = getRankInfo(p.matches, p.kills);
+      try {
+        await fetch(getSheetUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            mobile: p.mobile,
+            name: p.name,
+            village: p.village,
+            matches: p.matches,
+            kills: p.kills,
+            wins: p.wins,
+            bestRank: p.bestRank,
+            profileRank: r.name
+          })
+        });
+      } catch (e) {
+        console.warn('Sheet sync offline:', e);
+      }
+    }
+
+    // Populate villages dropdown
+    const vSel = document.getElementById('inpVillage');
+    VILLAGES.forEach(v => {
+      const o = document.createElement('option');
+      o.value = v.name; o.textContent = v.name;
+      if (v.name === 'ओझर') o.selected = true;
+      vSel.appendChild(o);
+    });
+
+    document.getElementById('inpMobile').addEventListener('input', (e) => {
+      e.target.value = cleanMobile(e.target.value);
+      if (e.target.value.length === 10) lookupAccount(e.target.value);
+    });
+    document.getElementById('btnLookup').onclick = () => lookupAccount(document.getElementById('inpMobile').value);
+
+    // Modals
+    document.getElementById('btnSheetSettings').onclick = () => {
+      document.getElementById('inpSheetUrl').value = getSheetUrl();
+      document.getElementById('sheetModal').classList.remove('hidden');
     };
-  }
-  const rand = mulberry32(20261218);
+    document.getElementById('btnCloseSheet').onclick = () => document.getElementById('sheetModal').classList.add('hidden');
+    document.getElementById('btnSaveSheetUrl').onclick = () => {
+      const u = document.getElementById('inpSheetUrl').value.trim();
+      if (u) {
+        try { localStorage.setItem('pachal_sheet_api_url', u); } catch (e) {}
+      }
+      document.getElementById('sheetModal').classList.add('hidden');
+      document.getElementById('syncStatus').textContent = '✅ शीट लिंक सेव्ह झाली!';
+    };
 
-  // 18 Villages matching original Pachal Panchakroshi map (North = -Z, East = +X)
-  // Exact 120 houses total across 18 villages
-  const VILLAGES = [
-    { id: 'pachal',       name: 'पाचल',        x: -10,  z: -10,  elev: 19.5, type: 'plateau', radius: 52, houses: 14, color: '#facc15', labelOff: [0, 32] },
-    { id: 'parule',       name: 'परुळे',       x: -365, z: -275, elev: 24.0, type: 'hill',    radius: 36, houses: 8,  color: '#fb7185', labelOff: [0, 26] },
-    { id: 'ozar',         name: 'ओझर',        x: -230, z: -225, elev: 25.0, type: 'hill',    radius: 38, houses: 9,  color: '#f97316', labelOff: [0, 26] },
-    { id: 'zharye',       name: 'झर्ये',       x: -105, z: -305, elev: 26.5, type: 'hill',    radius: 34, houses: 6,  color: '#a78bfa', labelOff: [0, 24] },
-    { id: 'ringane',      name: 'रिंगणे',       x: 42,   z: -295, elev: 27.0, type: 'hill',    radius: 34, houses: 6,  color: '#38bdf8', labelOff: [0, 24] },
-    { id: 'pangari',      name: 'पांगरी खुर्द', x: 175,  z: -245, elev: 28.0, type: 'hill',    radius: 34, houses: 6,  color: '#34d399', labelOff: [0, 24] },
-    { id: 'yerdav',       name: 'येरडव',       x: 280,  z: -190, elev: 29.5, type: 'hill',    radius: 34, houses: 6,  color: '#f472b6', labelOff: [-18, 25] },
-    { id: 'kurang',       name: 'कुरांग',       x: -55,  z: -175, elev: 12.5, type: 'valley',  radius: 32, houses: 5,  color: '#60a5fa', labelOff: [22, 16] },
-    { id: 'kolwankhadi',  name: 'कोळवणखडी',   x: -340, z: -95,  elev: 23.0, type: 'hill',    radius: 34, houses: 5,  color: '#fbbf24', labelOff: [0, 25] },
-    { id: 'karak',        name: 'करक',        x: 145,  z: -80,  elev: 12.5, type: 'valley',  radius: 38, houses: 10, color: '#2dd4bf', labelOff: [-14, -26] },
-    { id: 'kajirdi',      name: 'काजिर्डी',     x: 295,  z: -15,  elev: 13.5, type: 'valley',  radius: 32, houses: 5,  color: '#c084fc', labelOff: [0, 24] },
-    { id: 'kolamb',       name: 'कोळंब',       x: 370,  z: 65,   elev: 23.5, type: 'hill',    radius: 32, houses: 5,  color: '#4ade80', labelOff: [0, 24] },
-    { id: 'tamhane',      name: 'ताम्हाणे',     x: -315, z: 50,   elev: 12.5, type: 'valley',  radius: 32, houses: 5,  color: '#f87171', labelOff: [0, 24] },
-    { id: 'talwade',      name: 'तळवडे',      x: -120, z: 185,  elev: 11.5, type: 'valley',  radius: 36, houses: 8,  color: '#fb923c', labelOff: [-24, 24] },
-    { id: 'miland',       name: 'मिलंद',       x: -25,  z: 245,  elev: 12.0, type: 'valley',  radius: 32, houses: 5,  color: '#22d3ee', labelOff: [0, 24] },
-    { id: 'ajivali',      name: 'अजिवली',     x: 115,  z: 275,  elev: 12.5, type: 'valley',  radius: 32, houses: 5,  color: '#a3e635', labelOff: [0, 24] },
-    { id: 'moor',         name: 'मूर',         x: 315,  z: 205,  elev: 11.8, type: 'valley',  radius: 36, houses: 8,  color: '#e879f9', labelOff: [-20, 25] },
-    { id: 'walwad',       name: 'वाळवड',      x: 375,  z: 280,  elev: 22.5, type: 'hill',    radius: 30, houses: 4,  color: '#fcd34d', labelOff: [0, 24] }
-  ];
+    document.getElementById('btnLeaderboard').onclick = async () => {
+      const modal = document.getElementById('lbModal');
+      const body = document.getElementById('lbBody');
+      modal.classList.remove('hidden');
+      body.textContent = 'Google Sheet वरून लीडरबोर्ड लोड होत आहे...';
+      try {
+        const res = await fetch(`${getSheetUrl()}?action=leaderboard`);
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.leaderboard) && data.leaderboard.length) {
+          let html = '<table class="lb-table"><tr><th>#</th><th>नाव</th><th>रँक</th><th>किल्स</th><th>विजय</th></tr>';
+          data.leaderboard.forEach((p, i) => {
+            html += `<tr><td>${i+1}</td><td>${p.name}</td><td>${p.profileRank}</td><td>${p.kills}</td><td>${p.wins}</td></tr>`;
+          });
+          html += '</table>';
+          body.innerHTML = html;
+        } else {
+          body.textContent = 'अद्याप लीडरबोर्डवर डेटा नाही.';
+        }
+      } catch (e) {
+        body.textContent = 'ऑफलाइन: लीडरबोर्ड लोड होऊ शकला नाही.';
+      }
+    };
+    document.getElementById('btnCloseLb').onclick = () => document.getElementById('lbModal').classList.add('hidden');
+    document.getElementById('btnCloseMap').onclick = () => document.getElementById('mapModal').classList.add('hidden');
 
-  // Karak Hospital near Karak
-  const KARAK_HOSPITAL = { x: 178, z: -48, name: 'करक हॉस्पिटल' };
+    // === 3. THREE.JS 3D WORLD & TERRAIN ===
+    let scene, camera, renderer, playerMesh, gunMesh;
+    let bots = [], loots = [], colliders = [];
+    let zoneMesh;
 
-  // Anuskura Ghat (East of Yerdav - Sahyadri Mountain Range)
-  const ANUSKURA_GHAT = { x: 405, z: -175, name: 'अनुस्कुरा घाट' };
-
-  // Arjuna River (continuous carved channel + tributary from Karak & Moor)
-  const RIVER_BRANCHES = [
-    // Main West-to-East continuous river channel
-    [
-      [-480, 122], [-395, 160], [-305, 198], [-220, 224], [-145, 200],
-      [-70, 188], [15, 196], [105, 212], [205, 212], [295, 218],
-      [355, 185], [415, 138], [480, 108]
-    ],
-    // Karak–Pachal diagonal branch joining near Talwade
-    [
-      [182, -25], [148, 8], [92, 42], [42, 85], [-5, 140], [-55, 185], [-70, 188]
-    ]
-  ];
-
-  // Road Network (strictly faithful to original map — NO fake straight Pachal–Ajivali or north lines!)
-  const MAIN_ROADS = [
-    // 1. North corridor: Parule -> Ozar -> Zharye -> Ringane -> Pangari -> Yerdav -> Anuskura Ghat (East)
-    {
-      name: 'उत्तर मुख्य मार्ग – अनुस्कुरा घाट',
-      width: 9.2,
-      pts: [
-        [-455, -265], [-365, -275], [-300, -245], [-230, -225], [-168, -262],
-        [-105, -305], [-30, -288], [42, -295], [110, -268], [175, -245],
-        [232, -214], [280, -190], [345, -172], [385, -195], [425, -162], [470, -175]
-      ]
-    },
-    // 2. West to East main spine: West -> Kolwankhadi -> Pachal -> Karak -> Kajirdi -> Kolamb -> East
-    {
-      name: 'पश्चिम–पाचल–पूर्व मुख्य मार्ग',
-      width: 9.6,
-      pts: [
-        [-470, -82], [-340, -95], [-245, -92], [-155, -72], [-75, -38],
-        [-10, -10], [65, -42], [145, -80], [218, -46], [295, -15],
-        [345, 28], [370, 65], [468, 102]
-      ]
-    },
-    // 3. Pachal -> Talwade -> SW exit (Balumama Bhavan sits along Pachal–Talwade stretch!)
-    {
-      name: 'पाचल–तळवडे–नैऋत्य मार्ग',
-      width: 9.4,
-      pts: [
-        [-10, -10], [-36, 48], [-68, 108], [-98, 152], [-120, 185],
-        [-172, 232], [-255, 295], [-355, 365], [-465, 435]
-      ]
-    },
-    // 4. Talwade -> Miland -> Ajivali -> Moor -> Walwad -> SE exit
-    {
-      name: 'दक्षिण मुख्य मार्ग (तळवडे–अजिवली–मूर–वाळवड)',
-      width: 9.0,
-      pts: [
-        [-120, 185], [-72, 218], [-25, 245], [42, 268], [115, 275],
-        [205, 282], [268, 250], [315, 205], [350, 248], [375, 280], [455, 355]
-      ]
-    },
-    // 5. Ozar -> Kurang -> Pachal
-    {
-      name: 'ओझर–कुरांग–पाचल मार्ग',
-      width: 8.4,
-      pts: [
-        [-230, -225], [-162, -198], [-102, -184], [-55, -175], [-32, -98], [-10, -10]
-      ]
-    },
-    // 6. West -> Tamhane -> Pachal
-    {
-      name: 'ताम्हाणे–पाचल मार्ग',
-      width: 8.4,
-      pts: [
-        [-465, 165], [-380, 92], [-315, 50], [-212, 32], [-105, 12], [-10, -10]
-      ]
-    },
-    // 7. Karak -> Pangari Khurd
-    {
-      name: 'करक–पांगरी खुर्द मार्ग',
-      width: 8.0,
-      pts: [
-        [145, -80], [162, -142], [178, -192], [175, -245]
-      ]
-    },
-    // 8. Yerdav -> Kajirdi -> East
-    {
-      name: 'येरडव–काजिर्डी मार्ग',
-      width: 8.0,
-      pts: [
-        [280, -190], [322, -125], [328, -68], [295, -15]
-      ]
+    function getBaseTerrainH(x, z) {
+      return Math.sin(x * 0.012) * Math.cos(z * 0.012) * 5.2 + Math.sin(x * 0.028 + z * 0.021) * 1.6;
     }
-  ];
-
-  // Authentic secondary village roads only
-  const VILLAGE_ROADS = [
-    { name: 'ओझर–कोळवणखडी गाव रस्ता', width: 5.4, pts: [[-230, -225], [-285, -162], [-340, -95]] },
-    { name: 'ताम्हाणे–तळवडे गाव रस्ता', width: 5.4, pts: [[-315, 50], [-235, 92], [-178, 145], [-120, 185]] },
-    { name: 'कोळंब–मूर गाव रस्ता', width: 5.4, pts: [[370, 65], [348, 138], [315, 205]] },
-    { name: 'झर्ये–कुरांग गाव रस्ता', width: 5.2, pts: [[-105, -305], [-84, -240], [-55, -175]] },
-    { name: 'काजिर्डी–पूर्व रस्ता', width: 5.2, pts: [[295, -15], [380, -18], [468, -22]] }
-  ];
-
-  // Sample smooth Catmull-Rom polylines for all roads & river branches
-  function sampleCurve2D(pts, stepsPerSeg) {
-    const v3 = pts.map(p => new THREE.Vector3(p[0], 0, p[1]));
-    const curve = new THREE.CatmullRomCurve3(v3, false, 'centripetal', 0.45);
-    const total = Math.max(12, (pts.length - 1) * stepsPerSeg);
-    const out = [];
-    for (let i = 0; i <= total; i++) {
-      const p = curve.getPoint(i / total);
-      out.push([p.x, p.z]);
+    function isOnRoad(x, z) {
+      return Math.abs(x) < 12 || Math.abs(z) < 12 || Math.abs(x - z * 0.65) < 8;
     }
-    return out;
-  }
-
-  const RIVER_POLYS = RIVER_BRANCHES.map(pts => sampleCurve2D(pts, 18));
-  const ALL_ROADS = [
-    ...MAIN_ROADS.map(r => ({ ...r, isMain: true, poly: sampleCurve2D(r.pts, 16) })),
-    ...VILLAGE_ROADS.map(r => ({ ...r, isMain: false, poly: sampleCurve2D(r.pts, 14) }))
-  ];
-
-  // Geometry distance helpers
-  function distPointSeg2D(px, pz, ax, az, bx, bz) {
-    const dx = bx - ax, dz = bz - az;
-    const lenSq = dx * dx + dz * dz;
-    let t = lenSq > 1e-6 ? ((px - ax) * dx + (pz - az) * dz) / lenSq : 0;
-    t = Math.max(0, Math.min(1, t));
-    const cx = ax + t * dx, cz = az + t * dz;
-    return Math.hypot(px - cx, pz - cz);
-  }
-
-  function distToPolyline(px, pz, poly) {
-    let best = Infinity;
-    for (let i = 0; i < poly.length - 1; i++) {
-      const d = distPointSeg2D(px, pz, poly[i][0], poly[i][1], poly[i + 1][0], poly[i + 1][1]);
-      if (d < best) best = d;
+    function getGroundH(x, z) {
+      const h = getBaseTerrainH(x, z);
+      if (isOnRoad(x, z)) return h - 0.55;
+      return h;
     }
-    return best;
-  }
-
-  function minDistanceToRiver(x, z) {
-    let best = Infinity;
-    for (const poly of RIVER_POLYS) {
-      const d = distToPolyline(x, z, poly);
-      if (d < best) best = d;
+    function getRoadH(x, z) {
+      return getBaseTerrainH(x, z) + 0.08;
     }
-    return best;
-  }
 
-  function minDistanceToAnyRoad(x, z) {
-    let best = Infinity;
-    for (const r of ALL_ROADS) {
-      const d = distToPolyline(x, z, r.poly) - r.width * 0.5;
-      if (d < best) best = d;
+    function init3D() {
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x60a5fa);
+      scene.fog = new THREE.FogExp2(0x93c5fd, 0.0022);
+
+      camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.2, 950);
+      renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gameCanvas'), antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+
+      const hemi = new THREE.HemisphereLight(0xfef9c3, 0x166534, 0.95);
+      scene.add(hemi);
+      const sun = new THREE.DirectionalLight(0xffffff, 0.9);
+      sun.position.set(160, 260, 120);
+      scene.add(sun);
+
+      // Terrain with roadbed carving
+      const tGeo = new THREE.PlaneGeometry(MAP_HALF * 2, MAP_HALF * 2, 120, 120);
+      tGeo.rotateX(-Math.PI / 2);
+      const pos = tGeo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const vx = pos.getX(i), vz = pos.getZ(i);
+        pos.setY(i, getGroundH(vx, vz));
+      }
+      tGeo.computeVertexNormals();
+      const tMat = new THREE.MeshLambertMaterial({ color: 0x22c55e });
+      const terrain = new THREE.Mesh(tGeo, tMat);
+      scene.add(terrain);
+
+      // Zero-grass-clipping Road Strips
+      buildRoadStrip(0, -MAP_HALF, 0, MAP_HALF, 13);
+      buildRoadStrip(-MAP_HALF, 0, MAP_HALF, 0, 13);
+
+      // Villages, Houses & Trees
+      const roofMat = new THREE.MeshLambertMaterial({ color: 0xea580c });
+      const wallMat = new THREE.MeshLambertMaterial({ color: 0xfef3c7 });
+      const trunkMat = new THREE.MeshLambertMaterial({ color: 0x78350f });
+      const leafMat = new THREE.MeshLambertMaterial({ color: 0x15803d });
+
+      VILLAGES.forEach((v, idx) => {
+        const houseCount = idx < 3 ? 3 : 2;
+        for (let h = 0; h < houseCount; h++) {
+          const ang = (h / houseCount) * Math.PI * 2 + 0.5;
+          const hx = v.x + Math.cos(ang) * 22;
+          const hz = v.z + Math.sin(ang) * 22;
+          if (isOnRoad(hx, hz)) continue;
+          const hy = getGroundH(hx, hz);
+          const box = new THREE.Mesh(new THREE.BoxGeometry(8, 5, 8), wallMat);
+          box.position.set(hx, hy + 2.5, hz);
+          scene.add(box);
+          const roof = new THREE.Mesh(new THREE.ConeGeometry(6.5, 3.6, 4), roofMat);
+          roof.position.set(hx, hy + 6.8, hz);
+          roof.rotation.y = Math.PI / 4;
+          scene.add(roof);
+          colliders.push({ x: hx, z: hz, r: 5.0 });
+        }
+        // Trees
+        for (let t = 0; t < 3; t++) {
+          const tx = v.x + (Math.random() - 0.5) * 65;
+          const tz = v.z + (Math.random() - 0.5) * 65;
+          if (isOnRoad(tx, tz)) continue;
+          const ty = getGroundH(tx, tz);
+          const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.8, 5, 6), trunkMat);
+          tr.position.set(tx, ty + 2.5, tz);
+          scene.add(tr);
+          const lf = new THREE.Mesh(new THREE.DodecahedronGeometry(3.5), leafMat);
+          lf.position.set(tx, ty + 6.2, tz);
+          scene.add(lf);
+          colliders.push({ x: tx, z: tz, r: 1.4 });
+        }
+      });
+
+      // Safe Zone Ring
+      const zGeo = new THREE.CylinderGeometry(1, 1, 90, 48, 1, true);
+      const zMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.25, side: THREE.DoubleSide });
+      zoneMesh = new THREE.Mesh(zGeo, zMat);
+      scene.add(zoneMesh);
+
+      // Player Mesh
+      playerMesh = createCharacterMesh(0x16a34a, 0x1e293b);
+      scene.add(playerMesh);
+      gunMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 1.0), new THREE.MeshLambertMaterial({ color: 0x0f172a }));
+      gunMesh.position.set(0.35, 1.4, -0.5);
+      camera.add(gunMesh);
+      scene.add(camera);
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
     }
-    return best;
-  }
 
-  // Exact segment-segment intersection to auto-detect EVERY bridge crossing
-  function segIntersect2D(a, b, c, d) {
-    const rX = b[0] - a[0], rZ = b[1] - a[1];
-    const sX = d[0] - c[0], sZ = d[1] - c[1];
-    const denom = rX * sZ - rZ * sX;
-    if (Math.abs(denom) < 1e-6) return null;
-    const qpX = c[0] - a[0], qpZ = c[1] - a[1];
-    const t = (qpX * sZ - qpZ * sX) / denom;
-    const u = (qpX * rZ - qpZ * rX) / denom;
-    if (t >= 0 && t <= 1 && u >= 0 && u <= 1) {
-      return { x: a[0] + t * rX, z: a[1] + t * rZ, angle: Math.atan2(rX, rZ) };
+    function buildRoadStrip(x1, z1, x2, z2, width) {
+      const segs = 120;
+      const verts = [], indices = [];
+      const dx = x2 - x1, dz = z2 - z1;
+      const len = Math.hypot(dx, dz);
+      const nx = -dz / len, nz = dx / len;
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const cx = x1 + dx * t, cz = z1 + dz * t;
+        const y = getRoadH(cx, cz);
+        const hw = width * 0.5;
+        verts.push(cx - nx * hw, y - 0.5, cz - nz * hw);
+        verts.push(cx - nx * hw, y, cz - nz * hw);
+        verts.push(cx + nx * hw, y, cz + nz * hw);
+        verts.push(cx + nx * hw, y - 0.5, cz + nz * hw);
+        if (i < segs) {
+          const b = i * 4;
+          indices.push(b, b+1, b+4, b+1, b+5, b+4);
+          indices.push(b+1, b+2, b+5, b+2, b+6, b+5);
+          indices.push(b+2, b+3, b+6, b+3, b+7, b+6);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      const mat = new THREE.MeshLambertMaterial({ color: 0x334155, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.renderOrder = 2;
+      scene.add(mesh);
     }
-    return null;
-  }
 
-  const BRIDGES = [];
-  ALL_ROADS.forEach((road, rIdx) => {
-    const rp = road.poly;
-    for (let i = 0; i < rp.length - 1; i++) {
-      for (const rv of RIVER_POLYS) {
-        for (let j = 0; j < rv.length - 1; j++) {
-          const hit = segIntersect2D(rp[i], rp[i + 1], rv[j], rv[j + 1]);
-          if (hit) {
-            const dup = BRIDGES.some(b => Math.hypot(b.x - hit.x, b.z - hit.z) < 26);
-            if (!dup) {
-              BRIDGES.push({
-                id: 'bridge_' + (BRIDGES.length + 1),
-                name: 'अर्जुना पूल #' + (BRIDGES.length + 1) + ' (' + road.name.split(' ')[0] + ')',
-                x: hit.x,
-                z: hit.z,
-                angle: hit.angle,
-                width: road.width + 2.2,
-                length: 30,
-                isMain: road.isMain
-              });
-            }
+    function createCharacterMesh(bodyColor, helmetColor) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.35, 0.55), new THREE.MeshLambertMaterial({ color: bodyColor }));
+      body.position.y = 1.25;
+      g.add(body);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 10, 10), new THREE.MeshLambertMaterial({ color: 0xfde68a }));
+      head.position.y = 2.22;
+      g.add(head);
+      const helm = new THREE.Mesh(new THREE.SphereGeometry(0.4, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshLambertMaterial({ color: helmetColor }));
+      helm.position.y = 2.28;
+      g.add(helm);
+      return g;
+    }
+
+    // === 4. GAME STATE & LOOP ===
+    const state = {
+      running: false, viewMode: 0, // 0=TPP, 1=TPS, 2=FPP
+      px: 0, pz: 0, py: 0, yaw: 0, pitch: -0.15,
+      hp: 100, ammo: 30, reserve: 120, meds: 2, scopeIdx: 0, crouch: false,
+      kills: 0, alive: 26, fireCd: 0,
+      zoneX: 0, zoneZ: 0, zoneR: 430, zoneTargetR: 280, zoneTimer: 45,
+      joyX: 0, joyY: 0, firing: false, soundOn: true
+    };
+    const VIEW_NAMES = ['TPP', 'TPS', 'FPP'];
+    const SCOPES = [{ lbl: '1x', fov: 68 }, { lbl: '4x', fov: 30 }, { lbl: '8x', fov: 16 }];
+
+    function resolveCollisions(x, z, radius) {
+      x = Math.max(-MAP_HALF + 8, Math.min(MAP_HALF - 8, x));
+      z = Math.max(-MAP_HALF + 8, Math.min(MAP_HALF - 8, z));
+      for (let i = 0; i < colliders.length; i++) {
+        const c = colliders[i];
+        const dx = x - c.x, dz = z - c.z;
+        const dist = Math.hypot(dx, dz);
+        const minD = c.r + radius;
+        if (dist < minD && dist > 0.001) {
+          const push = minD - dist;
+          x += (dx / dist) * push;
+          z += (dz / dist) * push;
+        }
+      }
+      return { x, z };
+    }
+
+    function nearestVillage(x, z) {
+      let best = VILLAGES[0], bd = Infinity;
+      for (const v of VILLAGES) {
+        const d = Math.hypot(x - v.x, z - v.z);
+        if (d < bd) { bd = d; best = v; }
+      }
+      return best.name;
+    }
+
+    function addKillFeed(msg) {
+      const kf = document.getElementById('killFeed');
+      const d = document.createElement('div');
+      d.className = 'kf-item';
+      d.textContent = msg;
+      kf.prepend(d);
+      while (kf.children.length > 4) kf.lastChild.remove();
+      setTimeout(() => d.remove(), 4500);
+    }
+
+    function spawnLoots() {
+      loots.forEach(l => scene.remove(l.mesh));
+      loots = [];
+      const mat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+      VILLAGES.forEach(v => {
+        for (let i = 0; i < 2; i++) {
+          const lx = v.x + (Math.random() - 0.5) * 30;
+          const lz = v.z + (Math.random() - 0.5) * 30;
+          const m = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.8, 1.1), mat);
+          m.position.set(lx, getGroundH(lx, lz) + 0.5, lz);
+          scene.add(m);
+          loots.push({ x: lx, z: lz, mesh: m, taken: false, isDeath: false });
+        }
+      });
+    }
+
+    function spawnBots() {
+      bots.forEach(b => scene.remove(b.mesh));
+      bots = [];
+      const shuffled = [...VILLAGES].sort(() => Math.random() - 0.5);
+      const rankInfo = getRankInfo(playerProfile.matches, playerProfile.kills);
+      const aggBoost = 1 + rankInfo.index * 0.08;
+
+      for (let i = 0; i < 25; i++) {
+        const v = shuffled[i % shuffled.length];
+        let bx = v.x + (Math.random() - 0.5) * 40;
+        let bz = v.z + (Math.random() - 0.5) * 40;
+        if (Math.hypot(bx - state.px, bz - state.pz) < 75) {
+          bx += 85; bz += 85;
+        }
+        const mesh = createCharacterMesh(0xdc2626, 0x7f1d1d);
+        mesh.position.set(bx, getGroundH(bx, bz), bz);
+        scene.add(mesh);
+        bots.push({
+          name: BOT_NAMES[i % BOT_NAMES.length],
+          x: bx, z: bz, hp: 100, alive: true,
+          homeX: v.x, homeZ: v.z,
+          dir: Math.random() * Math.PI * 2,
+          speed: (6.2 + Math.random() * 2) * aggBoost,
+          fireCd: 1.2 + Math.random() * 1.5,
+          mesh
+        });
+      }
+    }
+
+    function startMatch() {
+      const m = cleanMobile(document.getElementById('inpMobile').value);
+      const nm = document.getElementById('inpName').value.trim() || 'शंकर पटकारे';
+      const vl = document.getElementById('inpVillage').value || 'ओझर';
+      if (m.length !== 10) {
+        document.getElementById('syncStatus').textContent = '⚠️ खेळ सुरू करण्यासाठी १०-अंकी मोबाईल नंबर टाका.';
+        return;
+      }
+      playerProfile.mobile = m;
+      playerProfile.name = nm;
+      playerProfile.village = vl;
+      saveLocalProfile(playerProfile);
+
+      const startV = VILLAGES.find(v => v.name === vl) || VILLAGES[1];
+      state.px = startV.x; state.pz = startV.z;
+      state.hp = 100; state.ammo = 30; state.reserve = 120; state.meds = 2;
+      state.kills = 0; state.alive = 26; state.scopeIdx = 0; state.crouch = false;
+      state.zoneX = 0; state.zoneZ = 0; state.zoneR = 430; state.zoneTargetR = 290; state.zoneTimer = 45;
+      state.running = true;
+
+      spawnLoots();
+      spawnBots();
+
+      document.getElementById('lobbyScreen').classList.add('hidden');
+      document.getElementById('endScreen').classList.add('hidden');
+      document.getElementById('hud').classList.add('active');
+      document.getElementById('aimZone').style.display = 'block';
+      document.getElementById('killFeed').innerHTML = '';
+
+      const r = getRankInfo(playerProfile.matches, playerProfile.kills);
+      document.getElementById('hudPlayer').textContent = `👤 ${playerProfile.name} (${playerProfile.village})`;
+      document.getElementById('hudRank').textContent = `🎖️ ${r.name} (${r.level}/१०)`;
+      updateHUD();
+    }
+
+    function finishMatch(victory) {
+      if (!state.running) return;
+      state.running = false;
+      document.getElementById('hud').classList.remove('active');
+      document.getElementById('aimZone').style.display = 'none';
+      document.getElementById('scopeOverlay').classList.remove('active');
+
+      const matchRank = victory ? 1 : Math.max(2, state.alive);
+      playerProfile.matches += 1;
+      if (victory) {
+        playerProfile.wins += 1;
+        playerProfile.kills += state.kills;
+        document.getElementById('penaltyBadge').classList.add('hidden');
+        document.getElementById('endBanner').textContent = '🍗 WINNER WINNER CHICKEN DINNER! 🍗';
+        document.getElementById('endPlayer').textContent = `${playerProfile.name} आपण विजयी झालात!`;
+        document.getElementById('endAnnounceMain').textContent = 'आपल्याला Winner Winner चिकन डिनर घोषित करण्यात येत आहे!';
+        startConfetti();
+      } else {
+        playerProfile.kills = Math.max(0, playerProfile.kills + state.kills - 1);
+        document.getElementById('penaltyBadge').classList.remove('hidden');
+        document.getElementById('endBanner').textContent = '💀 मॅच समाप्त';
+        document.getElementById('endPlayer').textContent = `${playerProfile.name}, तुम्ही #${matchRank} वर आलात`;
+        document.getElementById('endAnnounceMain').textContent = 'पुढच्या मॅचमध्ये पुन्हा जोमाने लढा!';
+      }
+      playerProfile.bestRank = playerProfile.bestRank === 0 ? matchRank : Math.min(playerProfile.bestRank, matchRank);
+
+      const r = getRankInfo(playerProfile.matches, playerProfile.kills);
+      document.getElementById('endAnnounceSub').textContent = `गाव: ${playerProfile.village} • डेटा सुरक्षित सेव्ह झाला`;
+      document.getElementById('stRank').textContent = `#${matchRank}`;
+      document.getElementById('stKills').textContent = `${state.kills}`;
+      document.getElementById('stWins').textContent = `${playerProfile.wins}`;
+      document.getElementById('stMatches').textContent = `${playerProfile.matches}`;
+      document.getElementById('endRankBadge').textContent = `${r.name} (स्तर ${r.level}/१०)`;
+
+      const strip = document.getElementById('endRankStrip');
+      strip.innerHTML = '';
+      RANK_TIERS.forEach((t, i) => {
+        const s = document.createElement('span');
+        s.className = 'r-node' + (i < r.index ? ' done' : '') + (i === r.index ? ' active' : '');
+        s.textContent = t.name;
+        strip.appendChild(s);
+      });
+
+      document.getElementById('endScreen').classList.remove('hidden');
+      syncProfileToSheet(playerProfile);
+      applyProfileToUI();
+    }
+
+    function shoot() {
+      if (state.fireCd > 0 || state.ammo <= 0) return;
+      state.ammo--;
+      state.fireCd = 0.14;
+      const forwardX = -Math.sin(state.yaw), forwardZ = -Math.cos(state.yaw);
+      let hitBot = null, bestD = 140;
+      for (const b of bots) {
+        if (!b.alive) continue;
+        const dx = b.x - state.px, dz = b.z - state.pz;
+        const dist = Math.hypot(dx, dz);
+        if (dist > bestD) continue;
+        const dot = (dx * forwardX + dz * forwardZ) / dist;
+        if (dot > 0.965) { bestD = dist; hitBot = b; }
+      }
+      if (hitBot) {
+        hitBot.hp -= 35;
+        if (hitBot.hp <= 0) {
+          hitBot.alive = false;
+          hitBot.mesh.visible = false;
+          state.kills++;
+          state.alive = Math.max(1, state.alive - 1);
+          addKillFeed(`तुम्ही ${hitBot.name} ला ठार केले!`);
+          const dm = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.9, 1.3), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+          dm.position.set(hitBot.x, getGroundH(hitBot.x, hitBot.z) + 0.5, hitBot.z);
+          scene.add(dm);
+          loots.push({ x: hitBot.x, z: hitBot.z, mesh: dm, taken: false, isDeath: true });
+          if (state.alive <= 1) finishMatch(true);
+        }
+      }
+      updateHUD();
+    }
+
+    function updateHUD() {
+      document.getElementById('hudAlive').textContent = `जिवंत: ${state.alive}`;
+      document.getElementById('hudKills').textContent = `किल्स: ${state.kills}`;
+      document.getElementById('hudVillage').textContent = `📍 ${nearestVillage(state.px, state.pz)}`;
+      const deg = ((Math.round((-state.yaw * 180) / Math.PI) % 360) + 360) % 360;
+      const dirs = ['उत्तर','ईशान्य','पूर्व','आग्नेय','दक्षिण','नैऋत्य','पश्चिम','वायव्य'];
+      document.getElementById('hudCompass').textContent = `${dirs[Math.round(deg / 45) % 8]} • झोन: 0:${String(Math.max(0, Math.ceil(state.zoneTimer))).padStart(2,'0')}`;
+      document.getElementById('hpFill').style.width = `${Math.max(0, state.hp)}%`;
+      document.getElementById('ammoLbl').textContent = `${state.ammo} / ${state.reserve}`;
+      document.getElementById('medCnt').textContent = state.meds;
+      document.getElementById('scopeLbl').textContent = SCOPES[state.scopeIdx].lbl;
+      document.getElementById('btnView').textContent = VIEW_NAMES[state.viewMode];
+    }
+
+    function drawMap(canvas, size) {
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, size, size);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, size, size);
+      const scale = size / (MAP_HALF * 2);
+      const toM = (v) => (v + MAP_HALF) * scale;
+
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(toM(0), 0); ctx.lineTo(toM(0), size); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, toM(0)); ctx.lineTo(size, toM(0)); ctx.stroke();
+
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(toM(state.zoneX), toM(state.zoneZ), state.zoneR * scale, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      if (size > 200) {
+        ctx.font = '9px sans-serif';
+        VILLAGES.forEach(v => ctx.fillText(v.name, toM(v.x) - 10, toM(v.z) + 3));
+      }
+
+      ctx.fillStyle = '#ef4444';
+      bots.forEach(b => {
+        if (!b.alive) return;
+        ctx.beginPath(); ctx.arc(toM(b.x), toM(b.z), size > 200 ? 3 : 2, 0, Math.PI * 2); ctx.fill();
+      });
+
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath(); ctx.arc(toM(state.px), toM(state.pz), size > 200 ? 5 : 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    let lastT = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastT) / 1000);
+      lastT = now;
+
+      if (state.running) {
+        state.fireCd = Math.max(0, state.fireCd - dt);
+        const moveSpd = (state.crouch ? 7.5 : 13.5);
+        const fx = -Math.sin(state.yaw), fz = -Math.cos(state.yaw);
+        const rx = Math.cos(state.yaw), rz = -Math.sin(state.yaw);
+        const nx = state.px + (fx * -state.joyY + rx * state.joyX) * moveSpd * dt;
+        const nz = state.pz + (fz * -state.joyY + rz * state.joyX) * moveSpd * dt;
+        const res = resolveCollisions(nx, nz, 0.9);
+        state.px = res.x; state.pz = res.z;
+        state.py = getGroundH(state.px, state.pz);
+
+        playerMesh.position.set(state.px, state.py, state.pz);
+        playerMesh.rotation.y = state.yaw;
+        playerMesh.scale.y = state.crouch ? 0.72 : 1;
+
+        // Camera View (TPP / TPS / FPP)
+        if (state.viewMode === 0) { // TPP
+          playerMesh.visible = true; gunMesh.visible = false;
+          camera.position.set(state.px - fx * 6.2, state.py + 3.4, state.pz - fz * 6.2);
+        } else if (state.viewMode === 1) { // TPS
+          playerMesh.visible = true; gunMesh.visible = false;
+          camera.position.set(state.px - fx * 2.9 + rx * 0.85, state.py + 2.3, state.pz - fz * 2.9 + rz * 0.85);
+        } else { // FPP
+          playerMesh.visible = false; gunMesh.visible = true;
+          camera.position.set(state.px, state.py + (state.crouch ? 1.45 : 2.05), state.pz);
+        }
+        camera.lookAt(state.px + fx * 20, state.py + 1.8 + Math.sin(state.pitch) * 16, state.pz + fz * 20);
+        camera.fov = SCOPES[state.scopeIdx].fov;
+        camera.updateProjectionMatrix();
+
+        // Zone shrinking
+        state.zoneTimer -= dt;
+        if (state.zoneTimer <= 0) {
+          state.zoneTargetR = Math.max(25, state.zoneTargetR - 55);
+          state.zoneTimer = 40;
+        }
+        state.zoneR += (state.zoneTargetR - state.zoneR) * dt * 0.08;
+        zoneMesh.position.set(state.zoneX, 15, state.zoneZ);
+        zoneMesh.scale.set(state.zoneR, 1, state.zoneR);
+        if (Math.hypot(state.px - state.zoneX, state.pz - state.zoneZ) > state.zoneR) {
+          state.hp -= 4 * dt;
+          if (state.hp <= 0) finishMatch(false);
+        }
+
+        // Loot pickup
+        for (const l of loots) {
+          if (l.taken) continue;
+          if (Math.hypot(state.px - l.x, state.pz - l.z) < 2.5) {
+            l.taken = true; l.mesh.visible = false;
+            state.reserve += 30;
+            if (l.isDeath) state.meds++;
           }
         }
-      }
-    }
-  });
 
-  // =========================================================================
-  // 2. BALUMAMA BHAVAN SAFE OFFSET PLACEMENT (OFF THE PACHAL-TALWADE ROAD!)
-  // =========================================================================
-  // Find point along Pachal–Talwade road (~42% from Pachal towards Talwade)
-  // and push it perpendicularly to the West side until strictly outside ALL roads
-  const pachalTalwadePoly = ALL_ROADS[2].poly;
-  const bhavanRoadIdx = Math.floor(pachalTalwadePoly.length * 0.24);
-  const bRoadPt = pachalTalwadePoly[bhavanRoadIdx];
-  const bRoadNext = pachalTalwadePoly[Math.min(bhavanRoadIdx + 1, pachalTalwadePoly.length - 1)];
-  const roadDirX = bRoadNext[0] - bRoadPt[0];
-  const roadDirZ = bRoadNext[1] - bRoadPt[1];
-  const roadDirLen = Math.hypot(roadDirX, roadDirZ) || 1;
-  const rUX = roadDirX / roadDirLen, rUZ = roadDirZ / roadDirLen;
-  // Normal pointing to the West/NW side of road
-  let nX = -rUZ, nZ = rUX;
-  if (nX > 0) { nX = -nX; nZ = -nZ; }
+        if (state.firing) shoot();
 
-  // Compound footprint is ~34 wide x 28 deep; center must keep compound + green strip clear of road
-  let bhavanOffset = 27;
-  let bhavanX = bRoadPt[0] + nX * bhavanOffset;
-  let bhavanZ = bRoadPt[1] + nZ * bhavanOffset;
-  while (minDistanceToAnyRoad(bhavanX, bhavanZ) < 18.5 && bhavanOffset < 48) {
-    bhavanOffset += 1.5;
-    bhavanX = bRoadPt[0] + nX * bhavanOffset;
-    bhavanZ = bRoadPt[1] + nZ * bhavanOffset;
-  }
-  const BALUMAMA_BHAVAN = {
-    name: 'पाचल पंचक्रोशी धनगर समाज ( बाळूमामा भवन )',
-    shortName: 'बाळूमामा भवन',
-    x: bhavanX,
-    z: bhavanZ,
-    roadEdgeX: bRoadPt[0] + nX * 5.2,
-    roadEdgeZ: bRoadPt[1] + nZ * 5.2,
-    // Building faces back toward the road
-    facingAngle: Math.atan2(-nX, -nZ),
-    radius: 23
-  };
+        // Bots AI
+        bots.forEach(b => {
+          if (!b.alive) return;
+          const distP = Math.hypot(state.px - b.x, state.pz - b.z);
+          if (Math.hypot(b.x - state.zoneX, b.z - state.zoneZ) > state.zoneR - 12) {
+            b.dir = Math.atan2(state.zoneZ - b.z, state.zoneX - b.x);
+          } else if (distP < 65) {
+            b.dir = Math.atan2(state.pz - b.z, state.px - b.x);
+            b.fireCd -= dt;
+            if (b.fireCd <= 0 && distP < 55) {
+              b.fireCd = 1.6 + Math.random() * 1.1;
+              state.hp -= 4;
+              if (state.hp <= 0) finishMatch(false);
+            }
+          } else if (Math.random() < 0.015) {
+            b.dir = Math.atan2(b.homeZ - b.z, b.homeX - b.x) + (Math.random() - 0.5) * 1.5;
+          }
+          const br = resolveCollisions(b.x + Math.cos(b.dir) * b.speed * dt, b.z + Math.sin(b.dir) * b.speed * dt, 0.9);
+          b.x = br.x; b.z = br.z;
+          b.mesh.position.set(b.x, getGroundH(b.x, b.z), b.z);
+          b.mesh.rotation.y = -b.dir + Math.PI / 2;
+        });
 
-  // =========================================================================
-  // 3. TERRAIN HEIGHT FUNCTION (TABLE-TOP PACHAL, LINE-OF-SIGHT RIDGES,
-  //    SAHYADRI ANUSKURA GHAT, CARVED CONTINUOUS ARJUNA RIVER)
-  // =========================================================================
-  // Organic ridges explicitly placed BETWEEN neighboring villages to block line-of-sight
-  const INTER_VILLAGE_RIDGES = [
-    [-295, -248, 40, 26], [-165, -268, 42, 28], [-32, -295, 42, 29], [108, -270, 44, 30],
-    [228, -218, 40, 29],  [-142, -198, 45, 29], [52, -185, 52, 32],  [-175, -135, 50, 31],
-    [-265, -22, 46, 28],  [-165, -28, 48, 30],  [72, -125, 46, 29],  [225, -135, 48, 31],
-    [68, -48, 38, 25],    [225, -42, 42, 27],   [-178, 72, 50, 30],  [-210, 140, 46, 28],
-    [45, 72, 48, 30],     [195, 75, 54, 32],    [285, 110, 46, 29],  [120, 145, 48, 28],
-    [-75, 232, 34, 24],   [48, 268, 42, 27],    [215, 252, 46, 28],  [345, 242, 36, 25]
-  ];
-
-  // Sahyadri peaks around Anuskura Ghat (East of Yerdav)
-  const SAHYADRI_PEAKS = [
-    [430, -245, 88, 92], [455, -165, 92, 108], [442, -85, 82, 86],
-    [392, -295, 76, 78], [462, -290, 95, 102], [455, -15, 74, 72]
-  ];
-
-  function noise2D(x, z) {
-    return (
-      Math.sin(x * 0.017 + z * 0.013) * 0.50 +
-      Math.cos(x * 0.031 - z * 0.027) * 0.30 +
-      Math.sin(x * 0.067 + z * 0.059) * 0.14 +
-      Math.cos(x * 0.120 - z * 0.095) * 0.06
-    );
-  }
-
-  function smoothstep(edge0, edge1, x) {
-    const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
-    return t * t * (3 - 2 * t);
-  }
-
-  function getTerrainHeight(x, z) {
-    // Base undulating Konkan hills
-    let h = 15.5 + noise2D(x, z) * 7.2 + Math.sin(x * 0.008) * Math.cos(z * 0.009) * 5.0;
-
-    // Add inter-village sight-blocking hills
-    for (let i = 0; i < INTER_VILLAGE_RIDGES.length; i++) {
-      const r = INTER_VILLAGE_RIDGES[i];
-      const d = Math.hypot(x - r[0], z - r[1]);
-      if (d < r[2] * 1.6) {
-        const w = Math.exp(-(d * d) / (2 * r[2] * r[2] * 0.48));
-        h += r[3] * w;
-      }
-    }
-
-    // Sahyadri towering cliffs on the East (Anuskura Ghat)
-    for (let i = 0; i < SAHYADRI_PEAKS.length; i++) {
-      const p = SAHYADRI_PEAKS[i];
-      const d = Math.hypot(x - p[0], z - p[1]);
-      if (d < p[2] * 1.9) {
-        const w = Math.exp(-(d * d) / (2 * p[2] * p[2] * 0.42));
-        const crag = 1 + 0.14 * Math.sin(x * 0.09) * Math.cos(z * 0.09);
-        h += p[3] * w * crag;
-      }
-    }
-
-    // Blend villages into their characteristic elevations (Pachal = crisp flat table-top plateau)
-    for (let i = 0; i < VILLAGES.length; i++) {
-      const v = VILLAGES[i];
-      const d = Math.hypot(x - v.x, z - v.z);
-      const outer = v.radius * 1.75;
-      if (d < outer) {
-        if (v.type === 'plateau') {
-          const flatW = 1 - smoothstep(v.radius * 0.68, outer, d);
-          h = h * (1 - flatW) + v.elev * flatW;
-        } else {
-          const flatW = 1 - smoothstep(v.radius * 0.45, outer, d);
-          h = h * (1 - flatW) + (v.elev + noise2D(x * 1.2, z * 1.2) * 1.1) * flatW;
+        updateHUD();
+        drawMap(document.getElementById('minimap'), 120);
+        if (!document.getElementById('mapModal').classList.contains('hidden')) {
+          drawMap(document.getElementById('bigMapCanvas'), 340);
         }
       }
+      renderer.render(scene, camera);
     }
 
-    // Flatten Balumama Bhavan compound plot cleanly
-    const dBhavan = Math.hypot(x - BALUMAMA_BHAVAN.x, z - BALUMAMA_BHAVAN.z);
-    if (dBhavan < 34) {
-      const bw = 1 - smoothstep(18, 34, dBhavan);
-      h = h * (1 - bw) + 15.2 * bw;
-    }
-
-    // Flatten Karak Hospital plot
-    const dHosp = Math.hypot(x - KARAK_HOSPITAL.x, z - KARAK_HOSPITAL.z);
-    if (dHosp < 26) {
-      const hw = 1 - smoothstep(14, 26, dHosp);
-      h = h * (1 - hw) + 12.6 * hw;
-    }
-
-    // Gently carve road corridors through steep ridges so vehicles & roads stay smooth
-    const dRoad = minDistanceToAnyRoad(x, z);
-    if (dRoad < 10) {
-      const rw = 1 - smoothstep(0, 10, Math.max(0, dRoad));
-      if (h > 34) h = h * (1 - rw * 0.42) + 34 * (rw * 0.42);
-    }
-
-    // CARVE CONTINUOUS ARJUNA RIVER VALLEY (guarantees water NEVER gets buried!)
-    const dRiv = minDistanceToRiver(x, z);
-    if (dRiv < 28) {
-      const riverCarve = 1 - smoothstep(8.5, 28, dRiv);
-      const bedH = WATER_LEVEL - 2.6 + (dRiv < 8.5 ? 0 : (dRiv - 8.5) * 0.14);
-      h = h * (1 - riverCarve) + bedH * riverCarve;
-    }
-
-    return h;
-  }
-
-  // Organic Voronoi village ownership (irregular natural boundaries)
-  function getVillageAt(x, z) {
-    const wx = x + Math.sin(z * 0.025) * 16 + Math.cos(x * 0.018 + z * 0.021) * 11;
-    const wz = z + Math.cos(x * 0.024) * 16 + Math.sin(z * 0.019 - x * 0.017) * 11;
-    let best = VILLAGES[0], bestD = Infinity;
-    for (let i = 0; i < VILLAGES.length; i++) {
-      const v = VILLAGES[i];
-      const d = (wx - v.x) * (wx - v.x) + (wz - v.z) * (wz - v.z);
-      if (d < bestD) { bestD = d; best = v; }
-    }
-    return best;
-  }
-
-  // Road surface elevation (automatically rises over bridges!)
-  function getRoadSurfaceY(x, z) {
-    let base = getTerrainHeight(x, z) + 0.35;
-    for (const b of BRIDGES) {
-      const d = Math.hypot(x - b.x, z - b.z);
-      if (d < b.length * 0.72) {
-        const deckY = WATER_LEVEL + 4.4;
-        const w = 1 - smoothstep(b.length * 0.38, b.length * 0.72, d);
-        base = Math.max(base, base * (1 - w) + deckY * w);
+    // === 5. CONFETTI ===
+    let confettiParts = [];
+    function startConfetti() {
+      const c = document.getElementById('confettiCanvas');
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      confettiParts = Array.from({ length: 80 }, () => ({
+        x: Math.random() * c.width, y: Math.random() * -c.height,
+        r: 4 + Math.random() * 4, v: 2 + Math.random() * 3,
+        col: Math.random() > 0.4 ? '#fbbf24' : '#fde047'
+      }));
+      const ctx = c.getContext('2d');
+      function loop() {
+        if (document.getElementById('endScreen').classList.contains('hidden')) {
+          ctx.clearRect(0, 0, c.width, c.height); return;
+        }
+        ctx.clearRect(0, 0, c.width, c.height);
+        confettiParts.forEach(p => {
+          p.y += p.v; if (p.y > c.height) p.y = -10;
+          ctx.fillStyle = p.col; ctx.fillRect(p.x, p.y, p.r, p.r);
+        });
+        requestAnimationFrame(loop);
       }
-    }
-    return base;
-  }
-
-  // =========================================================================
-  // 4. THREE.JS SCENE, RENDERER, LIGHTS & CAMERA
-  // =========================================================================
-  const wrap = document.getElementById('canvas-wrap');
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x87ceeb);
-  scene.fog = new THREE.FogExp2(0x9bd2e8, 0.00078);
-
-  const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.5, 2200);
-  camera.position.set(0, 390, 445);
-
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  wrap.appendChild(renderer.domElement);
-
-  // OrbitControls with safe fallback
-  let controls;
-  if (typeof THREE.OrbitControls === 'function') {
-    controls = new THREE.OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.08;
-    controls.maxPolarAngle = Math.PI * 0.485;
-    controls.minDistance = 12;
-    controls.maxDistance = 880;
-    controls.target.set(0, 14, 10);
-  } else {
-    controls = { target: new THREE.Vector3(0, 14, 10), enabled: true, update: () => camera.lookAt(controls.target) };
-  }
-
-  // Lights
-  const hemiLight = new THREE.HemisphereLight(0xdff4ff, 0x3b6e35, 0.88);
-  scene.add(hemiLight);
-
-  const sunLight = new THREE.DirectionalLight(0xfff6dd, 1.15);
-  sunLight.position.set(220, 380, 160);
-  sunLight.castShadow = true;
-  sunLight.shadow.mapSize.set(2048, 2048);
-  sunLight.shadow.camera.near = 60;
-  sunLight.shadow.camera.far = 1150;
-  const sCam = 480;
-  sunLight.shadow.camera.left = -sCam;
-  sunLight.shadow.camera.right = sCam;
-  sunLight.shadow.camera.top = sCam;
-  sunLight.shadow.camera.bottom = -sCam;
-  sunLight.shadow.bias = -0.0005;
-  scene.add(sunLight);
-
-  // =========================================================================
-  // 5. HIGH-RES 2048x2048 TERRAIN TEXTURE + 3D TERRAIN MESH
-  // =========================================================================
-  function buildTerrainTexture() {
-    const size = 2048;
-    const c = document.createElement('canvas');
-    c.width = size; c.height = size;
-    const ctx = c.getContext('2d');
-
-    const toPx = v => ((v + HALF) / MAP_SIZE) * size;
-
-    // Lush Konkan green base with subtle organic patches
-    ctx.fillStyle = '#4e9b47';
-    ctx.fillRect(0, 0, size, size);
-
-    for (let i = 0; i < 650; i++) {
-      const gx = rand() * size, gy = rand() * size;
-      const rad = 22 + rand() * 85;
-      const shades = ['#3f863b', '#5ca94f', '#6eb856', '#468d41', '#78ba55'];
-      ctx.fillStyle = shades[Math.floor(rand() * shades.length)];
-      ctx.globalAlpha = 0.28;
-      ctx.beginPath();
-      ctx.arc(gx, gy, rad, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    // Sahyadri rocky East cliffs shading
-    for (const p of SAHYADRI_PEAKS) {
-      const px = toPx(p[0]), py = toPx(p[1]), pr = (p[2] / MAP_SIZE) * size * 1.15;
-      const grad = ctx.createRadialGradient(px, py, pr * 0.1, px, py, pr);
-      grad.addColorStop(0, 'rgba(54, 58, 62, 0.92)');
-      grad.addColorStop(0.55, 'rgba(72, 82, 68, 0.65)');
-      grad.addColorStop(1, 'rgba(72, 82, 68, 0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(px, py, pr, 0, Math.PI * 2);
-      ctx.fill();
+      loop();
     }
 
-    // Riverbank sand/mud border
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    for (const poly of RIVER_POLYS) {
-      ctx.strokeStyle = '#9b8d63';
-      ctx.lineWidth = (24 / MAP_SIZE) * size;
-      ctx.beginPath();
-      poly.forEach((pt, idx) => idx === 0 ? ctx.moveTo(toPx(pt[0]), toPx(pt[1])) : ctx.lineTo(toPx(pt[0]), toPx(pt[1])));
-      ctx.stroke();
-
-      ctx.strokeStyle = '#1f6f9f';
-      ctx.lineWidth = (15 / MAP_SIZE) * size;
-      ctx.stroke();
-    }
-
-    // Paint Roads directly onto terrain texture too (dual-rendering for 100% clarity)
-    for (const r of ALL_ROADS) {
-      ctx.beginPath();
-      r.poly.forEach((pt, idx) => idx === 0 ? ctx.moveTo(toPx(pt[0]), toPx(pt[1])) : ctx.lineTo(toPx(pt[0]), toPx(pt[1])));
-      if (r.isMain) {
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = ((r.width + 1.2) / MAP_SIZE) * size;
-        ctx.stroke();
-        ctx.setLineDash([12, 10]);
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = (1.5 / MAP_SIZE) * size;
-        ctx.stroke();
-        ctx.setLineDash([]);
-      } else {
-        ctx.strokeStyle = '#8d7b68';
-        ctx.lineWidth = ((r.width + 0.8) / MAP_SIZE) * size;
-        ctx.stroke();
-      }
-    }
-
-    const tex = new THREE.CanvasTexture(c);
-    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    return tex;
-  }
-
-  const terrainGeo = new THREE.PlaneGeometry(MAP_SIZE, MAP_SIZE, 180, 180);
-  terrainGeo.rotateX(-Math.PI / 2);
-  const posAttr = terrainGeo.attributes.position;
-  for (let i = 0; i < posAttr.count; i++) {
-    const x = posAttr.getX(i);
-    const z = posAttr.getZ(i);
-    posAttr.setY(i, getTerrainHeight(x, z));
-  }
-  terrainGeo.computeVertexNormals();
-
-  const terrainMat = new THREE.MeshStandardMaterial({
-    map: buildTerrainTexture(),
-    roughness: 0.92,
-    metalness: 0.02
-  });
-  const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
-  terrainMesh.receiveShadow = true;
-  scene.add(terrainMesh);
-
-  // =========================================================================
-  // 6. CONTINUOUS ARJUNA RIVER 3D WATER RIBBONS + SAHYADRI WATERFALL
-  // =========================================================================
-  const waterMat = new THREE.MeshStandardMaterial({
-    color: 0x1ea3e0,
-    emissive: 0x093b59,
-    emissiveIntensity: 0.25,
-    roughness: 0.22,
-    metalness: 0.35,
-    side: THREE.DoubleSide
-  });
-
-  function buildRibbonMesh(poly, width, yFn, material) {
-    const positions = [];
-    const indices = [];
-    for (let i = 0; i < poly.length; i++) {
-      const p = poly[i];
-      const prev = poly[Math.max(0, i - 1)];
-      const next = poly[Math.min(poly.length - 1, i + 1)];
-      const dx = next[0] - prev[0], dz = next[1] - prev[1];
-      const len = Math.hypot(dx, dz) || 1;
-      const nx = -dz / len, nz = dx / len;
-      const hw = width * 0.5;
-      const lx = p[0] + nx * hw, lz = p[1] + nz * hw;
-      const rx = p[0] - nx * hw, rz = p[1] - nz * hw;
-      positions.push(lx, yFn(lx, lz, i), lz);
-      positions.push(rx, yFn(rx, rz, i), rz);
-      if (i < poly.length - 1) {
-        const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
-        indices.push(a, c, b, b, c, d);
-      }
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    g.setIndex(indices);
-    g.computeVertexNormals();
-    const m = new THREE.Mesh(g, material);
-    m.receiveShadow = true;
-    return m;
-  }
-
-  RIVER_POLYS.forEach((poly, idx) => {
-    const w = idx === 0 ? 15.5 : 11.5;
-    const riverMesh = buildRibbonMesh(poly, w, () => WATER_LEVEL, waterMat);
-    scene.add(riverMesh);
-  });
-
-  // Sahyadri Waterfall & Misty Clouds at Anuskura Ghat
-  const waterfallGroup = new THREE.Group();
-  const wfX = 432, wfZ = -198;
-  const wfTopY = getTerrainHeight(wfX, wfZ);
-  const wfMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.82, side: THREE.DoubleSide });
-  const wfMesh = new THREE.Mesh(new THREE.PlaneGeometry(11, 56), wfMat);
-  wfMesh.position.set(wfX - 18, Math.max(46, wfTopY - 22), wfZ + 8);
-  wfMesh.rotation.y = -Math.PI * 0.42;
-  wfMesh.rotation.x = 0.25;
-  waterfallGroup.add(wfMesh);
-
-  // Soft white Sahyadri clouds
-  const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 });
-  const clouds = [];
-  for (let i = 0; i < 8; i++) {
-    const cg = new THREE.Group();
-    for (let j = 0; j < 3; j++) {
-      const puff = new THREE.Mesh(new THREE.SphereGeometry(12 + rand() * 10, 10, 8), cloudMat);
-      puff.scale.set(1.6, 0.5, 1.1);
-      puff.position.set((j - 1) * 14, rand() * 3, (rand() - 0.5) * 10);
-      cg.add(puff);
-    }
-    cg.position.set(370 + rand() * 80, 95 + rand() * 28, -280 + rand() * 220);
-    waterfallGroup.add(cg);
-    clouds.push(cg);
-  }
-  scene.add(waterfallGroup);
-
-  // =========================================================================
-  // 7. 3D ROADS & AUTO-GENERATED CONCRETE BRIDGES AT EVERY RIVER CROSSING
-  // =========================================================================
-  const roadGroup = new THREE.Group();
-  const mainRoadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85, side: THREE.DoubleSide });
-  const mainRoadHighlightMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide });
-  const villageRoadMat = new THREE.MeshStandardMaterial({ color: 0x8d7b68, roughness: 0.95, side: THREE.DoubleSide });
-  const villageRoadHighlightMat = new THREE.MeshBasicMaterial({ color: 0xfdba74, side: THREE.DoubleSide });
-  const mainRoadMeshes = [];
-  const villageRoadMeshes = [];
-
-  ALL_ROADS.forEach(r => {
-    const mesh = buildRibbonMesh(
-      r.poly,
-      r.width,
-      (x, z) => getRoadSurfaceY(x, z),
-      r.isMain ? mainRoadMat : villageRoadMat
-    );
-    roadGroup.add(mesh);
-    if (r.isMain) mainRoadMeshes.push(mesh);
-    else villageRoadMeshes.push(mesh);
-  });
-  scene.add(roadGroup);
-
-  // Build 3D Concrete Bridges (deck, pillars into riverbed, side railings, ramps)
-  const COLLIDERS = [];
-  const bridgeGroup = new THREE.Group();
-  const concreteMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.85 });
-  const bridgeDeckMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.8 });
-  const yellowCurbMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.6 });
-
-  BRIDGES.forEach(b => {
-    const bg = new THREE.Group();
-    const deckY = WATER_LEVEL + 4.5;
-    bg.position.set(b.x, deckY, b.z);
-    bg.rotation.y = b.angle;
-
-    // Deck
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(b.width, 1.0, b.length), bridgeDeckMat);
-    deck.castShadow = true; deck.receiveShadow = true;
-    bg.add(deck);
-
-    // Side concrete railings + yellow safety strips
-    [-1, 1].forEach(side => {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.6, b.length), concreteMat);
-      rail.position.set(side * (b.width * 0.5 - 0.45), 1.1, 0);
-      rail.castShadow = true;
-      bg.add(rail);
-
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.35, b.length), yellowCurbMat);
-      stripe.position.set(side * (b.width * 0.5 - 0.45), 1.75, 0);
-      bg.add(stripe);
-
-      // Pillars down into riverbed
-      [-b.length * 0.32, 0, b.length * 0.32].forEach(pz => {
-        const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.05, 11, 8), concreteMat);
-        pillar.position.set(side * (b.width * 0.36), -5.5, pz);
-        pillar.castShadow = true;
-        bg.add(pillar);
-      });
-    });
-
-    // Approach ramps at both ends
-    [-1, 1].forEach(end => {
-      const ramp = new THREE.Mesh(new THREE.BoxGeometry(b.width - 0.4, 0.8, 7.5), bridgeDeckMat);
-      ramp.position.set(0, -1.1, end * (b.length * 0.5 + 3.0));
-      ramp.rotation.x = end * 0.26;
-      bg.add(ramp);
-    });
-
-    bridgeGroup.add(bg);
-    COLLIDERS.push({ type: 'bridge', id: b.id, x: b.x, z: b.z, radius: b.width * 0.55 });
-  });
-  scene.add(bridgeGroup);
-
-  // =========================================================================
-  // 8. ORGANIC VILLAGE BOUNDARIES (VORONOI EDGES & OPTIONAL COLORED ZONES)
-  // =========================================================================
-  const boundaryLineGroup = new THREE.Group();
-  const boundaryFillGroup = new THREE.Group();
-  boundaryFillGroup.visible = false;
-
-  const bStep = 12;
-  const linePts = [];
-  const zoneMats = {};
-  VILLAGES.forEach(v => {
-    zoneMats[v.id] = new THREE.MeshBasicMaterial({ color: v.color, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false });
-  });
-
-  const fillGeos = {};
-  VILLAGES.forEach(v => fillGeos[v.id] = []);
-
-  for (let gx = -HALF + bStep; gx < HALF - bStep; gx += bStep) {
-    for (let gz = -HALF + bStep; gz < HALF - bStep; gz += bStep) {
-      const v0 = getVillageAt(gx, gz);
-      const vX = getVillageAt(gx + bStep, gz);
-      const vZ = getVillageAt(gx, gz + bStep);
-      const y0 = getTerrainHeight(gx, gz) + 0.65;
-      if (v0.id !== vX.id) {
-        const mx = gx + bStep * 0.5;
-        const my1 = getTerrainHeight(mx, gz - bStep * 0.5) + 0.7;
-        const my2 = getTerrainHeight(mx, gz + bStep * 0.5) + 0.7;
-        linePts.push(mx, my1, gz - bStep * 0.5, mx, my2, gz + bStep * 0.5);
-      }
-      if (v0.id !== vZ.id) {
-        const mz = gz + bStep * 0.5;
-        const my1 = getTerrainHeight(gx - bStep * 0.5, mz) + 0.7;
-        const my2 = getTerrainHeight(gx + bStep * 0.5, mz) + 0.7;
-        linePts.push(gx - bStep * 0.5, my1, mz, gx + bStep * 0.5, my2, mz);
-      }
-      // Subtle fill quad
-      const s = bStep * 0.5;
-      const yA = getTerrainHeight(gx - s, gz - s) + 0.55;
-      const yB = getTerrainHeight(gx + s, gz - s) + 0.55;
-      const yC = getTerrainHeight(gx + s, gz + s) + 0.55;
-      const yD = getTerrainHeight(gx - s, gz + s) + 0.55;
-      fillGeos[v0.id].push(
-        gx - s, yA, gz - s, gx + s, yB, gz - s, gx + s, yC, gz + s,
-        gx - s, yA, gz - s, gx + s, yC, gz + s, gx - s, yD, gz + s
-      );
-    }
-  }
-  const bGeo = new THREE.BufferGeometry();
-  bGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePts, 3));
-  const bLines = new THREE.LineSegments(bGeo, new THREE.LineBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.78 }));
-  boundaryLineGroup.add(bLines);
-  scene.add(boundaryLineGroup);
-
-  VILLAGES.forEach(v => {
-    if (fillGeos[v.id].length) {
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(fillGeos[v.id], 3));
-      boundaryFillGroup.add(new THREE.Mesh(g, zoneMats[v.id]));
-    }
-  });
-  scene.add(boundaryFillGroup);
-
-  // =========================================================================
-  // 9. SIGNBOARD & GROUND-ALIGNED LABEL HELPERS (ZERO FLOATING LABELS)
-  // =========================================================================
-  function makeSignTexture(line1, line2, bgColor, borderColor, textColor) {
-    const c = document.createElement('canvas');
-    c.width = 512; c.height = 148;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = bgColor || '#7f1d1d';
-    ctx.fillRect(0, 0, c.width, c.height);
-    ctx.strokeStyle = borderColor || '#facc15';
-    ctx.lineWidth = 10;
-    ctx.strokeRect(8, 8, c.width - 16, c.height - 16);
-
-    ctx.fillStyle = textColor || '#ffffff';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    if (line2) {
-      ctx.font = 'bold 34px "Noto Sans Devanagari", system-ui, sans-serif';
-      ctx.fillText(line1, c.width / 2, 52);
-      ctx.font = 'bold 30px "Noto Sans Devanagari", system-ui, sans-serif';
-      ctx.fillStyle = '#fde047';
-      ctx.fillText(line2, c.width / 2, 102);
-    } else {
-      ctx.font = 'bold 40px "Noto Sans Devanagari", system-ui, sans-serif';
-      ctx.fillText(line1, c.width / 2, c.height / 2);
-    }
-    const tex = new THREE.CanvasTexture(c);
-    tex.anisotropy = 4;
-    return tex;
-  }
-
-  const groundLabelsGroup = new THREE.Group();
-  function addGroundLabel(text, x, z, scaleW, scaleH, bg, fg) {
-    const c = document.createElement('canvas');
-    c.width = 384; c.height = 112;
-    const ctx = c.getContext('2d');
-    ctx.clearRect(0, 0, c.width, c.height);
-    // Pill background
-    const r = 34;
-    ctx.fillStyle = bg || 'rgba(15, 23, 42, 0.88)';
-    ctx.beginPath();
-    ctx.moveTo(r + 6, 10);
-    ctx.lineTo(c.width - r - 6, 10);
-    ctx.quadraticCurveTo(c.width - 6, 10, c.width - 6, 10 + r);
-    ctx.lineTo(c.width - 6, c.height - 10 - r);
-    ctx.quadraticCurveTo(c.width - 6, c.height - 10, c.width - r - 6, c.height - 10);
-    ctx.lineTo(r + 6, c.height - 10);
-    ctx.quadraticCurveTo(6, c.height - 10, 6, c.height - 10 - r);
-    ctx.lineTo(6, 10 + r);
-    ctx.quadraticCurveTo(6, 10, r + 6, 10);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#facc15';
-    ctx.lineWidth = 6;
-    ctx.stroke();
-
-    ctx.fillStyle = fg || '#ffffff';
-    ctx.font = 'bold 44px "Noto Sans Devanagari", system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, c.width / 2, c.height / 2 + 2);
-
-    const tex = new THREE.CanvasTexture(c);
-    tex.anisotropy = 4;
-
-    // Terrain-conforming flat decal mesh
-    const geo = new THREE.PlaneGeometry(scaleW, scaleH, 6, 2);
-    geo.rotateX(-Math.PI / 2);
-    const pa = geo.attributes.position;
-    for (let i = 0; i < pa.count; i++) {
-      const wx = x + pa.getX(i);
-      const wz = z + pa.getZ(i);
-      pa.setY(i, getTerrainHeight(wx, wz) + 0.95);
-    }
-    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set(x, 0, z);
-    groundLabelsGroup.add(mesh);
-  }
-
-  // Clean village names flat on open ground (zero floating tags)
-  VILLAGES.forEach(v => {
-    let lx = v.x + v.labelOff[0];
-    let lz = v.z + v.labelOff[1];
-    // Nudge slightly if sitting right on road
-    if (minDistanceToAnyRoad(lx, lz) < 6) lz += 12;
-    const isPachal = v.id === 'pachal';
-    addGroundLabel(
-      v.name, lx, lz,
-      isPachal ? 38 : 28,
-      isPachal ? 11.5 : 8.5,
-      isPachal ? 'rgba(250, 204, 21, 0.96)' : 'rgba(15, 23, 42, 0.88)',
-      isPachal ? '#111827' : '#ffffff'
-    );
-  });
-  addGroundLabel('बाळूमामा भवन', BALUMAMA_BHAVAN.x, BALUMAMA_BHAVAN.z - 22, 30, 8.8, 'rgba(180, 83, 9, 0.95)', '#fffbeb');
-  addGroundLabel('करक हॉस्पिटल', KARAK_HOSPITAL.x, KARAK_HOSPITAL.z + 18, 28, 8.5, 'rgba(185, 28, 28, 0.95)', '#ffffff');
-  addGroundLabel('अर्जुना नदी', 35, 198, 28, 8.5, 'rgba(3, 105, 161, 0.92)', '#e0f2fe');
-  addGroundLabel('अनुस्कुरा घाट', ANUSKURA_GHAT.x - 16, ANUSKURA_GHAT.z + 24, 34, 9.5, 'rgba(21, 128, 61, 0.94)', '#fef08a');
-  scene.add(groundLabelsGroup);
-
-  // =========================================================================
-  // 10. ENTERABLE BALUMAMA BHAVAN & KARAK HOSPITAL (DEEP PLINTH + INTERIORS)
-  // =========================================================================
-  const eveningGlowMats = [];
-  const LOOT_SPAWN_POINTS = [];
-  const wavingFlags = [];
-
-  function buildBalumamaBhavan() {
-    const g = new THREE.Group();
-    const baseY = getTerrainHeight(BALUMAMA_BHAVAN.x, BALUMAMA_BHAVAN.z);
-    g.position.set(BALUMAMA_BHAVAN.x, baseY, BALUMAMA_BHAVAN.z);
-    g.rotation.y = BALUMAMA_BHAVAN.facingAngle;
-
-    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xd6cfc2, roughness: 0.9 });
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.78 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.65 });
-    const roofMat = new THREE.MeshStandardMaterial({ color: 0xc2410c, roughness: 0.72 });
-    const floorMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 });
-    const winMat = new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0xffb703, emissiveIntensity: 0.08 });
-    eveningGlowMats.push(winMat);
-
-    // Deep concrete foundation plinth (zero floating on any slope)
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(30, 6.5, 24), stoneMat);
-    plinth.position.set(0, -3.0, 0);
-    plinth.receiveShadow = true;
-    g.add(plinth);
-
-    // Compound floor
-    const yard = new THREE.Mesh(new THREE.BoxGeometry(29.2, 0.35, 23.2), floorMat);
-    yard.position.set(0, 0.25, 0);
-    yard.receiveShadow = true;
-    g.add(yard);
-
-    // Compound walls (with wide open front gate facing the road!)
-    const cWallMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.85 });
-    const backCW = new THREE.Mesh(new THREE.BoxGeometry(29.6, 2.2, 0.7), cWallMat);
-    backCW.position.set(0, 1.3, -11.4); g.add(backCW);
-    [-1, 1].forEach(s => {
-      const sideCW = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.2, 23.2), cWallMat);
-      sideCW.position.set(s * 14.5, 1.3, 0); g.add(sideCW);
-      const frontSeg = new THREE.Mesh(new THREE.BoxGeometry(10.2, 2.2, 0.7), cWallMat);
-      frontSeg.position.set(s * 9.4, 1.3, 11.4); g.add(frontSeg);
-      // Gate pillars
-      const gp = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.4, 1.4), trimMat);
-      gp.position.set(s * 4.3, 1.9, 11.4); g.add(gp);
-    });
-
-    // Neat stone approach driveway from gate to ONLY the outer edge of Pachal-Talwade road
-    const driveLen = Math.max(4, Math.hypot(BALUMAMA_BHAVAN.roadEdgeX - BALUMAMA_BHAVAN.x, BALUMAMA_BHAVAN.roadEdgeZ - BALUMAMA_BHAVAN.z) - 11.5);
-    const drive = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.28, driveLen), stoneMat);
-    drive.position.set(0, 0.16, 11.5 + driveLen * 0.5);
-    drive.receiveShadow = true;
-    g.add(drive);
-
-    // Enterable Main 2-Story Building (open wide front hall doorway + interior floor)
-    const hallFloor = new THREE.Mesh(new THREE.BoxGeometry(18.5, 0.5, 12.5), floorMat);
-    hallFloor.position.set(0, 0.65, -2.5); g.add(hallFloor);
-
-    // Back & Side walls
-    const hBack = new THREE.Mesh(new THREE.BoxGeometry(18.6, 9.6, 0.7), wallMat);
-    hBack.position.set(0, 5.5, -8.6); hBack.castShadow = true; g.add(hBack);
-    [-1, 1].forEach(s => {
-      const hSide = new THREE.Mesh(new THREE.BoxGeometry(0.7, 9.6, 12.6), wallMat);
-      hSide.position.set(s * 9.0, 5.5, -2.5); hSide.castShadow = true; g.add(hSide);
-      // Front wall flanking open main doorway
-      const hFront = new THREE.Mesh(new THREE.BoxGeometry(6.8, 9.6, 0.7), wallMat);
-      hFront.position.set(s * 5.8, 5.5, 3.6); hFront.castShadow = true; g.add(hFront);
-    });
-    // Upper transom above open doorway (allows walking straight inside!)
-    const hTop = new THREE.Mesh(new THREE.BoxGeometry(5.6, 5.2, 0.7), wallMat);
-    hTop.position.set(0, 7.7, 3.6); g.add(hTop);
-
-    // Porch pillars & balcony slab
-    const balc = new THREE.Mesh(new THREE.BoxGeometry(19.6, 0.6, 3.6), trimMat);
-    balc.position.set(0, 5.2, 5.2); g.add(balc);
-    [-7.5, -2.6, 2.6, 7.5].forEach(px => {
-      const col = new THREE.Mesh(new THREE.BoxGeometry(0.8, 4.8, 0.8), wallMat);
-      col.position.set(px, 2.9, 6.4); col.castShadow = true; g.add(col);
-    });
-
-    // Windows
-    [-6.2, 6.2].forEach(wx => {
-      [2.8, 7.6].forEach(wy => {
-        const wMesh = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.8, 0.85), winMat);
-        wMesh.position.set(wx, wy, 3.65); g.add(wMesh);
-      });
-    });
-
-    // Konkani sloped tiled roof + golden Kalash
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(15.2, 5.2, 4), roofMat);
-    roof.rotation.y = Math.PI / 4;
-    roof.scale.set(1.12, 1, 0.86);
-    roof.position.set(0, 12.8, -2.0);
-    roof.castShadow = true;
-    g.add(roof);
-
-    const kalash = new THREE.Mesh(new THREE.SphereGeometry(0.95, 12, 10), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7, roughness: 0.25 }));
-    kalash.position.set(0, 15.8, -2.0); g.add(kalash);
-
-    // Main Building Marathi Signboard
-    const signTex = makeSignTexture('पाचल पंचक्रोशी धनगर समाज', '( बाळूमामा भवन )', '#7f1d1d', '#facc15', '#ffffff');
-    const signMat = new THREE.MeshStandardMaterial({ map: signTex, emissive: 0x331100, emissiveIntensity: 0.15 });
-    eveningGlowMats.push(signMat);
-    const mainBoard = new THREE.Mesh(new THREE.BoxGeometry(14.5, 3.4, 0.4), signMat);
-    mainBoard.position.set(0, 10.6, 4.3); g.add(mainBoard);
-
-    // Gate-side signboard (strictly inside compound edge, clear of road)
-    const gateBoard = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.0, 0.3), signMat);
-    gateBoard.position.set(8.2, 3.4, 11.4); g.add(gateBoard);
-
-    // Waving Saffron Flags
-    const poleMat = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, metalness: 0.5 });
-    const flagMat = new THREE.MeshStandardMaterial({ color: 0xff6b00, side: THREE.DoubleSide });
-    [-4.3, 4.3].forEach(fx => {
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 7.5, 6), poleMat);
-      pole.position.set(fx, 7.0, 11.4); g.add(pole);
-      const flag = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.5, 4, 1), flagMat);
-      flag.position.set(fx + 1.4, 9.8, 11.4);
-      g.add(flag);
-      wavingFlags.push(flag);
-    });
-
-    scene.add(g);
-
-    // Register colliders & interior loot spawn points
-    COLLIDERS.push({ type: 'landmark_wall', name: BALUMAMA_BHAVAN.shortName, x: BALUMAMA_BHAVAN.x, z: BALUMAMA_BHAVAN.z, radius: 11.5 });
-    LOOT_SPAWN_POINTS.push(
-      { location: BALUMAMA_BHAVAN.shortName, tier: 'high', x: BALUMAMA_BHAVAN.x, y: baseY + 1.1, z: BALUMAMA_BHAVAN.z },
-      { location: BALUMAMA_BHAVAN.shortName, tier: 'high', x: BALUMAMA_BHAVAN.x + 4, y: baseY + 1.1, z: BALUMAMA_BHAVAN.z - 2 }
-    );
-  }
-  buildBalumamaBhavan();
-
-  function buildKarakHospital() {
-    const g = new THREE.Group();
-    const baseY = getTerrainHeight(KARAK_HOSPITAL.x, KARAK_HOSPITAL.z);
-    g.position.set(KARAK_HOSPITAL.x, baseY, KARAK_HOSPITAL.z);
-
-    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.7 });
-    const redMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5 });
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(18, 5, 14), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
-    plinth.position.set(0, -2.3, 0); g.add(plinth);
-
-    const floor = new THREE.Mesh(new THREE.BoxGeometry(16, 0.4, 12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
-    floor.position.set(0, 0.3, 0); g.add(floor);
-
-    // Open doorway front + solid back/side walls
-    const back = new THREE.Mesh(new THREE.BoxGeometry(16, 7.5, 0.6), whiteMat);
-    back.position.set(0, 4.1, -5.7); back.castShadow = true; g.add(back);
-    [-1, 1].forEach(s => {
-      const side = new THREE.Mesh(new THREE.BoxGeometry(0.6, 7.5, 12), whiteMat);
-      side.position.set(s * 7.7, 4.1, 0); side.castShadow = true; g.add(side);
-      const front = new THREE.Mesh(new THREE.BoxGeometry(5.6, 7.5, 0.6), whiteMat);
-      front.position.set(s * 5.2, 4.1, 5.7); front.castShadow = true; g.add(front);
-    });
-    const fTop = new THREE.Mesh(new THREE.BoxGeometry(4.8, 3.6, 0.6), whiteMat);
-    fTop.position.set(0, 6.0, 5.7); g.add(fTop);
-
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(17.2, 0.8, 13.2), redMat);
-    roof.position.set(0, 8.1, 0); roof.castShadow = true; g.add(roof);
-
-    // Red Cross Emblem
-    const c1 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.9, 0.3), redMat);
-    const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 3.2, 0.3), redMat);
-    c1.position.set(0, 6.0, 6.15); c2.position.set(0, 6.0, 6.15);
-    g.add(c1, c2);
-
-    const hTex = makeSignTexture('करक हॉस्पिटल', '२४ तास आरोग्य सेवा', '#b91c1c', '#ffffff', '#ffffff');
-    const hBoard = new THREE.Mesh(new THREE.BoxGeometry(10.5, 2.4, 0.3), new THREE.MeshBasicMaterial({ map: hTex }));
-    hBoard.position.set(0, 9.7, 6.0); g.add(hBoard);
-
-    scene.add(g);
-    COLLIDERS.push({ type: 'hospital', name: KARAK_HOSPITAL.name, x: KARAK_HOSPITAL.x, z: KARAK_HOSPITAL.z, radius: 9.0 });
-    LOOT_SPAWN_POINTS.push({ location: 'करक हॉस्पिटल', tier: 'medical', x: KARAK_HOSPITAL.x, y: baseY + 0.9, z: KARAK_HOSPITAL.z });
-  }
-  buildKarakHospital();
-
-  // =========================================================================
-  // 11. EXACT 120 ENTERABLE KONKANI HOUSES (4 STYLES + DEEP PLINTHS)
-  // =========================================================================
-  const HOUSES = [];
-  const houseGroup = new THREE.Group();
-  const hWallMats = [
-    new THREE.MeshStandardMaterial({ color: 0xfdf8ed, roughness: 0.85 }),
-    new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.85 }),
-    new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.85 }),
-    new THREE.MeshStandardMaterial({ color: 0xffedd5, roughness: 0.85 })
-  ];
-  const hRoofMats = [
-    new THREE.MeshStandardMaterial({ color: 0xc2410c, roughness: 0.75 }),
-    new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.78 }),
-    new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.78 })
-  ];
-  const hPlinthMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.95 });
-  const hFloorMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.9 });
-  const hWinMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0xffb703, emissiveIntensity: 0.08 });
-  eveningGlowMats.push(hWinMat);
-
-  function createEnterableKonkaniHouse(x, z, rotY, style) {
-    const g = new THREE.Group();
-    const y = getTerrainHeight(x, z);
-    g.position.set(x, y, z);
-    g.rotation.y = rotY;
-
-    const w = style === 1 ? 8.6 : 7.4;
-    const d = style === 3 ? 7.6 : 6.4;
-    const h = style === 1 ? 6.2 : 4.1;
-    const wallM = hWallMats[Math.floor(rand() * hWallMats.length)];
-    const roofM = hRoofMats[Math.floor(rand() * hRoofMats.length)];
-
-    // Deep foundation plinth so house NEVER floats on hills
-    const plinth = new THREE.Mesh(new THREE.BoxGeometry(w + 1.0, 5.2, d + 1.4), hPlinthMat);
-    plinth.position.set(0, -2.4, 0.3);
-    g.add(plinth);
-
-    // Interior floor
-    const floor = new THREE.Mesh(new THREE.BoxGeometry(w, 0.28, d), hFloorMat);
-    floor.position.set(0, 0.25, 0);
-    g.add(floor);
-
-    // Back & Side walls (hollow interior!)
-    const backW = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.4), wallM);
-    backW.position.set(0, h * 0.5 + 0.25, -d * 0.5 + 0.2); backW.castShadow = true; g.add(backW);
-
-    [-1, 1].forEach(s => {
-      const sideW = new THREE.Mesh(new THREE.BoxGeometry(0.4, h, d), wallM);
-      sideW.position.set(s * (w * 0.5 - 0.2), h * 0.5 + 0.25, 0); sideW.castShadow = true; g.add(sideW);
-      // Front wall flanking open doorway (door width 2.2m)
-      const fw = (w - 2.2) * 0.5;
-      const frontW = new THREE.Mesh(new THREE.BoxGeometry(fw, h, 0.4), wallM);
-      frontW.position.set(s * (w * 0.5 - fw * 0.5), h * 0.5 + 0.25, d * 0.5 - 0.2); frontW.castShadow = true; g.add(frontW);
-    });
-    // Lintel above open doorway
-    const lintel = new THREE.Mesh(new THREE.BoxGeometry(2.3, h - 2.7, 0.4), wallM);
-    lintel.position.set(0, 2.7 + (h - 2.7) * 0.5 + 0.25, d * 0.5 - 0.2); g.add(lintel);
-
-    // Glowing windows
-    [-w * 0.33, w * 0.33].forEach(wx => {
-      const win = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 0.5), hWinMat);
-      win.position.set(wx, 2.2, d * 0.5 - 0.18); g.add(win);
-    });
-
-    // Style 0: Konkani Veranda (Osari) pillars
-    if (style === 0 || style === 2) {
-      [-w * 0.42, w * 0.42].forEach(px => {
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 3.2, 6), hPlinthMat);
-        post.position.set(px, 1.8, d * 0.5 + 1.2); g.add(post);
-      });
-    }
-
-    // Style 2: Low stone courtyard wall
-    if (style === 2) {
-      const cw = new THREE.Mesh(new THREE.BoxGeometry(w + 2.2, 0.9, 0.35), hPlinthMat);
-      cw.position.set(0, 0.65, d * 0.5 + 2.5); g.add(cw);
-    }
-
-    // Mangalore tiled pyramid/hip roof
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.84, 3.0, 4), roofM);
-    roof.rotation.y = Math.PI / 4;
-    roof.scale.set(1.05, 1, d / w * 1.12);
-    roof.position.set(0, h + 1.65, 0.25);
-    roof.castShadow = true;
-    g.add(roof);
-
-    houseGroup.add(g);
-    return { x, y, z, w, d };
-  }
-
-  function isSpotClearForHouse(x, z) {
-    if (Math.abs(x) > HALF - 26 || Math.abs(z) > HALF - 26) return false;
-    if (minDistanceToAnyRoad(x, z) < 7.2) return false;
-    if (minDistanceToRiver(x, z) < 17) return false;
-    if (Math.hypot(x - BALUMAMA_BHAVAN.x, z - BALUMAMA_BHAVAN.z) < 28) return false;
-    if (Math.hypot(x - KARAK_HOSPITAL.x, z - KARAK_HOSPITAL.z) < 19) return false;
-    for (const b of BRIDGES) if (Math.hypot(x - b.x, z - b.z) < 22) return false;
-    for (const h of HOUSES) if (Math.hypot(x - h.x, z - h.z) < 12.2) return false;
-    return true;
-  }
-
-  VILLAGES.forEach(v => {
-    let placed = 0;
-    let attempts = 0;
-    while (placed < v.houses && attempts < 900) {
-      attempts++;
-      const rad = 11 + rand() * (v.radius + (attempts > 300 ? 28 : 10));
-      const ang = rand() * Math.PI * 2;
-      const hx = v.x + Math.cos(ang) * rad;
-      const hz = v.z + Math.sin(ang) * rad;
-      if (isSpotClearForHouse(hx, hz)) {
-        const style = (placed + attempts) % 4;
-        const rotY = Math.atan2(v.x - hx, v.z - hz) + (rand() - 0.5) * 0.5;
-        const info = createEnterableKonkaniHouse(hx, hz, rotY, style);
-        HOUSES.push({ id: 'house_' + (HOUSES.length + 1), village: v.name, ...info });
-        COLLIDERS.push({ type: 'house', village: v.name, x: hx, z: hz, radius: 4.2 });
-        LOOT_SPAWN_POINTS.push({ location: v.name, tier: v.id === 'pachal' ? 'high' : 'standard', x: hx, y: info.y + 0.85, z: hz });
-        placed++;
-      }
-    }
-  });
-  scene.add(houseGroup);
-
-  // =========================================================================
-  // 12. 23 CUSTOM WELCOME ARCH GATES (स्वागत कमानी)
-  // =========================================================================
-  const ARCH_MESSAGES = [
-    ['पाचल', 'Welcome Pachal', 'पाचल पंचक्रोशीचे केंद्र'],
-    ['पाचल', 'पाचल नगरीत हार्दिक स्वागत', 'सुस्वागतम!'],
-    ['पाचल', 'आपले स्वागत आहे - पाचल', 'कोकणची शान'],
-    ['पाचल', 'पाचल पंचक्रोशी प्रवेशद्वार', 'हार्दिक स्वागत'],
-    ['ओझर', 'ओझर मध्ये आपले स्वागत', 'सुस्वागतम!'],
-    ['ओझर', 'सुस्वागतम - ओझर', 'Welcome to Ozar'],
-    ['परुळे', 'परुळे गावात हार्दिक स्वागत', 'Welcome Parule'],
-    ['झर्ये', 'झर्ये मध्ये आपले स्वागत', 'सुस्वागतम!'],
-    ['रिंगणे', 'रिंगणे ग्रामपंचायत स्वागत', 'Welcome Ringane'],
-    ['पांगरी खुर्द', 'पांगरी खुर्द हार्दिक स्वागत', 'सुस्वागतम!'],
-    ['येरडव', 'येरडव – सह्याद्रीच्या कुशीत', 'आपले स्वागत आहे'],
-    ['कुरांग', 'कुरांग गावात सुस्वागतम', 'Welcome Kurang'],
-    ['कोळवणखडी', 'कोळवणखडी मध्ये आपले स्वागत', 'सुस्वागतम!'],
-    ['करक', 'करक नगरीत हार्दिक स्वागत', 'Welcome Karak'],
-    ['काजिर्डी', 'काजिर्डी मध्ये आपले स्वागत', 'सुस्वागतम!'],
-    ['कोळंब', 'कोळंब ग्रामस्थांतर्फे स्वागत', 'Welcome Kolamb'],
-    ['ताम्हाणे', 'ताम्हाणे मध्ये आपले स्वागत', 'सुस्वागतम!'],
-    ['तळवडे', 'तळवडे गावात हार्दिक स्वागत', 'Welcome Talwade'],
-    ['मिलंद', 'मिलंद मध्ये आपले स्वागत', 'सुस्वागतम!'],
-    ['अजिवली', 'अजिवली ग्रामस्थांतर्फे स्वागत', 'Welcome Ajivali'],
-    ['मूर', 'मूर नगरीत हार्दिक स्वागत', 'Welcome Moor'],
-    ['वाळवड', 'वाळवड मध्ये आपले स्वागत', 'सुस्वागतम!'],
-    ['अनुस्कुरा घाट', 'अनुस्कुरा घाट – सह्याद्री', 'सावधान! घाट रस्ता']
-  ];
-
-  const ARCH_GATES = [];
-  const archGroup = new THREE.Group();
-  const archPillarMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.7 });
-  const archAccentMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.55 });
-  const archLampMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xffa500, emissiveIntensity: 0.25 });
-  eveningGlowMats.push(archLampMat);
-
-  function placeArchAtNearestRoad(targetX, targetZ, msg1, msg2, usedPoints) {
-    let bestPt = null, bestAng = 0, bestD = Infinity;
-    for (const r of ALL_ROADS) {
-      for (let i = 1; i < r.poly.length - 1; i++) {
-        const pt = r.poly[i];
-        const d = Math.hypot(pt[0] - targetX, pt[1] - targetZ);
-        if (d > 16 && d < 62 && d < bestD) {
-          if (minDistanceToRiver(pt[0], pt[1]) < 22) continue;
-          if (usedPoints.some(u => Math.hypot(u[0] - pt[0], u[1] - pt[1]) < 22)) continue;
-          bestD = d;
-          bestPt = pt;
-          bestAng = Math.atan2(r.poly[i + 1][0] - r.poly[i - 1][0], r.poly[i + 1][1] - r.poly[i - 1][1]);
+    // === 6. TOUCH & KEYBOARD CONTROLS ===
+    const joyBase = document.getElementById('joyBase'), joyStick = document.getElementById('joyStick');
+    let joyId = null;
+    joyBase.addEventListener('touchstart', e => { joyId = e.changedTouches[0].identifier; }, { passive: false });
+    joyBase.addEventListener('touchmove', e => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyId) {
+          const r = joyBase.getBoundingClientRect();
+          const dx = t.clientX - (r.left + r.width / 2), dy = t.clientY - (r.top + r.height / 2);
+          const max = 38, dist = Math.min(max, Math.hypot(dx, dy));
+          const ang = Math.atan2(dy, dx);
+          state.joyX = (Math.cos(ang) * dist) / max;
+          state.joyY = (Math.sin(ang) * dist) / max;
+          joyStick.style.transform = `translate(calc(-50% + ${state.joyX*max}px), calc(-50% + ${state.joyY*max}px))`;
         }
       }
-    }
-    if (!bestPt) return;
-    usedPoints.push(bestPt);
-
-    const ag = new THREE.Group();
-    const y = getRoadSurfaceY(bestPt[0], bestPt[1]);
-    ag.position.set(bestPt[0], y, bestPt[1]);
-    ag.rotation.y = bestAng;
-
-    const span = 12.2;
-    [-1, 1].forEach(side => {
-      const p = new THREE.Mesh(new THREE.BoxGeometry(1.4, 9.6, 1.4), archPillarMat);
-      p.position.set(side * (span * 0.5), 4.0, 0); p.castShadow = true; ag.add(p);
-      const cap = new THREE.Mesh(new THREE.ConeGeometry(1.1, 1.8, 4), archAccentMat);
-      cap.position.set(side * (span * 0.5), 9.6, 0); ag.add(cap);
-      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 8), archLampMat);
-      lamp.position.set(side * (span * 0.5), 8.2, 0.9); ag.add(lamp);
+    }, { passive: false });
+    joyBase.addEventListener('touchend', () => {
+      state.joyX = 0; state.joyY = 0;
+      joyStick.style.transform = 'translate(-50%, -50%)';
     });
 
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(span + 1.8, 2.8, 1.2), archAccentMat);
-    beam.position.set(0, 8.2, 0); beam.castShadow = true; ag.add(beam);
-
-    const tex = makeSignTexture(msg1, msg2, '#7c2d12', '#facc15', '#ffffff');
-    const bMat = new THREE.MeshStandardMaterial({ map: tex, emissive: 0x3a1800, emissiveIntensity: 0.12 });
-    eveningGlowMats.push(bMat);
-    [-0.66, 0.66].forEach(zOff => {
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(span - 0.6, 2.3), bMat);
-      sign.position.set(0, 8.2, zOff);
-      if (zOff < 0) sign.rotation.y = Math.PI;
-      ag.add(sign);
+    const aimZone = document.getElementById('aimZone');
+    let lastAimX = null, lastAimY = null;
+    aimZone.addEventListener('touchstart', e => { lastAimX = e.touches[0].clientX; lastAimY = e.touches[0].clientY; });
+    aimZone.addEventListener('touchmove', e => {
+      const dx = e.touches[0].clientX - lastAimX, dy = e.touches[0].clientY - lastAimY;
+      lastAimX = e.touches[0].clientX; lastAimY = e.touches[0].clientY;
+      state.yaw -= dx * 0.006;
+      state.pitch = Math.max(-0.6, Math.min(0.45, state.pitch - dy * 0.004));
     });
 
-    archGroup.add(ag);
-    ARCH_GATES.push({ x: bestPt[0], y, z: bestPt[1], angle: bestAng, msg1, msg2 });
-  }
+    const fireBtn = document.getElementById('fireBtn');
+    fireBtn.addEventListener('touchstart', e => { e.preventDefault(); state.firing = true; shoot(); });
+    fireBtn.addEventListener('touchend', () => { state.firing = false; });
+    fireBtn.addEventListener('mousedown', () => { state.firing = true; shoot(); });
+    window.addEventListener('mouseup', () => { state.firing = false; });
 
-  const usedArchPts = [];
-  ARCH_MESSAGES.forEach((m, idx) => {
-    const v = VILLAGES.find(vv => vv.name === m[0]);
-    if (v) {
-      // Offset Pachal's 4 arches & Ozar's 2 arches in different directions
-      const ang = (idx * 1.65) % (Math.PI * 2);
-      placeArchAtNearestRoad(v.x + Math.cos(ang) * 26, v.z + Math.sin(ang) * 26, m[1], m[2], usedArchPts);
-    } else {
-      placeArchAtNearestRoad(ANUSKURA_GHAT.x - 42, ANUSKURA_GHAT.z, m[1], m[2], usedArchPts);
-    }
-  });
-  scene.add(archGroup);
-
-  // =========================================================================
-  // 13. MOBILE-OPTIMIZED INSTANCED KONKAN FOREST (MANGO & COCONUT TREES)
-  // =========================================================================
-  const treeCount = 720;
-  const trunkGeo = new THREE.CylinderGeometry(0.45, 0.72, 6.2, 6);
-  trunkGeo.translate(0, 3.1, 0);
-  const crownGeo = new THREE.IcosahedronGeometry(3.8, 1);
-  crownGeo.translate(0, 7.6, 0);
-
-  const trunkInst = new THREE.InstancedMesh(trunkGeo, new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.95 }), treeCount);
-  const crownInst = new THREE.InstancedMesh(crownGeo, new THREE.MeshStandardMaterial({ color: 0x2d7a36, roughness: 0.85 }), treeCount);
-  trunkInst.castShadow = true;
-  crownInst.castShadow = true;
-
-  const dummy = new THREE.Object3D();
-  const cObj = new THREE.Color();
-  const treeShades = [0x246b2c, 0x2e7d32, 0x388e3c, 0x1e5a24, 0x439340];
-  let tPlaced = 0, tTry = 0;
-
-  while (tPlaced < treeCount && tTry < 5500) {
-    tTry++;
-    const tx = (rand() - 0.5) * (MAP_SIZE - 26);
-    const tz = (rand() - 0.5) * (MAP_SIZE - 26);
-    if (minDistanceToAnyRoad(tx, tz) < 6.5) continue;
-    if (minDistanceToRiver(tx, tz) < 13.5) continue;
-    if (Math.hypot(tx - BALUMAMA_BHAVAN.x, tz - BALUMAMA_BHAVAN.z) < 25) continue;
-    if (Math.hypot(tx - KARAK_HOSPITAL.x, tz - KARAK_HOSPITAL.z) < 16) continue;
-    let hitH = false;
-    for (let i = 0; i < HOUSES.length; i++) {
-      if (Math.hypot(tx - HOUSES[i].x, tz - HOUSES[i].z) < 9.5) { hitH = true; break; }
-    }
-    if (hitH) continue;
-
-    const ty = getTerrainHeight(tx, tz);
-    if (ty > 78) continue; // Keep sheer rocky Sahyadri peaks bare
-    const sc = 0.75 + rand() * 0.72;
-    dummy.position.set(tx, ty - 0.5, tz);
-    dummy.rotation.set(0, rand() * Math.PI * 2, 0);
-    dummy.scale.set(sc, sc * (0.9 + rand() * 0.35), sc);
-    dummy.updateMatrix();
-    trunkInst.setMatrixAt(tPlaced, dummy.matrix);
-    crownInst.setMatrixAt(tPlaced, dummy.matrix);
-    cObj.setHex(treeShades[tPlaced % treeShades.length]);
-    crownInst.setColorAt(tPlaced, cObj);
-    tPlaced++;
-  }
-  trunkInst.count = tPlaced;
-  crownInst.count = tPlaced;
-  trunkInst.instanceMatrix.needsUpdate = true;
-  crownInst.instanceMatrix.needsUpdate = true;
-  if (crownInst.instanceColor) crownInst.instanceColor.needsUpdate = true;
-  scene.add(trunkInst, crownInst);
-
-  // =========================================================================
-  // 14. 4 MOVING RED VEHICLES ALONG MAIN ROADS
-  // =========================================================================
-  const VEHICLES = [];
-  function createRedCar() {
-    const car = new THREE.Group();
-    const redBody = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35, metalness: 0.3 });
-    const glass = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.2, metalness: 0.6 });
-    const wheelM = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
-    const headM = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-
-    const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.15, 5.4), redBody);
-    chassis.position.y = 1.05; chassis.castShadow = true; car.add(chassis);
-    const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.25, 1.0, 2.7), redBody);
-    cabin.position.set(0, 2.05, -0.35); cabin.castShadow = true; car.add(cabin);
-    const wind = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.78, 2.8), glass);
-    wind.position.set(0, 2.05, -0.35); car.add(wind);
-
-    [[-1.3, 1.55], [1.3, 1.55], [-1.3, -1.55], [1.3, -1.55]].forEach(wp => {
-      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.45, 10), wheelM);
-      w.rotation.z = Math.PI / 2;
-      w.position.set(wp[0], 0.55, wp[1]);
-      car.add(w);
-    });
-    [-0.85, 0.85].forEach(hx => {
-      const hl = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.3, 0.15), headM);
-      hl.position.set(hx, 1.15, 2.72); car.add(hl);
-    });
-    scene.add(car);
-    return car;
-  }
-
-  [0, 1, 2, 3].forEach((rIdx, i) => {
-    const mesh = createRedCar();
-    VEHICLES.push({
-      mesh,
-      poly: ALL_ROADS[rIdx].poly,
-      t: i * 0.22,
-      dir: i % 2 === 0 ? 1 : -1,
-      speed: 0.00048 + i * 0.00006
-    });
-  });
-
-  function samplePolyAtT(poly, t) {
-    const f = Math.max(0, Math.min(0.999, t)) * (poly.length - 1);
-    const idx = Math.floor(f);
-    const frac = f - idx;
-    const a = poly[idx], b = poly[Math.min(idx + 1, poly.length - 1)];
-    return [a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac];
-  }
-
-  // =========================================================================
-  // 15. 2D MINI-MAP & FULL CLICKABLE 2D MAP
-  // =========================================================================
-  function draw2DMap(canvas) {
-    const ctx = canvas.getContext('2d');
-    const W = canvas.width, H = canvas.height;
-    const tx = x => ((x + HALF) / MAP_SIZE) * W;
-    const ty = z => ((z + HALF) / MAP_SIZE) * H;
-
-    ctx.fillStyle = '#183621';
-    ctx.fillRect(0, 0, W, H);
-
-    // Sahyadri East shading
-    const sg = ctx.createLinearGradient(W * 0.72, 0, W, 0);
-    sg.addColorStop(0, 'rgba(0,0,0,0)');
-    sg.addColorStop(1, 'rgba(60,65,70,0.65)');
-    ctx.fillStyle = sg;
-    ctx.fillRect(W * 0.72, 0, W * 0.28, H);
-
-    // River
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = Math.max(3, W * 0.014);
-    RIVER_POLYS.forEach(poly => {
-      ctx.beginPath();
-      poly.forEach((p, i) => i === 0 ? ctx.moveTo(tx(p[0]), ty(p[1])) : ctx.lineTo(tx(p[0]), ty(p[1])));
-      ctx.stroke();
-    });
-
-    // Roads
-    ALL_ROADS.forEach(r => {
-      ctx.strokeStyle = r.isMain ? '#facc15' : '#a8a29e';
-      ctx.lineWidth = r.isMain ? Math.max(2, W * 0.008) : Math.max(1.2, W * 0.0045);
-      ctx.beginPath();
-      r.poly.forEach((p, i) => i === 0 ? ctx.moveTo(tx(p[0]), ty(p[1])) : ctx.lineTo(tx(p[0]), ty(p[1])));
-      ctx.stroke();
-    });
-
-    // Bridges
-    ctx.fillStyle = '#ffffff';
-    BRIDGES.forEach(b => {
-      ctx.fillRect(tx(b.x) - 3, ty(b.z) - 3, 6, 6);
-    });
-
-    // 120 Houses dots (on large map)
-    if (W > 400) {
-      ctx.fillStyle = 'rgba(251, 146, 60, 0.85)';
-      HOUSES.forEach(h => {
-        ctx.beginPath();
-        ctx.arc(tx(h.x), ty(h.z), 2.4, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    }
-
-    // Balumama Bhavan & Karak Hospital
-    ctx.fillStyle = '#fb923c';
-    ctx.beginPath(); ctx.arc(tx(BALUMAMA_BHAVAN.x), ty(BALUMAMA_BHAVAN.z), W > 400 ? 7 : 4.5, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
-
-    ctx.fillStyle = '#ef4444';
-    ctx.beginPath(); ctx.arc(tx(KARAK_HOSPITAL.x), ty(KARAK_HOSPITAL.z), W > 400 ? 6 : 3.5, 0, Math.PI * 2); ctx.fill();
-
-    // Villages
-    VILLAGES.forEach(v => {
-      const vx = tx(v.x), vy = ty(v.z);
-      ctx.fillStyle = v.id === 'pachal' ? '#facc15' : '#ef4444';
-      ctx.beginPath(); ctx.arc(vx, vy, v.id === 'pachal' ? (W > 400 ? 8 : 4.5) : (W > 400 ? 5.5 : 3), 0, Math.PI * 2); ctx.fill();
-      if (W > 400) {
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 14px "Noto Sans Devanagari", system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(v.name, vx, vy - 10);
-      }
-    });
-  }
-
-  const miniCanvas = document.getElementById('minimap-canvas');
-  const fullCanvas = document.getElementById('fullmap-canvas');
-  draw2DMap(miniCanvas);
-  draw2DMap(fullCanvas);
-
-  // =========================================================================
-  // 16. CAMERA MODES, WALK MODE (FIRST-PERSON D-PAD), AND INTERACTIVE UI
-  // =========================================================================
-  let mode = 'overview'; // overview | walk | car | bhavan | ghat | bridge | arch
-  let carFollowIdx = 0;
-  let bridgeViewIdx = 0;
-  let archViewIdx = 0;
-  let roadMode = 0; // 0: realistic, 1: highlight, 2: off
-  let boundMode = 0; // 0: lines, 1: colored, 2: off
-  let labelsVisible = true;
-  let isEvening = false;
-
-  // Smooth camera fly-to
-  let camAnim = null;
-  function flyTo(pos, tgt, dur = 900) {
-    exitWalkMode();
-    camAnim = {
-      startPos: camera.position.clone(),
-      endPos: new THREE.Vector3(pos[0], pos[1], pos[2]),
-      startTgt: controls.target.clone(),
-      endTgt: new THREE.Vector3(tgt[0], tgt[1], tgt[2]),
-      t0: performance.now(),
-      dur
+    document.getElementById('btnReload').onclick = () => {
+      const need = 30 - state.ammo, take = Math.min(need, state.reserve);
+      state.ammo += take; state.reserve -= take; updateHUD();
     };
-  }
-
-  // First-person Walk Mode state
-  const walkState = { active: false, x: -10, z: 4, yaw: 0, pitch: 0, move: { f: false, b: false, l: false, r: false } };
-  let walkDragging = false, lastTouchX = 0, lastTouchY = 0;
-
-  function enterWalkMode(vx, vz) {
-    mode = 'walk';
-    camAnim = null;
-    controls.enabled = false;
-    walkState.active = true;
-    walkState.x = vx;
-    walkState.z = vz;
-    walkState.yaw = 0;
-    walkState.pitch = -0.04;
-    document.getElementById('walk-controls').style.display = 'flex';
-    setActiveBtn('btn-walk');
-    showToast('🚶 गावात उभे रहा मोड: ३६०° फिरवून पहा — डोंगरामुळे शेजारचे गाव दिसणार नाही! घरांत चालून जा.');
-  }
-
-  function exitWalkMode() {
-    if (!walkState.active) return;
-    walkState.active = false;
-    controls.enabled = true;
-    document.getElementById('walk-controls').style.display = 'none';
-  }
-
-  renderer.domElement.addEventListener('pointerdown', e => {
-    if (!walkState.active) return;
-    walkDragging = true; lastTouchX = e.clientX; lastTouchY = e.clientY;
-  });
-  window.addEventListener('pointermove', e => {
-    if (!walkState.active || !walkDragging) return;
-    const dx = e.clientX - lastTouchX, dy = e.clientY - lastTouchY;
-    lastTouchX = e.clientX; lastTouchY = e.clientY;
-    walkState.yaw -= dx * 0.0045;
-    walkState.pitch = Math.max(-0.55, Math.min(0.65, walkState.pitch - dy * 0.0038));
-  });
-  window.addEventListener('pointerup', () => walkDragging = false);
-
-  document.querySelectorAll('.dpad-btn').forEach(btn => {
-    const dir = btn.dataset.dir;
-    const on = () => walkState.move[dir] = true;
-    const off = () => walkState.move[dir] = false;
-    btn.addEventListener('pointerdown', on);
-    btn.addEventListener('pointerup', off);
-    btn.addEventListener('pointerleave', off);
-    btn.addEventListener('pointercancel', off);
-  });
-
-  // UI helpers
-  const infoBar = document.getElementById('info-bar');
-  let toastTimer = null;
-  function showToast(msg) {
-    infoBar.textContent = msg;
-    infoBar.style.display = 'block';
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => infoBar.style.display = 'none', 4200);
-  }
-
-  function setActiveBtn(id) {
-    ['btn-overview', 'btn-walk', 'btn-bhavan', 'btn-ghat', 'btn-bridge', 'btn-arch', 'btn-car'].forEach(bid => {
-      document.getElementById(bid).classList.toggle('active', bid === id);
-    });
-  }
-
-  // Bottom village chips (clean village names only!)
-  const vBar = document.getElementById('village-bar');
-  VILLAGES.forEach((v, idx) => {
-    const chip = document.createElement('button');
-    chip.className = 'v-chip' + (idx === 0 ? ' active' : '');
-    chip.textContent = v.name;
-    chip.onclick = () => {
-      document.querySelectorAll('.v-chip').forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      if (walkState.active) {
-        enterWalkMode(v.x, v.z + 6);
-      } else {
-        mode = 'overview';
-        setActiveBtn('btn-overview');
-        const vy = getTerrainHeight(v.x, v.z);
-        flyTo([v.x, vy + 78, v.z + 95], [v.x, vy + 4, v.z]);
-      }
-      document.getElementById('current-village').textContent = v.name;
+    document.getElementById('btnMed').onclick = () => {
+      if (state.meds > 0 && state.hp < 100) { state.meds--; state.hp = Math.min(100, state.hp + 40); updateHUD(); }
     };
-    vBar.appendChild(chip);
-  });
+    document.getElementById('btnScope').onclick = () => {
+      state.scopeIdx = (state.scopeIdx + 1) % SCOPES.length;
+      document.getElementById('scopeOverlay').classList.toggle('active', state.scopeIdx > 0);
+      updateHUD();
+    };
+    document.getElementById('crouchBtn').onclick = () => {
+      state.crouch = !state.crouch;
+      document.getElementById('crouchLbl').textContent = state.crouch ? 'उठा' : 'बसा';
+    };
+    document.getElementById('btnView').onclick = () => {
+      state.viewMode = (state.viewMode + 1) % 3;
+      updateHUD();
+    };
+    document.getElementById('minimapWrap').onclick = () => document.getElementById('mapModal').classList.toggle('hidden');
 
-  // Top Toolbar Actions
-  document.getElementById('btn-overview').onclick = () => {
-    mode = 'overview'; setActiveBtn('btn-overview');
-    flyTo([0, 390, 445], [0, 14, 10]);
-  };
-
-  document.getElementById('btn-walk').onclick = () => {
-    const curV = getVillageAt(controls.target.x, controls.target.z);
-    enterWalkMode(curV.x, curV.z + 8);
-  };
-
-  document.getElementById('btn-bhavan').onclick = () => {
-    mode = 'bhavan'; setActiveBtn('btn-bhavan');
-    const by = getTerrainHeight(BALUMAMA_BHAVAN.x, BALUMAMA_BHAVAN.z);
-    const fx = Math.sin(BALUMAMA_BHAVAN.facingAngle);
-    const fz = Math.cos(BALUMAMA_BHAVAN.facingAngle);
-    flyTo([BALUMAMA_BHAVAN.x + fx * 38, by + 20, BALUMAMA_BHAVAN.z + fz * 38], [BALUMAMA_BHAVAN.x, by + 6, BALUMAMA_BHAVAN.z]);
-    showToast('🏛️ पाचल पंचक्रोशी धनगर समाज ( बाळूमामा भवन ) – पाचल–तळवडे रस्ता');
-  };
-
-  document.getElementById('btn-ghat').onclick = () => {
-    mode = 'ghat'; setActiveBtn('btn-ghat');
-    flyTo([305, 118, -75], [ANUSKURA_GHAT.x + 15, 58, ANUSKURA_GHAT.z]);
-    showToast('🏔️ सह्याद्री अनुस्कुरा घाट (येरडव बाजूला) – कडे, ढग आणि धबधबा');
-  };
-
-  document.getElementById('btn-bridge').onclick = () => {
-    if (!BRIDGES.length) return;
-    mode = 'bridge'; setActiveBtn('btn-bridge');
-    const b = BRIDGES[bridgeViewIdx % BRIDGES.length];
-    bridgeViewIdx++;
-    flyTo([b.x + 28, WATER_LEVEL + 26, b.z + 32], [b.x, WATER_LEVEL + 4, b.z]);
-    showToast('🌉 ' + b.name + ' (' + ((bridgeViewIdx - 1) % BRIDGES.length + 1) + '/' + BRIDGES.length + ')');
-  };
-
-  document.getElementById('btn-arch').onclick = () => {
-    if (!ARCH_GATES.length) return;
-    mode = 'arch'; setActiveBtn('btn-arch');
-    const a = ARCH_GATES[archViewIdx % ARCH_GATES.length];
-    archViewIdx++;
-    const fx = Math.sin(a.angle), fz = Math.cos(a.angle);
-    flyTo([a.x + fx * 24, a.y + 10, a.z + fz * 24], [a.x, a.y + 6.5, a.z]);
-    showToast('⛩️ कमान #' + ((archViewIdx - 1) % ARCH_GATES.length + 1) + ': ' + a.msg1);
-  };
-
-  document.getElementById('btn-car').onclick = () => {
-    exitWalkMode();
-    if (mode === 'car') carFollowIdx = (carFollowIdx + 1) % VEHICLES.length;
-    mode = 'car'; setActiveBtn('btn-car');
-    camAnim = null;
-    showToast('🚗 लाल गाडी #' + (carFollowIdx + 1) + ' व्ह्यू (बदलण्यासाठी पुन्हा क्लिक करा)');
-  };
-
-  document.getElementById('btn-roads').onclick = (e) => {
-    roadMode = (roadMode + 1) % 3;
-    roadGroup.visible = roadMode !== 2;
-    mainRoadMeshes.forEach(m => m.material = roadMode === 1 ? mainRoadHighlightMat : mainRoadMat);
-    villageRoadMeshes.forEach(m => m.material = roadMode === 1 ? villageRoadHighlightMat : villageRoadMat);
-    e.target.textContent = roadMode === 0 ? '🛣️ रस्ते: स्पष्ट' : roadMode === 1 ? '🛣️ रस्ते: हायलाइट' : '🛣️ रस्ते: बंद';
-  };
-
-  document.getElementById('btn-bounds').onclick = (e) => {
-    boundMode = (boundMode + 1) % 3;
-    boundaryLineGroup.visible = boundMode !== 2;
-    boundaryFillGroup.visible = boundMode === 1;
-    e.target.textContent = boundMode === 0 ? '🗺️ हद्दी: रेषा' : boundMode === 1 ? '🗺️ हद्दी: रंगीत' : '🗺️ हद्दी: बंद';
-  };
-
-  document.getElementById('btn-labels').onclick = (e) => {
-    labelsVisible = !labelsVisible;
-    groundLabelsGroup.visible = labelsVisible;
-    e.target.textContent = labelsVisible ? '🏷️ नावे: चालू' : '🏷️ नावे: बंद';
-  };
-
-  document.getElementById('btn-time').onclick = (e) => {
-    isEvening = !isEvening;
-    if (isEvening) {
-      scene.background.setHex(0x2d1e3e);
-      scene.fog.color.setHex(0x4a2c40);
-      sunLight.color.setHex(0xff8c42);
-      sunLight.intensity = 0.85;
-      sunLight.position.set(-280, 110, 190);
-      hemiLight.intensity = 0.45;
-      eveningGlowMats.forEach(m => m.emissiveIntensity = 0.85);
-      e.target.textContent = '🌅 संध्याकाळ';
-    } else {
-      scene.background.setHex(0x87ceeb);
-      scene.fog.color.setHex(0x9bd2e8);
-      sunLight.color.setHex(0xfff6dd);
-      sunLight.intensity = 1.15;
-      sunLight.position.set(220, 380, 160);
-      hemiLight.intensity = 0.88;
-      eveningGlowMats.forEach(m => m.emissiveIntensity = 0.10);
-      e.target.textContent = '☀️ दिवस';
-    }
-  };
-
-  // Full 2D Map Modal
-  const fullModal = document.getElementById('fullmap-modal');
-  document.getElementById('minimap-box').onclick = () => fullModal.style.display = 'flex';
-  document.getElementById('close-fullmap').onclick = () => fullModal.style.display = 'none';
-  fullCanvas.onclick = (e) => {
-    const rect = fullCanvas.getBoundingClientRect();
-    const wx = ((e.clientX - rect.left) / rect.width) * MAP_SIZE - HALF;
-    const wz = ((e.clientY - rect.top) / rect.height) * MAP_SIZE - HALF;
-    fullModal.style.display = 'none';
-    const wy = getTerrainHeight(wx, wz);
-    flyTo([wx, wy + 85, wz + 95], [wx, wy + 4, wz]);
-  };
-
-  // Game Data Modal
-  const gameModal = document.getElementById('gamedata-modal');
-  document.getElementById('btn-gamedata').onclick = () => {
-    document.getElementById('gamedata-stats').innerHTML = `
-      <div class="stat-box"><div class="k">एकूण गावे</div><div class="v">${VILLAGES.length} गावे</div></div>
-      <div class="stat-box"><div class="k">आत जाता येणारी घरे</div><div class="v">${HOUSES.length} घरे</div></div>
-      <div class="stat-box"><div class="k">अर्जुना नदीचे 3D पूल</div><div class="v">${BRIDGES.length} पूल</div></div>
-      <div class="stat-box"><div class="k">स्वागत कमानी</div><div class="v">${ARCH_GATES.length} कमानी</div></div>
-      <div class="stat-box"><div class="k">COLLIDERS</div><div class="v">${COLLIDERS.length}</div></div>
-      <div class="stat-box"><div class="k">LOOT SPAWN POINTS</div><div class="v">${LOOT_SPAWN_POINTS.length}</div></div>
-    `;
-    gameModal.style.display = 'flex';
-  };
-  document.getElementById('close-gamedata').onclick = () => gameModal.style.display = 'none';
-
-  // =========================================================================
-  // 17. EXPOSE GAME-READY API FOR FUTURE BATTLE ROYALE INTEGRATION
-  // =========================================================================
-  window.PACHAL_MAP = {
-    MAP_SIZE,
-    WATER_LEVEL,
-    VILLAGES,
-    ROADS: ALL_ROADS,
-    RIVER_BRANCHES: RIVER_POLYS,
-    BRIDGES,
-    HOUSES,
-    ARCH_GATES,
-    BALUMAMA_BHAVAN,
-    KARAK_HOSPITAL,
-    ANUSKURA_GHAT,
-    COLLIDERS,
-    LOOT_SPAWN_POINTS,
-    getTerrainHeight,
-    getRoadSurfaceY,
-    getVillageAt
-  };
-
-  // =========================================================================
-  // 18. ANIMATION LOOP
-  // =========================================================================
-  const curVillageEl = document.getElementById('current-village');
-  let frameCount = 0;
-
-  function animate(now) {
-    requestAnimationFrame(animate);
-    frameCount++;
-
-    // Update moving vehicles smoothly along road & bridges
-    VEHICLES.forEach(v => {
-      v.t += v.speed * v.dir;
-      if (v.t >= 0.995) { v.t = 0.995; v.dir = -1; }
-      if (v.t <= 0.005) { v.t = 0.005; v.dir = 1; }
-      const p = samplePolyAtT(v.poly, v.t);
-      const ahead = samplePolyAtT(v.poly, Math.max(0, Math.min(1, v.t + 0.008 * v.dir)));
-      const y = getRoadSurfaceY(p[0], p[1]);
-      v.mesh.position.set(p[0], y, p[1]);
-      v.mesh.rotation.y = Math.atan2(ahead[0] - p[0], ahead[1] - p[1]);
+    window.addEventListener('keydown', e => {
+      if (e.key === 'w' || e.key === 'ArrowUp') state.joyY = -1;
+      if (e.key === 's' || e.key === 'ArrowDown') state.joyY = 1;
+      if (e.key === 'a' || e.key === 'ArrowLeft') state.joyX = -1;
+      if (e.key === 'd' || e.key === 'ArrowRight') state.joyX = 1;
+      if (e.key === 'v' || e.key === 'V') { state.viewMode = (state.viewMode + 1) % 3; updateHUD(); }
+      if (e.key === 'm' || e.key === 'M') document.getElementById('mapModal').classList.toggle('hidden');
+      if (e.key === ' ') shoot();
+    });
+    window.addEventListener('keyup', e => {
+      if (['w','s','ArrowUp','ArrowDown'].includes(e.key)) state.joyY = 0;
+      if (['a','d','ArrowLeft','ArrowRight'].includes(e.key)) state.joyX = 0;
     });
 
-    // Animate flags, waterfall & clouds
-    const tSec = now * 0.002;
-    wavingFlags.forEach((f, idx) => f.rotation.y = Math.sin(tSec * 2.5 + idx) * 0.25);
-    clouds.forEach((c, idx) => c.position.z += Math.sin(tSec * 0.2 + idx) * 0.04);
-    wfMat.opacity = 0.72 + Math.sin(tSec * 4) * 0.12;
+    document.getElementById('btnStart').onclick = startMatch;
+    document.getElementById('btnReplay').onclick = startMatch;
+    document.getElementById('btnLobby').onclick = () => {
+      document.getElementById('endScreen').classList.add('hidden');
+      document.getElementById('lobbyScreen').classList.remove('hidden');
+    };
 
-    // Camera handling
-    if (walkState.active) {
-      const spd = 0.55;
-      const sinY = Math.sin(walkState.yaw), cosY = Math.cos(walkState.yaw);
-      if (walkState.move.f) { walkState.x -= sinY * spd; walkState.z -= cosY * spd; }
-      if (walkState.move.b) { walkState.x += sinY * spd; walkState.z += cosY * spd; }
-      if (walkState.move.l) { walkState.x -= cosY * spd; walkState.z += sinY * spd; }
-      if (walkState.move.r) { walkState.x += cosY * spd; walkState.z -= sinY * spd; }
-      walkState.x = Math.max(-HALF + 16, Math.min(HALF - 16, walkState.x));
-      walkState.z = Math.max(-HALF + 16, Math.min(HALF - 16, walkState.z));
-      const eyeY = Math.max(WATER_LEVEL + 2.4, getTerrainHeight(walkState.x, walkState.z) + 2.4);
-      camera.position.set(walkState.x, eyeY, walkState.z);
-      const lookX = walkState.x - Math.sin(walkState.yaw) * Math.cos(walkState.pitch) * 15;
-      const lookY = eyeY + Math.sin(walkState.pitch) * 15;
-      const lookZ = walkState.z - Math.cos(walkState.yaw) * Math.cos(walkState.pitch) * 15;
-      camera.lookAt(lookX, lookY, lookZ);
-    } else if (mode === 'car') {
-      const car = VEHICLES[carFollowIdx];
-      const backX = car.mesh.position.x - Math.sin(car.mesh.rotation.y) * 20;
-      const backZ = car.mesh.position.z - Math.cos(car.mesh.rotation.y) * 20;
-      camera.position.lerp(new THREE.Vector3(backX, car.mesh.position.y + 11, backZ), 0.08);
-      controls.target.lerp(new THREE.Vector3(car.mesh.position.x, car.mesh.position.y + 2.5, car.mesh.position.z), 0.12);
-      controls.update();
-    } else if (camAnim) {
-      const p = Math.min(1, (now - camAnim.t0) / camAnim.dur);
-      const ease = 1 - Math.pow(1 - p, 3);
-      camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
-      controls.target.lerpVectors(camAnim.startTgt, camAnim.endTgt, ease);
-      controls.update();
-      if (p >= 1) camAnim = null;
-    } else {
-      controls.update();
-    }
-
-    // Live village badge update
-    if (frameCount % 15 === 0) {
-      const refX = walkState.active ? walkState.x : controls.target.x;
-      const refZ = walkState.active ? walkState.z : controls.target.z;
-      const v = getVillageAt(refX, refZ);
-      if (v) curVillageEl.textContent = v.name;
-    }
-
-    renderer.render(scene, camera);
-  }
-
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
-
-  document.getElementById('loading-screen').style.display = 'none';
-  requestAnimationFrame(animate);
-})();
-</script>
+    try { init3D(); requestAnimationFrame(animate); }
+    catch (err) { console.error(err); }
+  </script>
 </body>
 </html>
