@@ -920,25 +920,7 @@
       setProfileEditState(true);
     }
   }
-    currentProfile.rankIdx = computeRankIdx(currentProfile.matches, currentProfile.kills);
-    currentProfile.profileRank = PROFILE_RANKS[currentProfile.rankIdx].name;
-
-    inpName.value = currentProfile.name;
-    if (VILLAGES.some(v => v.name === currentProfile.village)) inpVillage.value = currentProfile.village;
-    safeSet(LS_LAST_MOBILE, currentProfile.mobile);
-    updateLobbyRankUI();
-
-    if (isExisting) {
-      acctStatus.className = 'acct-status found';
-      acctStatus.textContent = '✅ जुने खाते सापडले! जुने स्टॅट्स व रँक पुन्हा उघडले.';
-      switchAcctRow.style.display = 'flex';
-    } else {
-      acctStatus.className = 'acct-status new';
-      acctStatus.textContent = '🆕 नवीन खाते तयार केले जाईल — नाव आणि गाव निवडा.';
-      switchAcctRow.style.display = 'none';
-    }
-  }
-
+  
   function parseDateNum(str) {
     const t = Date.parse(str || '');
     return isNaN(t) ? 0 : t;
