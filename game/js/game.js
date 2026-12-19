@@ -82,24 +82,41 @@
   const VILLAGES = window.GameMap.VILLAGES;
 
   // Page 1, Page 2 & Edit Modal DOM Refs
-  const lobbyPage1 = document.getElementById('lobby-page-1');
-  const lobbyPage2 = document.getElementById('lobby-page-2');
-  const inpMobile  = document.getElementById('inp-mobile');
-  const p1NewBox   = document.getElementById('p1-new-box');
-  const p1Name     = document.getElementById('p1-name');
-  const p1Village  = document.getElementById('p1-village');
-  const inpName    = document.getElementById('inp-name');
-  const inpVillage = document.getElementById('inp-village');
-  const p1Status   = document.getElementById('p1-status');
-  const acctStatus = document.getElementById('acct-status');
+  const lobbyPage1      = document.getElementById('lobby-page-1');
+  const lobbyPage2      = document.getElementById('lobby-page-2');
+  const inpMobile       = document.getElementById('inp-mobile');
+  const p1NewBox        = document.getElementById('p1-new-box');
+  const p1Name          = document.getElementById('p1-name');
+  const p1Village       = document.getElementById('p1-village');
+  const inpName         = document.getElementById('inp-name');
+  const inpVillage      = document.getElementById('inp-village');
+  const p1Status        = document.getElementById('p1-status');
+  const p1ServerChip    = document.getElementById('p1-server-chip');
+  const acctStatus      = document.getElementById('acct-status');
   const p2MobileDisplay = document.getElementById('p2-mobile-display');
+  const p2NameDisplay   = document.getElementById('p2-name-display');
+  const p2VillageDisplay= document.getElementById('p2-village-display');
   const lobbySyncChip   = document.getElementById('lobby-sync-chip');
 
   const editProfileModal = document.getElementById('edit-profile-modal');
+  const editModalTitle   = document.getElementById('edit-modal-title');
   const editMobile       = document.getElementById('edit-mobile');
   const editName         = document.getElementById('edit-name');
   const editVillage      = document.getElementById('edit-village');
   const editStatus       = document.getElementById('edit-profile-status');
+
+  let serverOnline = false;
+  let isNewAccountModal = false;
+
+  function setServerStatus(isOnline) {
+    serverOnline = Boolean(isOnline);
+    const label = serverOnline ? 'सर्वर ऑनलाईन' : 'ऑफलाईन';
+    [p1ServerChip, lobbySyncChip].forEach((chip) => {
+      if (!chip) return;
+      chip.textContent = label;
+      chip.classList.toggle('online', serverOnline);
+    });
+  }
 
   VILLAGES.forEach(v => {
     const opt = document.createElement('option');
@@ -152,9 +169,11 @@
     document.getElementById('lb-wins').textContent = currentProfile.wins;
     document.getElementById('lb-best').textContent = currentProfile.bestRank > 0 ? `#${currentProfile.bestRank}` : '--';
 
-    if (currentProfile.mobile) {
-      p2MobileDisplay.textContent = `📱 ${toMarathiDigits(currentProfile.mobile)} (${currentProfile.mobile})`;
+    if (currentProfile.mobile && p2MobileDisplay) {
+      p2MobileDisplay.textContent = `📱 ${toMarathiDigits(currentProfile.mobile)}`;
     }
+    if (p2NameDisplay) p2NameDisplay.textContent = currentProfile.name || 'खेळाडू';
+    if (p2VillageDisplay) p2VillageDisplay.textContent = currentProfile.village || VILLAGES[0].name;
 
     const nextRk = PROFILE_RANKS[rIdx + 1];
     const fill = document.getElementById('lobby-prog-fill');
@@ -185,11 +204,13 @@
   if (btnEditInline) {
     btnEditInline.addEventListener('click', () => {
       setProfileEditState(!profileUnlocked);
-      acctStatus.style.display = 'block';
-      acctStatus.className = 'acct-status new';
-      acctStatus.textContent = profileUnlocked
-        ? '✏️ नाव आणि गाव बदलता येईल; नंतर खेळ सुरू करा दाबा.'
-        : '🔒 नाव व गाव लॉक केले आहे.';
+      if (acctStatus) {
+        acctStatus.style.display = 'block';
+        acctStatus.className = 'acct-status new';
+        acctStatus.textContent = profileUnlocked
+          ? '✏️ नाव आणि गाव बदलता येईल; नंतर खेळ सुरू करा दाबा.'
+          : '🔒 नाव व गाव लॉक केले आहे.';
+      }
     });
   }
 
@@ -215,15 +236,16 @@
     safeSet(LS_LAST_MOBILE, currentProfile.mobile);
     updateLobbyRankUI();
 
-    acctStatus.style.display = 'block';
-    if (isExisting) {
-      acctStatus.className = 'acct-status found';
-      acctStatus.textContent = '✅ जुने खाते सापडले! जुने स्टॅट्स व रँक पुन्हा उघडले.';
-      setProfileEditState(false);
-    } else {
-      acctStatus.className = 'acct-status new';
-      acctStatus.textContent = '🆕 नवीन खाते — कृपया तुमचे नाव आणि गाव निवडा.';
-      setProfileEditState(true);
+    if (acctStatus) {
+      if (isExisting) {
+        acctStatus.style.display = 'none';
+        setProfileEditState(false);
+      } else {
+        acctStatus.style.display = 'block';
+        acctStatus.className = 'acct-status new';
+        acctStatus.textContent = 'नंबर नोंदवलेला नाही — नाव आणि गाव टाका.';
+        setProfileEditState(true);
+      }
     }
   }
 
@@ -253,56 +275,25 @@
     if (mobile.length !== 10) {
       p1Status.style.display = 'block';
       p1Status.className = 'acct-status warn';
-      p1Status.textContent = '⚠️ कृपया अचूक १०-अंकी मोबाईल नंबर टाका.';
+      p1Status.textContent = 'कृपया १०-अंकी मोबाईल नंबर टाका.';
       if (p1NewBox) p1NewBox.classList.add('hidden');
       inpMobile.focus();
       return;
     }
 
-    if (p1NewBox && !p1NewBox.classList.contains('hidden')) {
-      const n = (p1Name && p1Name.value.trim()) || '';
-      const v = (p1Village && p1Village.value) || VILLAGES[0].name;
-      if (!n) {
-        p1Status.style.display = 'block';
-        p1Status.className = 'acct-status warn';
-        p1Status.textContent = '⚠️ नंबर नोंदवलेला नाही — कृपया नाव लिहा.';
-        if (p1Name) p1Name.focus();
-        return;
-      }
-      const newRec = {
-        mobile, name: n, village: v,
-        matches: 0, kills: 0, wins: 0, bestRank: 0,
-        profileRank: PROFILE_RANKS[0].name,
-        updatedAt: new Date().toISOString()
-      };
-      const db = loadPlayersDB();
-      db[mobile] = newRec;
-      savePlayersDB(db);
-      applyAccountToLobby(newRec, false);
-      p1NewBox.classList.add('hidden');
-      p1Status.style.display = 'none';
-      lobbySyncChip.textContent = '💾 नवीन नोंद तयार (पहिल्या मॅचनंतर शीटवर सेव्ह होईल)';
-      showLobbyPage(2);
-      return;
-    }
-
-    p1Status.style.display = 'block';
-    p1Status.className = 'acct-status new';
-    p1Status.textContent = '⏳ खाते तपासत आहे...';
+    p1Status.style.display = 'none';
 
     const db = loadPlayersDB();
     let rec = db[mobile] || null;
-    let foundOnSheet = false;
 
     const url = getActiveSheetUrl();
     if (url) {
       try {
-        lobbySyncChip.textContent = '⏳ Google Sheet सिंक होत आहे...';
         const resp = await fetch(`${url}?action=get&mobile=${encodeURIComponent(mobile)}`, { method: 'GET' });
         const data = await resp.json();
+        setServerStatus(true);
         const hasRemote = Boolean(data && (data.found || (data.ok && data.player)) && (data.player || data.name));
         if (hasRemote) {
-          foundOnSheet = true;
           const rem = normalizeRemotePlayer(mobile, data);
           const chooseRemote = !rec ||
             rem.matches > (Number(rec.matches) || 0) ||
@@ -314,15 +305,12 @@
             db[mobile] = rec;
             savePlayersDB(db);
           }
-          lobbySyncChip.textContent = '✅ Google Sheet खात्याशी जोडलेले';
-        } else {
-          lobbySyncChip.textContent = '✅ Google Sheet सिंक तयार';
         }
       } catch (e) {
-        lobbySyncChip.textContent = '💾 डिव्हाइसवरून तपासले (शीट ऑफलाइन)';
+        setServerStatus(false);
       }
     } else {
-      lobbySyncChip.textContent = '💾 डिव्हाइस स्टोरेजशी जोडलेले';
+      setServerStatus(false);
     }
 
     if (rec && rec.name) {
@@ -331,28 +319,17 @@
       p1Status.style.display = 'none';
       showLobbyPage(2);
     } else {
-      if (p1NewBox) {
-        p1NewBox.classList.remove('hidden');
-        if (p1Name) { p1Name.value = ''; p1Name.focus(); }
-        if (p1Village) p1Village.value = VILLAGES[0].name;
-        p1Status.className = 'acct-status new';
-        p1Status.textContent = foundOnSheet
-          ? '🆕 नाव पूर्ण नाही — खाली नाव व गाव टाकून पुन्हा पुढे जा दाबा.'
-          : '🆕 नंबर नोंदवलेला नाही — खाली नाव व गाव टाकून पुन्हा पुढे जा दाबा.';
-      } else {
-        applyAccountToLobby({
-          mobile, name: '', village: VILLAGES[0].name,
-          matches: 0, kills: 0, wins: 0, bestRank: 0, updatedAt: ''
-        }, false);
-        p1Status.style.display = 'none';
-        showLobbyPage(2);
-      }
+      if (p1NewBox) p1NewBox.classList.add('hidden');
+      p1Status.style.display = 'block';
+      p1Status.className = 'acct-status new';
+      p1Status.textContent = 'नंबर नोंदवलेला नाही — नाव आणि गाव टाका.';
+      openEditProfileModal(mobile, true);
     }
   }
 
   async function persistAccount(isEnd, won, matchKills, rankAchieved) {
     const mobile = cleanMobile(inpMobile.value || currentProfile.mobile);
-    if (mobile.length !== 10) return '💾 डिव्हाइसवर सेव्ह झाले';
+    if (mobile.length !== 10) return false;
 
     currentProfile.mobile = mobile;
     currentProfile.name = inpName.value.trim() || currentProfile.name || 'खेळाडू';
@@ -389,7 +366,7 @@
     safeSet(LS_LAST_MOBILE, mobile);
     updateLobbyRankUI();
 
-    let syncStatus = '💾 डिव्हाइसवर सेव्ह झाले';
+    let ok = false;
     const url = getActiveSheetUrl();
     if (url) {
       try {
@@ -399,26 +376,34 @@
           body: JSON.stringify(db[mobile])
         });
         const j = await res.json();
-        if (j && j.ok) syncStatus = '☁️ शीटवर सेव्ह झाले';
+        ok = Boolean(j && j.ok);
+        setServerStatus(true);
       } catch (e) {
-        syncStatus = '💾 डिव्हाइसवर सेव्ह झाले (शीट ऑफलाइन)';
+        ok = false;
+        setServerStatus(false);
       }
+    } else {
+      setServerStatus(false);
     }
-    return syncStatus;
+    return ok;
   }
 
-  // Edit Profile Modal handlers
-  function openEditProfileModal() {
+  // Edit / New Account Modal handlers
+  function openEditProfileModal(mobileOverride, isNew) {
     if (!editProfileModal) return;
-    editMobile.value = cleanMobile(inpMobile.value || currentProfile.mobile);
-    editName.value = (inpName.value || currentProfile.name || '').trim();
+    isNewAccountModal = Boolean(isNew);
+    if (editModalTitle) {
+      editModalTitle.textContent = isNewAccountModal ? '🆕 नवीन खाते तयार करा' : '✏️ प्रोफाइल बदला';
+    }
+    editMobile.value = cleanMobile(mobileOverride || inpMobile.value || currentProfile.mobile);
+    editName.value = isNewAccountModal ? '' : (inpName.value || currentProfile.name || '').trim();
     const vNow = inpVillage.value || currentProfile.village || VILLAGES[0].name;
     if (editVillage) {
       editVillage.value = VILLAGES.some(v => v.name === vNow) ? vNow : VILLAGES[0].name;
     }
     if (editStatus) editStatus.style.display = 'none';
     editProfileModal.style.display = 'flex';
-    editMobile.focus();
+    (isNewAccountModal ? editName : editMobile).focus();
   }
 
   function closeEditProfileModal() {
@@ -426,7 +411,7 @@
   }
 
   const btnOpenEditModal = document.getElementById('btn-edit-profile-modal');
-  if (btnOpenEditModal) btnOpenEditModal.onclick = openEditProfileModal;
+  if (btnOpenEditModal) btnOpenEditModal.onclick = () => openEditProfileModal(currentProfile.mobile, false);
   const btnCloseEditModal = document.getElementById('btn-close-edit-modal');
   if (btnCloseEditModal) btnCloseEditModal.onclick = closeEditProfileModal;
   const btnCancelEditModal = document.getElementById('btn-cancel-profile-modal');
@@ -450,7 +435,7 @@
         if (editStatus) {
           editStatus.style.display = 'block';
           editStatus.className = 'acct-status warn';
-          editStatus.textContent = '⚠️ कृपया अचूक १०-अंकी मोबाईल नंबर टाका.';
+          editStatus.textContent = 'कृपया १०-अंकी मोबाईल नंबर टाका.';
         }
         editMobile.focus();
         return;
@@ -459,7 +444,7 @@
         if (editStatus) {
           editStatus.style.display = 'block';
           editStatus.className = 'acct-status warn';
-          editStatus.textContent = '⚠️ कृपया खेळाडूचे नाव लिहा.';
+          editStatus.textContent = 'कृपया खेळाडूचे नाव लिहा.';
         }
         editName.focus();
         return;
@@ -469,7 +454,15 @@
       const db = loadPlayersDB();
       const targetExisting = db[newMobile] || null;
 
-      if (oldMobile && oldMobile !== newMobile && db[oldMobile] && !targetExisting) {
+      if (isNewAccountModal && !targetExisting) {
+        currentProfile.mobile = newMobile;
+        currentProfile.name = newName;
+        currentProfile.village = newVillage;
+        currentProfile.matches = 0;
+        currentProfile.kills = 0;
+        currentProfile.wins = 0;
+        currentProfile.bestRank = 0;
+      } else if (oldMobile && oldMobile !== newMobile && db[oldMobile] && !targetExisting) {
         const moved = Object.assign({}, db[oldMobile], {
           mobile: newMobile,
           name: newName,
@@ -499,24 +492,27 @@
       inpVillage.value = newVillage;
       safeSet(LS_LAST_MOBILE, newMobile);
 
-      if (editStatus) {
-        editStatus.style.display = 'block';
-        editStatus.className = 'acct-status new';
-        editStatus.textContent = '⏳ सेव्ह होत आहे...';
-      }
-
-      const syncStatus = await persistAccount(false, false, 0, 0);
-      lobbySyncChip.textContent = syncStatus;
-      acctStatus.style.display = 'block';
-      acctStatus.className = 'acct-status found';
-      acctStatus.textContent = '✅ प्रोफाइल अपडेट झाले!';
+      await persistAccount(false, false, 0, 0);
       setProfileEditState(false);
       closeEditProfileModal();
+      showLobbyPage(2);
     };
   }
 
   const savedLastMob = cleanMobile(safeGet(LS_LAST_MOBILE, ''));
   if (savedLastMob.length === 10) inpMobile.value = savedLastMob;
+
+  // Initial server ping (one-time status)
+  (async () => {
+    const url = getActiveSheetUrl();
+    if (!url) { setServerStatus(false); return; }
+    try {
+      const resp = await fetch(`${url}?action=ping`, { method: 'GET' });
+      setServerStatus(resp.ok);
+    } catch (e) {
+      setServerStatus(false);
+    }
+  })();
 
   inpMobile.addEventListener('input', () => {
     const cleaned = cleanMobile(inpMobile.value);
@@ -541,7 +537,7 @@
     if (p1Village) p1Village.value = VILLAGES[0].name;
     if (p1NewBox) p1NewBox.classList.add('hidden');
     p1Status.style.display = 'none';
-    acctStatus.style.display = 'none';
+    if (acctStatus) acctStatus.style.display = 'none';
     Object.assign(currentProfile, {
       mobile: '', name: '', village: VILLAGES[0].name,
       matches: 0, kills: 0, wins: 0, bestRank: 0, profileRank: 'सभासद', rankIdx: 0, updatedAt: ''
@@ -559,7 +555,7 @@
     const tbody = document.getElementById('lb-tbody');
     const note = document.getElementById('lb-source-note');
     tbody.innerHTML = '';
-    note.textContent = '⏳ लीडरबोर्ड लोड होत आहे...';
+    note.textContent = 'लोड होत आहे...';
 
     let rows = [];
     const url = getActiveSheetUrl();
@@ -571,8 +567,11 @@
         if (data && data.ok && Array.isArray(data.leaderboard)) {
           rows = data.leaderboard;
           usedSheet = true;
+          setServerStatus(true);
         }
-      } catch (e) {}
+      } catch (e) {
+        setServerStatus(false);
+      }
     }
     if (!usedSheet) {
       const db = loadPlayersDB();
@@ -583,7 +582,7 @@
       ).slice(0, 20);
     }
 
-    note.textContent = usedSheet ? '☁️ Google Sheet लाइव्ह रँकिंग' : '💾 या डिव्हाइसवरील खेळाडू रँकिंग';
+    note.textContent = usedSheet ? 'सर्वर ऑनलाईन' : 'ऑफलाईन';
     if (!rows.length) {
       tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:14px;">अजून कोणतीही नोंद नाही</td></tr>';
       return;
@@ -700,25 +699,17 @@
       showLobbyPage(1);
       p1Status.style.display = 'block';
       p1Status.className = 'acct-status warn';
-      p1Status.textContent = '⚠️ खेळ सुरू करण्यासाठी १०-अंकी मोबाईल नंबर आवश्यक आहे!';
+      p1Status.textContent = 'कृपया १०-अंकी मोबाईल नंबर टाका.';
       inpMobile.focus();
       return;
     }
     if (!name) {
-      setProfileEditState(true);
-      acctStatus.style.display = 'block';
-      acctStatus.className = 'acct-status warn';
-      acctStatus.textContent = '⚠️ कृपया खेळाडूचे नाव लिहा!';
-      inpName.focus();
+      openEditProfileModal(mobile, true);
       return;
     }
     const village = (inpVillage.value || '').trim();
     if (!village) {
-      setProfileEditState(true);
-      acctStatus.style.display = 'block';
-      acctStatus.className = 'acct-status warn';
-      acctStatus.textContent = '⚠️ कृपया गावाचे नाव निवडा (उदा. ओझर)!';
-      inpVillage.focus();
+      openEditProfileModal(mobile, false);
       return;
     }
 
@@ -795,7 +786,7 @@
     const rankNum = won ? 1 : aliveBots + 1;
 
     if (won) playVictoryChime();
-    const syncTextPromise = persistAccount(true, won, G.player.kills, rankNum);
+    const syncPromise = persistAccount(true, won, G.player.kills, rankNum);
 
     const rIdx = currentProfile.rankIdx;
     const rk = PROFILE_RANKS[rIdx];
@@ -810,7 +801,7 @@
     document.getElementById('end-laurel-main').textContent = won
       ? '🌿 आपल्याला Winner Winner चिकन डिनर घोषित करण्यात येत आहे! 🌿'
       : `मारले गेले: ${killerName || 'शत्रू'}`;
-    document.getElementById('end-sub').textContent = `गाव: ${currentProfile.village} • ⏳ सेव्ह होत आहे...`;
+    document.getElementById('end-sub').textContent = `गाव: ${currentProfile.village}`;
     document.getElementById('end-penalty-badge').style.display = won ? 'none' : 'inline-block';
     document.getElementById('end-rank').textContent = '#' + rankNum;
     document.getElementById('end-kills').textContent = G.player.kills;
@@ -827,8 +818,8 @@
     document.getElementById('end-modal').style.display = 'flex';
     startConfetti(won);
 
-    const syncStatus = await syncTextPromise;
-    document.getElementById('end-sub').textContent = `गाव: ${currentProfile.village} • ${syncStatus}`;
+    const ok = await syncPromise;
+    document.getElementById('end-sub').textContent = `गाव: ${currentProfile.village} • ${ok ? 'सर्वर ऑनलाईन' : 'ऑफलाईन'}`;
   }
 
   document.getElementById('btn-start').onclick = () => startMatchNow();
