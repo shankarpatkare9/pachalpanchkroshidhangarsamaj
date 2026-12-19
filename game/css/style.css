@@ -587,6 +587,10 @@ html, body {
   padding: 14px;
 }
 
+#edit-profile-modal {
+  z-index: 60;
+}
+
 .modal-box {
   width: 100%;
   max-width: 440px;
