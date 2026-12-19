@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>पाचल पंचक्रोशी - महासंग्राम (3D Battle Royale)</title>
+  <title>पाचल पंचक्रोशी - महासंग्राम</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;900&display=swap" rel="stylesheet" />
@@ -16,71 +16,96 @@
 
   <!-- LOBBY SCREEN -->
   <div id="lobby-screen">
-    <div class="lobby-card">
-      <div class="lobby-title">⚔️ पाचल पंचक्रोशी - महासंग्राम</div>
-      <div class="lobby-sub">२० गावे • २५ बॉट्स • 3D बॅटल रॉयल</div>
+    <div class="lobby-shell">
+      <div class="lobby-top-actions">
+        <button id="btn-open-leaderboard-1" type="button" class="btn-top-pill">🏆 लीडरबोर्ड</button>
+      </div>
 
-      <!-- PAGE 1: MOBILE LOGIN -->
+      <!-- PAGE 1: HERO + LOGIN CARD -->
       <div id="lobby-page-1">
-        <div class="form-group">
-          <label for="inp-mobile">📱 १०-अंकी मोबाईल नंबर टाका</label>
-          <input id="inp-mobile" type="tel" maxlength="10" inputmode="numeric" placeholder="उदा. 9876543210" />
+        <div class="hero-title-wrap">
+          <span class="hero-flag left" aria-hidden="true">🚩</span>
+          <h1 class="hero-title">
+            <span>पाचल पंचक्रोशी</span>
+            <strong>महासंग्राम</strong>
+          </h1>
+          <span class="hero-flag right" aria-hidden="true">🚩</span>
         </div>
 
-        <div id="p1-new-box" class="hidden">
-          <div class="form-group">
-            <label for="p1-name">👤 खेळाडूचे नाव</label>
-            <input id="p1-name" type="text" maxlength="24" placeholder="तुमचे नाव लिहा" />
+        <div class="lobby-card">
+          <div class="lobby-logo-wrap">
+            <img
+              src="../pachal.logo.png"
+              alt="पाचल पंचक्रोशी लोगो"
+              class="lobby-logo"
+              onerror="if(!this.dataset.triedRoot){this.dataset.triedRoot='1';this.src='pachal.logo.png';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}"
+            />
+            <div class="lobby-logo-fallback" style="display:none;" aria-hidden="true">⚔️</div>
           </div>
+
           <div class="form-group">
-            <label for="p1-village">🏡 गाव निवडा</label>
-            <select id="p1-village"></select>
+            <label for="inp-mobile">📱 मोबाईल नंबर (१० अंक आवश्यक)</label>
+            <input id="inp-mobile" type="tel" maxlength="10" inputmode="numeric" placeholder="उदा. 8779079449" />
           </div>
+
+          <button id="btn-lookup" type="button" class="btn-primary">खाते शोधा / लॉगिन</button>
+
+          <div id="p1-status" class="acct-status" style="display:none;"></div>
+          <div id="p1-server-chip" class="server-chip">ऑफलाईन</div>
         </div>
 
-        <div id="p1-status" class="acct-status" style="display:none;"></div>
-        <button id="btn-lookup" class="btn-primary">पुढे जा ➔</button>
-        <button id="btn-open-leaderboard-1" class="btn-secondary" style="margin-top:8px;">🏆 लीडरबोर्ड पहा</button>
+        <div class="lobby-footer-badge">पाचल पंचक्रोशी • 3D बॅटल रॉयल</div>
       </div>
 
       <!-- PAGE 2: PROFILE & START -->
       <div id="lobby-page-2" class="hidden">
-        <div class="p2-top-row">
-          <span id="p2-mobile-display">📱 --</span>
-          <div style="display:flex;gap:6px;">
-            <button id="btn-edit-profile-modal" type="button" class="btn-mini" title="प्रोफाइल एडिट करा">✏️ प्रोफाइल</button>
-            <button id="btn-switch-acct" type="button" class="btn-mini">बदला</button>
+        <div class="hero-title-wrap compact">
+          <span class="hero-flag left" aria-hidden="true">🚩</span>
+          <h1 class="hero-title">
+            <span>पाचल पंचक्रोशी</span>
+            <strong>महासंग्राम</strong>
+          </h1>
+          <span class="hero-flag right" aria-hidden="true">🚩</span>
+        </div>
+
+        <div class="lobby-card">
+          <div class="p2-profile-bar">
+            <div class="p2-profile-meta">
+              <span id="p2-mobile-display">📱 --</span>
+              <span>•</span>
+              <span id="p2-name-display">--</span>
+              <span>•</span>
+              <span id="p2-village-display">--</span>
+            </div>
+            <div class="p2-profile-btns">
+              <button id="btn-edit-profile-modal" type="button" class="btn-mini" title="प्रोफाइल एडिट करा">✏️ प्रोफाइल</button>
+              <button id="btn-switch-acct" type="button" class="btn-mini">बदला</button>
+            </div>
           </div>
-        </div>
 
-        <div class="p2-profile-summary">
-          <div>👤 <b id="p2-name-display">--</b></div>
-          <div>🏡 <b id="p2-village-display">--</b></div>
-        </div>
+          <div id="lobby-sync-chip" class="server-chip">ऑफलाईन</div>
 
-        <div id="lobby-sync-chip" class="sync-chip">⏳ सिंक तपासत आहे...</div>
-        <div id="acct-status" class="acct-status" style="display:none;"></div>
+          <!-- Hidden fields kept for compatibility with game.js -->
+          <input id="inp-name" type="hidden" />
+          <select id="inp-village" class="hidden"></select>
 
-        <!-- Hidden fields kept for compatibility with game.js -->
-        <input id="inp-name" type="hidden" />
-        <select id="inp-village" class="hidden"></select>
-
-        <div class="rank-box">
-          <div id="lobby-rank-badge" class="rank-badge">🪪 प्रोफाइल रँक: सभासद (१/१०)</div>
-          <div class="stats-grid">
-            <div class="stat-cell"><span>मॅचेस</span><b id="lb-matches">0</b></div>
-            <div class="stat-cell"><span>किल्स</span><b id="lb-kills">0</b></div>
-            <div class="stat-cell"><span>विजय</span><b id="lb-wins">0</b></div>
-            <div class="stat-cell"><span>बेस्ट</span><b id="lb-best">--</b></div>
+          <div class="rank-box">
+            <div id="lobby-rank-badge" class="rank-badge">🪪 प्रोफाइल रँक: सभासद (१/१०)</div>
+            <div class="stats-grid">
+              <div class="stat-cell"><span>मॅचेस</span><b id="lb-matches">0</b></div>
+              <div class="stat-cell"><span>किल्स</span><b id="lb-kills">0</b></div>
+              <div class="stat-cell"><span>विजय</span><b id="lb-wins">0</b></div>
+              <div class="stat-cell"><span>बेस्ट</span><b id="lb-best">--</b></div>
+            </div>
+            <div class="prog-bar"><div id="lobby-prog-fill" style="width:0%;"></div></div>
+            <div id="lobby-next-req" class="next-req">पुढील रँक: मॅच 0/3 • किल्स 0/25</div>
           </div>
-          <div class="prog-bar"><div id="lobby-prog-fill" style="width:0%;"></div></div>
-          <div id="lobby-next-req" class="next-req">पुढील रँक: मॅच 0/3 • किल्स 0/25</div>
-        </div>
 
-        <button id="btn-start" class="btn-primary">🎮 खेळ सुरू करा</button>
-        <div class="btn-row" style="margin-top:8px;display:flex;gap:8px;">
-          <button id="btn-open-leaderboard-2" class="btn-secondary" style="flex:1;">🏆 लीडरबोर्ड</button>
-          <button id="btn-hud-layout" class="btn-secondary" style="flex:1;">🎛️ बटण सेटिंग</button>
+          <button id="btn-start" type="button" class="btn-primary">🎮 खेळ सुरू करा</button>
+          <div class="btn-row" style="margin-top:8px;display:flex;gap:8px;">
+            <button id="btn-open-leaderboard-2" type="button" class="btn-secondary" style="flex:1;">🏆 लीडरबोर्ड</button>
+            <button id="btn-hud-layout" type="button" class="btn-secondary" style="flex:1;">🎛️ बटण सेटिंग</button>
+          </div>
         </div>
       </div>
     </div>
@@ -220,17 +245,17 @@
     </div>
   </div>
 
-  <!-- EDIT PROFILE MODAL -->
+  <!-- PROFILE / NEW ACCOUNT MODAL -->
   <div id="edit-profile-modal" class="modal-backdrop" style="display:none;">
     <div class="modal-box" style="max-width:360px;">
       <div class="modal-head">
-        <span>✏️ प्रोफाइल बदला</span>
+        <span id="edit-modal-title">✏️ प्रोफाइल बदला</span>
         <button id="btn-close-edit-modal" type="button" class="btn-mini">✕</button>
       </div>
 
       <div class="form-group">
         <label for="edit-mobile">📱 मोबाईल नंबर (१० अंकी)</label>
-        <input id="edit-mobile" type="tel" maxlength="10" inputmode="numeric" placeholder="9876543210" />
+        <input id="edit-mobile" type="tel" maxlength="10" inputmode="numeric" placeholder="उदा. 8779079449" />
       </div>
       <div class="form-group">
         <label for="edit-name">👤 खेळाडूचे नाव</label>
