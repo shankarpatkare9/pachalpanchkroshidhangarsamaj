@@ -1,854 +1,259 @@
-(function () {
-  'use strict';
-
-  // =========================================================================
-  // 1. GOOGLE SHEETS API CONFIG, PAGE 1 & PAGE 2 FLOW, 10-DIGIT ACCOUNTS
-  // =========================================================================
-  const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbyOePqxa0pCJiZTTe6iP9mPik9s5ljs5VVd16BmOJyho2QcWCFXuo7pXAROP_kWxS6c/exec';
-
-  const LS_PLAYERS_DB  = 'pachal_players_db_v1';
-  const LS_LAST_MOBILE = 'pachal_last_mobile';
-
-  function safeGet(key, fallback) {
-    try { const v = window.localStorage.getItem(key); return v !== null ? v : fallback; } catch (e) { return fallback; }
-  }
-  function safeSet(key, val) {
-    try { window.localStorage.setItem(key, val); } catch (e) {}
-  }
-  function getActiveSheetUrl() {
-    return (SHEET_API_URL && SHEET_API_URL.trim().startsWith('http')) ? SHEET_API_URL.trim() : '';
-  }
-  function cleanMobile(val) {
-    let digits = String(val || '').replace(/\D/g, '');
-    if (digits.length > 10) digits = digits.slice(-10);
-    return digits;
-  }
-  function loadPlayersDB() {
-    try {
-      const raw = safeGet(LS_PLAYERS_DB, '');
-      const parsed = raw ? JSON.parse(raw) : {};
-      return (parsed && typeof parsed === 'object') ? parsed : {};
-    } catch (e) { return {}; }
-  }
-  function savePlayersDB(db) {
-    safeSet(LS_PLAYERS_DB, JSON.stringify(db));
-  }
-
-  const PROFILE_RANKS = [
-    { name: 'सभासद',      icon: '🪪', num: '१',  minMatches: 0,   minKills: 0    },
-    { name: 'सदस्य १',    icon: '🛡️', num: '२',  minMatches: 3,   minKills: 25   },
-    { name: 'सदस्य २',    icon: '🔰', num: '३',  minMatches: 5,   minKills: 50   },
-    { name: 'उपखजिनदार',  icon: '💠', num: '४',  minMatches: 10,  minKills: 100  },
-    { name: 'खजिनदार',    icon: '👑', num: '५',  minMatches: 20,  minKills: 200  },
-    { name: 'उपसचिव',     icon: '🎖️', num: '६',  minMatches: 40,  minKills: 400  },
-    { name: 'कार्याध्यक्ष', icon: '⭐', num: '७',  minMatches: 80,  minKills: 800  },
-    { name: 'सचिव',       icon: '🏅', num: '८',  minMatches: 160, minKills: 1600 },
-    { name: 'उपाध्यक्ष',   icon: '🏆', num: '९',  minMatches: 320, minKills: 3200 },
-    { name: 'अध्यक्ष',     icon: '🌟', num: '१०', minMatches: 640, minKills: 6400 }
-  ];
-
-  function computeRankIdx(matches, kills) {
-    const m = Math.max(0, Number(matches) || 0);
-    const k = Math.max(0, Number(kills) || 0);
-    for (let i = PROFILE_RANKS.length - 1; i >= 0; i--) {
-      if (m >= PROFILE_RANKS[i].minMatches && k >= PROFILE_RANKS[i].minKills) return i;
-    }
-    return 0;
-  }
-
-  function getRankScaling(rankIdx) {
-    const r = Math.max(0, Math.min(PROFILE_RANKS.length - 1, Number(rankIdx) || 0));
-    return {
-      playerSpdMult: 1 + r * 0.025,
-      playerRateMult: 1 - r * 0.02,
-      playerDmgMult: 1 + r * 0.022,
-      botSpdMult: 1 + r * 0.032,
-      botFireCdMult: 1 - r * 0.04,
-      botAccBonus: r * 0.02,
-      botDetectBonus: r * 5.0,
-      botHealDur: Math.max(1.4, 2.5 - r * 0.1)
-    };
-  }
-
-  if (typeof window.THREE === 'undefined' || !window.PlayerModels || !window.GameMap || !window.GameControls || !window.GameEngine) {
-    const errBox = document.getElementById('engine-error');
-    if (errBox) {
-      errBox.style.display = 'block';
-      errBox.textContent = '⚠️ 3D इंजिन किंवा गेम फाईल्स लोड होऊ शकल्या नाहीत. कृपया इंटरनेट तपासा आणि रिफ्रेश करा.';
-    }
-    return;
-  }
-
-  const VILLAGES = window.GameMap.VILLAGES;
-
-  // Page 1, Page 2 & Edit Modal DOM Refs
-  const lobbyPage1 = document.getElementById('lobby-page-1');
-  const lobbyPage2 = document.getElementById('lobby-page-2');
-  const inpMobile  = document.getElementById('inp-mobile');
-  const p1NewBox   = document.getElementById('p1-new-box');
-  const p1Name     = document.getElementById('p1-name');
-  const p1Village  = document.getElementById('p1-village');
-  const inpName    = document.getElementById('inp-name');
-  const inpVillage = document.getElementById('inp-village');
-  const p1Status   = document.getElementById('p1-status');
-  const acctStatus = document.getElementById('acct-status');
-  const p2MobileDisplay = document.getElementById('p2-mobile-display');
-  const lobbySyncChip   = document.getElementById('lobby-sync-chip');
-
-  const editProfileModal = document.getElementById('edit-profile-modal');
-  const editMobile       = document.getElementById('edit-mobile');
-  const editName         = document.getElementById('edit-name');
-  const editVillage      = document.getElementById('edit-village');
-  const editStatus       = document.getElementById('edit-profile-status');
-
-  VILLAGES.forEach(v => {
-    const opt = document.createElement('option');
-    opt.value = v.name; opt.textContent = v.name;
-    inpVillage.appendChild(opt);
-
-    if (p1Village) {
-      const opt1 = document.createElement('option');
-      opt1.value = v.name; opt1.textContent = v.name;
-      p1Village.appendChild(opt1);
-    }
-
-    if (editVillage) {
-      const optE = document.createElement('option');
-      optE.value = v.name; optE.textContent = v.name;
-      editVillage.appendChild(optE);
-    }
-  });
-
-  function showLobbyPage(pageNum) {
-    if (pageNum === 2) {
-      lobbyPage1.classList.add('hidden');
-      lobbyPage2.classList.remove('hidden');
-    } else {
-      lobbyPage2.classList.add('hidden');
-      lobbyPage1.classList.remove('hidden');
-    }
-    document.getElementById('lobby-screen').scrollTop = 0;
-  }
-
-  const currentProfile = {
-    mobile: '', name: '', village: VILLAGES[0].name,
-    matches: 0, kills: 0, wins: 0, bestRank: 0,
-    profileRank: 'सभासद', rankIdx: 0, updatedAt: ''
-  };
-
-  function toMarathiDigits(str) {
-    const d = ['०','१','२','३','४','५','६','७','८','९'];
-    return String(str).replace(/\d/g, ch => d[ch]);
-  }
-
-  function updateLobbyRankUI() {
-    const rIdx = computeRankIdx(currentProfile.matches, currentProfile.kills);
-    currentProfile.rankIdx = rIdx;
-    currentProfile.profileRank = PROFILE_RANKS[rIdx].name;
-    const rk = PROFILE_RANKS[rIdx];
-    document.getElementById('lobby-rank-badge').textContent = `${rk.icon} प्रोफाइल रँक: ${rk.name} (${rk.num}/१०)`;
-    document.getElementById('lb-matches').textContent = currentProfile.matches;
-    document.getElementById('lb-kills').textContent = currentProfile.kills;
-    document.getElementById('lb-wins').textContent = currentProfile.wins;
-    document.getElementById('lb-best').textContent = currentProfile.bestRank > 0 ? `#${currentProfile.bestRank}` : '--';
-
-    if (currentProfile.mobile) {
-      p2MobileDisplay.textContent = `📱 ${toMarathiDigits(currentProfile.mobile)} (${currentProfile.mobile})`;
-    }
-
-    const nextRk = PROFILE_RANKS[rIdx + 1];
-    const fill = document.getElementById('lobby-prog-fill');
-    if (nextRk) {
-      const mPct = Math.min(1, currentProfile.matches / nextRk.minMatches);
-      const kPct = Math.min(1, currentProfile.kills / nextRk.minKills);
-      fill.style.width = Math.round(((mPct + kPct) / 2) * 100) + '%';
-      document.getElementById('lobby-next-req').textContent =
-        `पुढील रँक (${nextRk.name}): मॅच ${currentProfile.matches}/${nextRk.minMatches} • किल्स ${currentProfile.kills}/${nextRk.minKills}`;
-    } else {
-      fill.style.width = '100%';
-      document.getElementById('lobby-next-req').textContent = '🌟 सर्वोच्च अध्यक्ष पद प्राप्त!';
-    }
-  }
-
-  let profileUnlocked = true;
-  const btnEditInline = document.getElementById('btn-edit-profile-inline');
-
-  function setProfileEditState(editable) {
-    profileUnlocked = !!editable;
-    inpName.readOnly = !profileUnlocked;
-    inpVillage.disabled = false;
-    inpName.style.opacity = profileUnlocked ? '1' : '0.88';
-    inpVillage.style.opacity = '1';
-    if (profileUnlocked) inpName.focus();
-  }
-
-  if (btnEditInline) {
-    btnEditInline.addEventListener('click', () => {
-      setProfileEditState(!profileUnlocked);
-      acctStatus.style.display = 'block';
-      acctStatus.className = 'acct-status new';
-      acctStatus.textContent = profileUnlocked
-        ? '✏️ नाव आणि गाव बदलता येईल; नंतर खेळ सुरू करा दाबा.'
-        : '🔒 नाव व गाव लॉक केले आहे.';
-    });
-  }
-
-  function applyAccountToLobby(rec, isExisting) {
-    Object.assign(currentProfile, {
-      mobile: rec.mobile,
-      name: rec.name || '',
-      village: rec.village || VILLAGES[0].name,
-      matches: Math.max(0, Number(rec.matches) || 0),
-      kills: Math.max(0, Number(rec.kills) || 0),
-      wins: Math.max(0, Number(rec.wins) || 0),
-      bestRank: Math.max(0, Number(rec.bestRank) || 0),
-      updatedAt: rec.updatedAt || ''
-    });
-    currentProfile.rankIdx = computeRankIdx(currentProfile.matches, currentProfile.kills);
-    currentProfile.profileRank = PROFILE_RANKS[currentProfile.rankIdx].name;
-
-    inpName.value = currentProfile.name;
-    if (VILLAGES.some(v => v.name === currentProfile.village)) {
-      inpVillage.value = currentProfile.village;
-    }
-
-    safeSet(LS_LAST_MOBILE, currentProfile.mobile);
-    updateLobbyRankUI();
-
-    acctStatus.style.display = 'block';
-    if (isExisting) {
-      acctStatus.className = 'acct-status found';
-      acctStatus.textContent = '✅ जुने खाते सापडले! जुने स्टॅट्स व रँक पुन्हा उघडले.';
-      setProfileEditState(false);
-    } else {
-      acctStatus.className = 'acct-status new';
-      acctStatus.textContent = '🆕 नवीन खाते — कृपया तुमचे नाव आणि गाव निवडा.';
-      setProfileEditState(true);
-    }
-  }
-
-  function parseDateNum(str) {
-    const t = Date.parse(str || '');
-    return isNaN(t) ? 0 : t;
-  }
-
-  function normalizeRemotePlayer(mobile, data) {
-    const p = (data && data.player && typeof data.player === 'object') ? data.player : data;
-    return {
-      mobile,
-      name: String((p && (p.name || p.playerName)) || '').trim(),
-      village: String((p && (p.village || p.gaon)) || VILLAGES[0].name).trim() || VILLAGES[0].name,
-      matches: Math.max(0, Number(p && p.matches) || 0),
-      kills: Math.max(0, Number(p && p.kills) || 0),
-      wins: Math.max(0, Number(p && p.wins) || 0),
-      bestRank: Math.max(0, Number(p && p.bestRank) || 0),
-      updatedAt: (p && p.updatedAt) || new Date().toISOString()
-    };
-  }
-
-  async function lookupAccountByMobile(mobileRaw) {
-    const mobile = cleanMobile(mobileRaw);
-    inpMobile.value = mobile;
-
-    if (mobile.length !== 10) {
-      p1Status.style.display = 'block';
-      p1Status.className = 'acct-status warn';
-      p1Status.textContent = '⚠️ कृपया अचूक १०-अंकी मोबाईल नंबर टाका.';
-      if (p1NewBox) p1NewBox.classList.add('hidden');
-      inpMobile.focus();
-      return;
-    }
-
-    if (p1NewBox && !p1NewBox.classList.contains('hidden')) {
-      const n = (p1Name && p1Name.value.trim()) || '';
-      const v = (p1Village && p1Village.value) || VILLAGES[0].name;
-      if (!n) {
-        p1Status.style.display = 'block';
-        p1Status.className = 'acct-status warn';
-        p1Status.textContent = '⚠️ नंबर नोंदवलेला नाही — कृपया नाव लिहा.';
-        if (p1Name) p1Name.focus();
-        return;
-      }
-      const newRec = {
-        mobile, name: n, village: v,
-        matches: 0, kills: 0, wins: 0, bestRank: 0,
-        profileRank: PROFILE_RANKS[0].name,
-        updatedAt: new Date().toISOString()
-      };
-      const db = loadPlayersDB();
-      db[mobile] = newRec;
-      savePlayersDB(db);
-      applyAccountToLobby(newRec, false);
-      p1NewBox.classList.add('hidden');
-      p1Status.style.display = 'none';
-      lobbySyncChip.textContent = '💾 नवीन नोंद तयार (पहिल्या मॅचनंतर शीटवर सेव्ह होईल)';
-      showLobbyPage(2);
-      return;
-    }
-
-    p1Status.style.display = 'block';
-    p1Status.className = 'acct-status new';
-    p1Status.textContent = '⏳ खाते तपासत आहे...';
-
-    const db = loadPlayersDB();
-    let rec = db[mobile] || null;
-    let foundOnSheet = false;
-
-    const url = getActiveSheetUrl();
-    if (url) {
-      try {
-        lobbySyncChip.textContent = '⏳ Google Sheet सिंक होत आहे...';
-        const resp = await fetch(`${url}?action=get&mobile=${encodeURIComponent(mobile)}`, { method: 'GET' });
-        const data = await resp.json();
-        const hasRemote = Boolean(data && (data.found || (data.ok && data.player)) && (data.player || data.name));
-        if (hasRemote) {
-          foundOnSheet = true;
-          const rem = normalizeRemotePlayer(mobile, data);
-          const chooseRemote = !rec ||
-            rem.matches > (Number(rec.matches) || 0) ||
-            (rem.matches === (Number(rec.matches) || 0) && parseDateNum(rem.updatedAt) >= parseDateNum(rec.updatedAt)) ||
-            (!rec.name && rem.name);
-          if (chooseRemote) {
-            rem.profileRank = PROFILE_RANKS[computeRankIdx(rem.matches, rem.kills)].name;
-            rec = rem;
-            db[mobile] = rec;
-            savePlayersDB(db);
-          }
-          lobbySyncChip.textContent = '✅ Google Sheet खात्याशी जोडलेले';
-        } else {
-          lobbySyncChip.textContent = '✅ Google Sheet सिंक तयार';
-        }
-      } catch (e) {
-        lobbySyncChip.textContent = '💾 डिव्हाइसवरून तपासले (शीट ऑफलाइन)';
-      }
-    } else {
-      lobbySyncChip.textContent = '💾 डिव्हाइस स्टोरेजशी जोडलेले';
-    }
-
-    if (rec && rec.name) {
-      applyAccountToLobby(rec, true);
-      if (p1NewBox) p1NewBox.classList.add('hidden');
-      p1Status.style.display = 'none';
-      showLobbyPage(2);
-    } else {
-      if (p1NewBox) {
-        p1NewBox.classList.remove('hidden');
-        if (p1Name) { p1Name.value = ''; p1Name.focus(); }
-        if (p1Village) p1Village.value = VILLAGES[0].name;
-        p1Status.className = 'acct-status new';
-        p1Status.textContent = foundOnSheet
-          ? '🆕 नाव पूर्ण नाही — खाली नाव व गाव टाकून पुन्हा पुढे जा दाबा.'
-          : '🆕 नंबर नोंदवलेला नाही — खाली नाव व गाव टाकून पुन्हा पुढे जा दाबा.';
-      } else {
-        applyAccountToLobby({
-          mobile, name: '', village: VILLAGES[0].name,
-          matches: 0, kills: 0, wins: 0, bestRank: 0, updatedAt: ''
-        }, false);
-        p1Status.style.display = 'none';
-        showLobbyPage(2);
-      }
-    }
-  }
-
-  async function persistAccount(isEnd, won, matchKills, rankAchieved) {
-    const mobile = cleanMobile(inpMobile.value || currentProfile.mobile);
-    if (mobile.length !== 10) return '💾 डिव्हाइसवर सेव्ह झाले';
-
-    currentProfile.mobile = mobile;
-    currentProfile.name = inpName.value.trim() || currentProfile.name || 'खेळाडू';
-    currentProfile.village = inpVillage.value || currentProfile.village || VILLAGES[0].name;
-
-    if (isEnd) {
-      currentProfile.matches += 1;
-      if (won) currentProfile.wins += 1;
-      currentProfile.kills = Math.max(0, (Number(currentProfile.kills) || 0) + matchKills - (won ? 0 : 1));
-      if (rankAchieved > 0) {
-        currentProfile.bestRank = currentProfile.bestRank > 0
-          ? Math.min(currentProfile.bestRank, rankAchieved)
-          : rankAchieved;
-      }
-    }
-
-    currentProfile.rankIdx = computeRankIdx(currentProfile.matches, currentProfile.kills);
-    currentProfile.profileRank = PROFILE_RANKS[currentProfile.rankIdx].name;
-    currentProfile.updatedAt = new Date().toISOString();
-
-    const db = loadPlayersDB();
-    db[mobile] = {
-      mobile: currentProfile.mobile,
-      name: currentProfile.name,
-      village: currentProfile.village,
-      matches: currentProfile.matches,
-      kills: currentProfile.kills,
-      wins: currentProfile.wins,
-      bestRank: currentProfile.bestRank,
-      profileRank: currentProfile.profileRank,
-      updatedAt: currentProfile.updatedAt
-    };
-    savePlayersDB(db);
-    safeSet(LS_LAST_MOBILE, mobile);
-    updateLobbyRankUI();
-
-    let syncStatus = '💾 डिव्हाइसवर सेव्ह झाले';
-    const url = getActiveSheetUrl();
-    if (url) {
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(db[mobile])
-        });
-        const j = await res.json();
-        if (j && j.ok) syncStatus = '☁️ शीटवर सेव्ह झाले';
-      } catch (e) {
-        syncStatus = '💾 डिव्हाइसवर सेव्ह झाले (शीट ऑफलाइन)';
-      }
-    }
-    return syncStatus;
-  }
-
-  // Edit Profile Modal handlers
-  function openEditProfileModal() {
-    if (!editProfileModal) return;
-    editMobile.value = cleanMobile(inpMobile.value || currentProfile.mobile);
-    editName.value = (inpName.value || currentProfile.name || '').trim();
-    const vNow = inpVillage.value || currentProfile.village || VILLAGES[0].name;
-    if (editVillage) {
-      editVillage.value = VILLAGES.some(v => v.name === vNow) ? vNow : VILLAGES[0].name;
-    }
-    if (editStatus) editStatus.style.display = 'none';
-    editProfileModal.style.display = 'flex';
-    editMobile.focus();
-  }
-
-  function closeEditProfileModal() {
-    if (editProfileModal) editProfileModal.style.display = 'none';
-  }
-
-  const btnOpenEditModal = document.getElementById('btn-edit-profile-modal');
-  if (btnOpenEditModal) btnOpenEditModal.onclick = openEditProfileModal;
-  const btnCloseEditModal = document.getElementById('btn-close-edit-modal');
-  if (btnCloseEditModal) btnCloseEditModal.onclick = closeEditProfileModal;
-  const btnCancelEditModal = document.getElementById('btn-cancel-profile-modal');
-  if (btnCancelEditModal) btnCancelEditModal.onclick = closeEditProfileModal;
-
-  if (editMobile) {
-    editMobile.addEventListener('input', () => {
-      const cleaned = cleanMobile(editMobile.value);
-      if (editMobile.value !== cleaned) editMobile.value = cleaned;
-    });
-  }
-
-  const btnSaveEditModal = document.getElementById('btn-save-profile-modal');
-  if (btnSaveEditModal) {
-    btnSaveEditModal.onclick = async () => {
-      const newMobile = cleanMobile(editMobile.value);
-      const newName = (editName.value || '').trim();
-      const newVillage = (editVillage && editVillage.value) ? editVillage.value.trim() : VILLAGES[0].name;
-
-      if (newMobile.length !== 10) {
-        if (editStatus) {
-          editStatus.style.display = 'block';
-          editStatus.className = 'acct-status warn';
-          editStatus.textContent = '⚠️ कृपया अचूक १०-अंकी मोबाईल नंबर टाका.';
-        }
-        editMobile.focus();
-        return;
-      }
-      if (!newName) {
-        if (editStatus) {
-          editStatus.style.display = 'block';
-          editStatus.className = 'acct-status warn';
-          editStatus.textContent = '⚠️ कृपया खेळाडूचे नाव लिहा.';
-        }
-        editName.focus();
-        return;
-      }
-
-      const oldMobile = cleanMobile(currentProfile.mobile || inpMobile.value);
-      const db = loadPlayersDB();
-      const targetExisting = db[newMobile] || null;
-
-      if (oldMobile && oldMobile !== newMobile && db[oldMobile] && !targetExisting) {
-        const moved = Object.assign({}, db[oldMobile], {
-          mobile: newMobile,
-          name: newName,
-          village: newVillage,
-          updatedAt: new Date().toISOString()
-        });
-        db[newMobile] = moved;
-        delete db[oldMobile];
-        savePlayersDB(db);
-        currentProfile.mobile = newMobile;
-        currentProfile.name = newName;
-        currentProfile.village = newVillage;
-      } else if (targetExisting && oldMobile !== newMobile) {
-        Object.assign(currentProfile, targetExisting, {
-          mobile: newMobile,
-          name: newName,
-          village: newVillage
-        });
-      } else {
-        currentProfile.mobile = newMobile;
-        currentProfile.name = newName;
-        currentProfile.village = newVillage;
-      }
-
-      inpMobile.value = newMobile;
-      inpName.value = newName;
-      inpVillage.value = newVillage;
-      safeSet(LS_LAST_MOBILE, newMobile);
-
-      if (editStatus) {
-        editStatus.style.display = 'block';
-        editStatus.className = 'acct-status new';
-        editStatus.textContent = '⏳ सेव्ह होत आहे...';
-      }
-
-      const syncStatus = await persistAccount(false, false, 0, 0);
-      lobbySyncChip.textContent = syncStatus;
-      acctStatus.style.display = 'block';
-      acctStatus.className = 'acct-status found';
-      acctStatus.textContent = '✅ प्रोफाइल अपडेट झाले!';
-      setProfileEditState(false);
-      closeEditProfileModal();
-    };
-  }
-
-  const savedLastMob = cleanMobile(safeGet(LS_LAST_MOBILE, ''));
-  if (savedLastMob.length === 10) inpMobile.value = savedLastMob;
-
-  inpMobile.addEventListener('input', () => {
-    const cleaned = cleanMobile(inpMobile.value);
-    if (inpMobile.value !== cleaned) inpMobile.value = cleaned;
-    if (p1NewBox) p1NewBox.classList.add('hidden');
-    if (cleaned.length < 10) p1Status.style.display = 'none';
-  });
-  inpMobile.addEventListener('keydown', e => {
-    if (e.key === 'Enter') lookupAccountByMobile(inpMobile.value);
-  });
-  if (p1Name) {
-    p1Name.addEventListener('keydown', e => {
-      if (e.key === 'Enter') lookupAccountByMobile(inpMobile.value);
-    });
-  }
-  document.getElementById('btn-lookup').onclick = () => lookupAccountByMobile(inpMobile.value);
-
-  document.getElementById('btn-switch-acct').onclick = () => {
-    inpMobile.value = '';
-    inpName.value = '';
-    if (p1Name) p1Name.value = '';
-    if (p1Village) p1Village.value = VILLAGES[0].name;
-    if (p1NewBox) p1NewBox.classList.add('hidden');
-    p1Status.style.display = 'none';
-    acctStatus.style.display = 'none';
-    Object.assign(currentProfile, {
-      mobile: '', name: '', village: VILLAGES[0].name,
-      matches: 0, kills: 0, wins: 0, bestRank: 0, profileRank: 'सभासद', rankIdx: 0, updatedAt: ''
-    });
-    updateLobbyRankUI();
-    setProfileEditState(true);
-    showLobbyPage(1);
-    inpMobile.focus();
-  };
-
-  // Leaderboard Modal
-  const lbModal = document.getElementById('leaderboard-modal');
-  async function openLeaderboard() {
-    lbModal.style.display = 'flex';
-    const tbody = document.getElementById('lb-tbody');
-    const note = document.getElementById('lb-source-note');
-    tbody.innerHTML = '';
-    note.textContent = '⏳ लीडरबोर्ड लोड होत आहे...';
-
-    let rows = [];
-    const url = getActiveSheetUrl();
-    let usedSheet = false;
-    if (url) {
-      try {
-        const res = await fetch(`${url}?action=leaderboard`);
-        const data = await res.json();
-        if (data && data.ok && Array.isArray(data.leaderboard)) {
-          rows = data.leaderboard;
-          usedSheet = true;
-        }
-      } catch (e) {}
-    }
-    if (!usedSheet) {
-      const db = loadPlayersDB();
-      rows = Object.values(db).sort((a, b) =>
-        ((b.kills || 0) - (a.kills || 0)) ||
-        ((b.wins || 0) - (a.wins || 0)) ||
-        ((b.matches || 0) - (a.matches || 0))
-      ).slice(0, 20);
-    }
-
-    note.textContent = usedSheet ? '☁️ Google Sheet लाइव्ह रँकिंग' : '💾 या डिव्हाइसवरील खेळाडू रँकिंग';
-    if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:14px;">अजून कोणतीही नोंद नाही</td></tr>';
-      return;
-    }
-    rows.forEach((p, idx) => {
-      const tr = document.createElement('tr');
-      const rName = p.profileRank || PROFILE_RANKS[computeRankIdx(p.matches, p.kills)].name;
-      tr.innerHTML = `<td><b>${idx + 1}</b></td><td>${p.name || 'खेळाडू'}<br><span style="font-size:10px;color:#94a3b8;">${p.village || ''}</span></td><td>${rName}</td><td style="color:#fde047;font-weight:900;">${p.kills || 0}</td><td>${p.wins || 0}</td><td>${p.matches || 0}</td>`;
-      tbody.appendChild(tr);
-    });
-  }
-  document.getElementById('btn-open-leaderboard-1').onclick = openLeaderboard;
-  document.getElementById('btn-open-leaderboard-2').onclick = openLeaderboard;
-  document.getElementById('btn-close-leaderboard').onclick = () => { lbModal.style.display = 'none'; };
-
-  // =========================================================================
-  // 2. WEB AUDIO SFX ENGINE
-  // =========================================================================
-  let audioCtx = null;
-  function initAudio() {
-    try {
-      if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) audioCtx = new AC();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-    } catch (e) {}
-  }
-  function playTone(freq, dur, type = 'sawtooth', vol = 0.1) {
-    if (!G.soundOn || !audioCtx) return;
-    try {
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = type; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * 0.25), audioCtx.currentTime + dur);
-      g.gain.setValueAtTime(vol, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(); o.stop(audioCtx.currentTime + dur);
-    } catch (e) {}
-  }
-  function playShot(heavy) { playTone(heavy ? 135 : 260, heavy ? 0.13 : 0.08, 'sawtooth', heavy ? 0.16 : 0.11); }
-  function playBoom() { playTone(82, 0.45, 'triangle', 0.2); }
-  function playHit() { playTone(780, 0.06, 'sine', 0.12); }
-  function playLoot() { playTone(620, 0.1, 'sine', 0.1); }
-  function playVictoryChime() {
-    playTone(523, 0.16, 'triangle', 0.14);
-    setTimeout(() => playTone(659, 0.16, 'triangle', 0.14), 140);
-    setTimeout(() => playTone(784, 0.28, 'triangle', 0.16), 280);
-  }
-
-  // =========================================================================
-  // 3. THREE.JS SCENE & SHARED GAME STATE
-  // =========================================================================
-  let scene, camera, renderer, sunLight;
-  try {
-    const wrap = document.getElementById('game-wrap');
-    scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x7cc6eb);
-    scene.fog = new THREE.FogExp2(0x8ecbe8, 0.00105);
-
-    camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.25, 1600);
-    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = false;
-    wrap.appendChild(renderer.domElement);
-
-    scene.add(new THREE.HemisphereLight(0xdff4ff, 0x2f5e2e, 0.95));
-    sunLight = new THREE.DirectionalLight(0xfff5d6, 1.15);
-    sunLight.position.set(240, 340, 180);
-    scene.add(sunLight);
-  } catch (err) {
-    const errBox = document.getElementById('engine-error');
-    errBox.style.display = 'block';
-    errBox.textContent = '⚠️ WebGL सुरू करता आले नाही: ' + err.message;
-    return;
-  }
-
-  window.GameMap.buildWorld(scene);
-
-  const playerAvatar = window.PlayerModels.createArticulatedSoldier(window.PlayerModels.PLAYER_DRESS, true);
-  scene.add(playerAvatar.root);
-
-  const G = {
-    scene, camera, renderer, sunLight,
-    gameState: 'lobby',
-    isEvening: false,
-    soundOn: true,
-    pendingInteract: null,
-    currentProfile,
-    playerAvatar,
-    player: {
-      x: 0, y: 20, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: -0.1,
-      hp: 100, armor: 0, medkits: 1, kills: 0,
-      crouching: false, grounded: true, parachuting: false,
-      slots: [null, null], activeSlot: 0, fireCd: 0
-    },
-    BOTS: [],
-    LOOT: [],
-    zone: { cx: 0, cz: 0, r: 470, startR: 470, tx: 0, tz: 0, tr: 300, phase: 0, timer: 34, shrinking: false, shrinkElapsed: 0 },
-    redZone: { active: false, bombing: false, x: 0, z: 0, r: 60, timer: 24, bombTick: 0 },
-    safeGet, safeSet, getRankScaling,
-    initAudio, playTone, playShot, playBoom, playHit, playLoot,
-    endMatch
-  };
-
-  // =========================================================================
-  // 4. MATCH START, END & CONFETTI
-  // =========================================================================
-  function startMatchNow() {
-    const mobile = cleanMobile(inpMobile.value || currentProfile.mobile);
-    const name = inpName.value.trim();
-    if (mobile.length !== 10) {
-      showLobbyPage(1);
-      p1Status.style.display = 'block';
-      p1Status.className = 'acct-status warn';
-      p1Status.textContent = '⚠️ खेळ सुरू करण्यासाठी १०-अंकी मोबाईल नंबर आवश्यक आहे!';
-      inpMobile.focus();
-      return;
-    }
-    if (!name) {
-      setProfileEditState(true);
-      acctStatus.style.display = 'block';
-      acctStatus.className = 'acct-status warn';
-      acctStatus.textContent = '⚠️ कृपया खेळाडूचे नाव लिहा!';
-      inpName.focus();
-      return;
-    }
-    const village = (inpVillage.value || '').trim();
-    if (!village) {
-      setProfileEditState(true);
-      acctStatus.style.display = 'block';
-      acctStatus.className = 'acct-status warn';
-      acctStatus.textContent = '⚠️ कृपया गावाचे नाव निवडा (उदा. ओझर)!';
-      inpVillage.focus();
-      return;
-    }
-
-    initAudio();
-    persistAccount(false, false, 0, 0);
-    window.GameEngine.resetMatchEntities();
-
-    document.getElementById('lobby-screen').style.display = 'none';
-    document.getElementById('end-modal').style.display = 'none';
-    document.getElementById('hud').style.display = 'block';
-    document.getElementById('hud-player').textContent = `👤 ${currentProfile.name} (${currentProfile.village})`;
-    const rkNow = PROFILE_RANKS[currentProfile.rankIdx];
-    document.getElementById('hud-rank').textContent = `${rkNow.icon} ${rkNow.name} (${rkNow.num}/१०)`;
-    window.GameControls.updateHUD();
-    G.gameState = 'playing';
-  }
-
-  let confettiAnim = null;
-  function startConfetti(active) {
-    const cv = document.getElementById('confetti-canvas');
-    if (!cv) return;
-    if (confettiAnim) { cancelAnimationFrame(confettiAnim); confettiAnim = null; }
-    const ctx = cv.getContext('2d');
-    cv.width = cv.offsetWidth || 400; cv.height = cv.offsetHeight || 540;
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    if (!active) return;
-
-    const cols = ['#fde047', '#f59e0b', '#fb923c', '#ffffff', '#facc15', '#34d399'];
-    const parts = Array.from({ length: 54 }, () => ({
-      x: Math.random() * cv.width, y: Math.random() * -cv.height,
-      w: 5 + Math.random() * 5, h: 7 + Math.random() * 6,
-      vy: 1.6 + Math.random() * 2.2, vx: (Math.random() - 0.5) * 1.2,
-      rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.14,
-      c: cols[Math.floor(Math.random() * cols.length)]
-    }));
-    function tick() {
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      for (const p of parts) {
-        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
-        if (p.y > cv.height + 10) { p.y = -12; p.x = Math.random() * cv.width; }
-        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-        ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-        ctx.restore();
-      }
-      confettiAnim = requestAnimationFrame(tick);
-    }
-    tick();
-  }
-
-  function renderProfileRankStrip(activeIdx) {
-    const strip = document.getElementById('end-rank-strip');
-    strip.innerHTML = '';
-    PROFILE_RANKS.forEach((rk, i) => {
-      const node = document.createElement('div');
-      node.className = 'vr-node' + (i === activeIdx ? ' active' : i < activeIdx ? ' unlocked' : '');
-      node.innerHTML = `<div class="vr-badge">${rk.icon}</div><div class="vr-lbl">${rk.name}</div>`;
-      strip.appendChild(node);
-      if (i < PROFILE_RANKS.length - 1) {
-        const arr = document.createElement('div');
-        arr.className = 'vr-arrow' + (i < activeIdx ? ' lit' : '');
-        arr.textContent = '➔';
-        strip.appendChild(arr);
-      }
-    });
-  }
-
-  async function endMatch(won, killerName) {
-    if (G.gameState !== 'playing') return;
-    G.gameState = 'ended';
-    window.GameControls.setScopeLevel(0);
-    window.GameControls.updateScopeUI();
-    document.getElementById('btn-cut-chute').style.display = 'none';
-    const aliveBots = G.BOTS.filter(b => b.alive).length;
-    const rankNum = won ? 1 : aliveBots + 1;
-
-    if (won) playVictoryChime();
-    const syncTextPromise = persistAccount(true, won, G.player.kills, rankNum);
-
-    const rIdx = currentProfile.rankIdx;
-    const rk = PROFILE_RANKS[rIdx];
-    const banner = document.getElementById('wwcd-banner');
-    document.getElementById('wwcd-stars').style.display = won ? 'block' : 'none';
-    banner.textContent = won ? '🍗 WINNER WINNER CHICKEN DINNER! 🍗' : '💀 आपण बाद झालात';
-    banner.classList.toggle('defeat', !won);
-
-    document.getElementById('end-player-heading').innerHTML = won
-      ? `<span>${currentProfile.name}</span>, आपण विजयी झालात!`
-      : `<span>${currentProfile.name}</span>, पुन्हा प्रयत्न करा!`;
-    document.getElementById('end-laurel-main').textContent = won
-      ? '🌿 आपल्याला Winner Winner चिकन डिनर घोषित करण्यात येत आहे! 🌿'
-      : `मारले गेले: ${killerName || 'शत्रू'}`;
-    document.getElementById('end-sub').textContent = `गाव: ${currentProfile.village} • ⏳ सेव्ह होत आहे...`;
-    document.getElementById('end-penalty-badge').style.display = won ? 'none' : 'inline-block';
-    document.getElementById('end-rank').textContent = '#' + rankNum;
-    document.getElementById('end-kills').textContent = G.player.kills;
-    document.getElementById('end-wins').textContent = currentProfile.wins;
-    document.getElementById('end-matches').textContent = currentProfile.matches;
-    document.getElementById('end-rank-pill').textContent = `${rk.icon} ${rk.name} (स्तर ${rk.num}/१०)`;
-
-    const nextRk = PROFILE_RANKS[rIdx + 1];
-    document.getElementById('end-rank-prog').textContent = nextRk
-      ? `एकूण किल्स ${currentProfile.kills} • मॅचेस ${currentProfile.matches}/${nextRk.minMatches} • किल्स ${currentProfile.kills}/${nextRk.minKills}`
-      : `एकूण किल्स ${currentProfile.kills} • मॅचेस ${currentProfile.matches} • सर्वोच्च अध्यक्ष पद!`;
-
-    renderProfileRankStrip(rIdx);
-    document.getElementById('end-modal').style.display = 'flex';
-    startConfetti(won);
-
-    const syncStatus = await syncTextPromise;
-    document.getElementById('end-sub').textContent = `गाव: ${currentProfile.village} • ${syncStatus}`;
-  }
-
-  document.getElementById('btn-start').onclick = () => startMatchNow();
-  document.getElementById('btn-replay').onclick = () => { startConfetti(false); startMatchNow(); };
-  document.getElementById('btn-lobby').onclick = () => {
-    startConfetti(false); G.gameState = 'lobby';
-    document.getElementById('end-modal').style.display = 'none';
-    document.getElementById('hud').style.display = 'none';
-    document.getElementById('lobby-screen').style.display = 'flex';
-    showLobbyPage(2);
-    updateLobbyRankUI();
-  };
-
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
-
-  // Initialize Controls & Engine
-  window.GameControls.init(G);
-  window.GameEngine.init(G);
-})();
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>पाचल पंचक्रोशी - महासंग्राम (3D Battle Royale)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-wrap"></div>
+  <div id="damage-flash"></div>
+  <div id="engine-error" style="display:none;position:fixed;inset:0;z-index:9999;background:#0f172a;color:#fde047;padding:24px;font-size:16px;text-align:center;"></div>
+
+  <!-- LOBBY SCREEN -->
+  <div id="lobby-screen">
+    <div class="lobby-card">
+      <div class="lobby-title">⚔️ पाचल पंचक्रोशी - महासंग्राम</div>
+      <div class="lobby-sub">२० गावे • २५ बॉट्स • 3D बॅटल रॉयल</div>
+
+      <!-- PAGE 1: MOBILE LOGIN -->
+      <div id="lobby-page-1">
+        <div class="form-group">
+          <label for="inp-mobile">📱 १०-अंकी मोबाईल नंबर टाका</label>
+          <input id="inp-mobile" type="tel" maxlength="10" inputmode="numeric" placeholder="उदा. 9876543210" />
+        </div>
+
+        <div id="p1-new-box" class="hidden">
+          <div class="form-group">
+            <label for="p1-name">👤 खेळाडूचे नाव</label>
+            <input id="p1-name" type="text" maxlength="24" placeholder="तुमचे नाव लिहा" />
+          </div>
+          <div class="form-group">
+            <label for="p1-village">🏡 गाव निवडा</label>
+            <select id="p1-village"></select>
+          </div>
+        </div>
+
+        <div id="p1-status" class="acct-status" style="display:none;"></div>
+        <button id="btn-lookup" class="btn-primary">पुढे जा ➔</button>
+        <button id="btn-open-leaderboard-1" class="btn-secondary" style="margin-top:8px;">🏆 लीडरबोर्ड पहा</button>
+      </div>
+
+      <!-- PAGE 2: PROFILE & START -->
+      <div id="lobby-page-2" class="hidden">
+        <div class="p2-top-row">
+          <span id="p2-mobile-display">📱 --</span>
+          <div style="display:flex;gap:6px;">
+            <button id="btn-edit-profile-modal" type="button" class="btn-mini" title="प्रोफाइल एडिट करा">✏️ प्रोफाइल</button>
+            <button id="btn-switch-acct" type="button" class="btn-mini">बदला</button>
+          </div>
+        </div>
+        <div id="lobby-sync-chip" class="sync-chip">⏳ सिंक तपासत आहे...</div>
+        <div id="acct-status" class="acct-status" style="display:none;"></div>
+
+        <div class="form-group">
+          <label for="inp-name">👤 खेळाडूचे नाव <button id="btn-edit-profile-inline" type="button" class="btn-mini">✏️ बदला</button></label>
+          <input id="inp-name" type="text" maxlength="24" placeholder="तुमचे नाव लिहा" />
+        </div>
+        <div class="form-group">
+          <label for="inp-village">🏡 गाव निवडा</label>
+          <select id="inp-village"></select>
+        </div>
+
+        <div class="rank-box">
+          <div id="lobby-rank-badge" class="rank-badge">🪪 प्रोफाइल रँक: सभासद (१/१०)</div>
+          <div class="stats-grid">
+            <div class="stat-cell"><span>मॅचेस</span><b id="lb-matches">0</b></div>
+            <div class="stat-cell"><span>किल्स</span><b id="lb-kills">0</b></div>
+            <div class="stat-cell"><span>विजय</span><b id="lb-wins">0</b></div>
+            <div class="stat-cell"><span>बेस्ट</span><b id="lb-best">--</b></div>
+          </div>
+          <div class="prog-bar"><div id="lobby-prog-fill" style="width:0%;"></div></div>
+          <div id="lobby-next-req" class="next-req">पुढील रँक: मॅच 0/3 • किल्स 0/25</div>
+        </div>
+
+        <button id="btn-start" class="btn-primary">🎮 खेळ सुरू करा</button>
+        <div class="btn-row" style="margin-top:8px;display:flex;gap:8px;">
+          <button id="btn-open-leaderboard-2" class="btn-secondary" style="flex:1;">🏆 लीडरबोर्ड</button>
+          <button id="btn-hud-layout" class="btn-secondary" style="flex:1;">🎛️ बटण सेटिंग</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD OVERLAY -->
+  <div id="hud" style="display:none;">
+    <div id="top-bar">
+      <div class="hud-pill">👥 जिवंत: <b id="hud-alive">26</b></div>
+      <div class="hud-pill">💀 किल्स: <b id="hud-kills">0</b></div>
+      <div class="hud-pill" id="hud-compass">उत्तर (N)</div>
+      <div class="hud-pill" id="hud-zone">🔵 झोन 0:34</div>
+      <div class="hud-pill" id="hud-loc">पाचल</div>
+    </div>
+
+    <div id="top-left-info">
+      <div id="hud-player">👤 खेळाडू</div>
+      <div id="hud-rank">🪪 सभासद</div>
+      <div id="kill-feed"></div>
+    </div>
+
+    <div id="top-right-tools">
+      <div id="minimap-wrap" title="मोठा नकाशा पहा (M)">
+        <canvas id="minimap-canvas" width="130" height="130"></canvas>
+      </div>
+      <div class="mini-btns">
+        <button id="btnCamView" class="mini-tool">👁️ TPP</button>
+        <button id="btn-sound" class="mini-tool">🔊</button>
+        <button id="btn-day" class="mini-tool">☀️</button>
+      </div>
+    </div>
+
+    <div id="banner-msg" style="display:none;"></div>
+    <div id="crosshair">+</div>
+    <div id="hit-marker">✕</div>
+
+    <div id="scope-overlay" style="display:none;">
+      <div class="scope-ring"></div>
+      <div class="scope-h"></div>
+      <div class="scope-v"></div>
+      <div id="scope-tag">4x स्कोप</div>
+    </div>
+
+    <button id="btn-cut-chute" style="display:none;">🪂 पॅराशूट सोडा</button>
+    <button id="btn-interact" style="display:none;">📦 लूट घ्या</button>
+
+    <!-- Draggable HUD Controls -->
+    <div id="joy-base" class="hud-ctrl" data-key="joy">
+      <div id="joy-knob"></div>
+    </div>
+
+    <div id="status-panel" class="hud-ctrl" data-key="status">
+      <div class="hp-row">
+        <span>❤️ <b id="hud-hp">100</b></span>
+        <span>🛡️ <b id="hud-armor">0</b></span>
+        <span>🩹 <b id="hud-med">1</b></span>
+      </div>
+      <div class="hp-bar"><div id="hp-fill" style="width:100%;"></div></div>
+      <div class="weapon-slots">
+        <div id="slot-0" class="w-slot active"><div class="wn">पेस्तूल</div><div class="wa">15 / 60</div></div>
+        <div id="slot-1" class="w-slot"><div class="wn">रिकामा स्लॉट</div><div class="wa">--</div></div>
+      </div>
+    </div>
+
+    <button id="btn-scope" class="hud-ctrl act-btn" data-key="scope">🎯<span id="scope-lbl">1x</span></button>
+    <button id="btn-med" class="hud-ctrl act-btn" data-key="med">🩹</button>
+    <button id="btn-reload" class="hud-ctrl act-btn" data-key="reload">🔄</button>
+    <button id="btn-jump" class="hud-ctrl act-btn" data-key="jump">⬆️</button>
+    <button id="btn-crouch" class="hud-ctrl act-btn" data-key="crouch">⬇️</button>
+    <button id="btn-fire" class="hud-ctrl fire-btn" data-key="fire">🔥</button>
+
+    <!-- Layout Editor Bar -->
+    <div id="layout-bar" style="display:none;">
+      <label>आकार <input id="sl-size" type="range" min="60" max="150" value="100" /><span id="lbl-size">100%</span></label>
+      <label>पारदर्शकता <input id="sl-op" type="range" min="30" max="100" value="100" /><span id="lbl-op">100%</span></label>
+      <button id="btn-layout-reset" class="btn-mini">रीसेट</button>
+      <button id="btn-layout-save" class="btn-primary" style="width:auto;padding:6px 14px;">सेव्ह करा</button>
+    </div>
+  </div>
+
+  <!-- BIG MAP MODAL -->
+  <div id="bigmap-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>🗺️ पाचल पंचक्रोशी नकाशा (२० गावे)</span>
+        <button id="btn-close-bigmap" class="btn-mini">✕</button>
+      </div>
+      <canvas id="bigmap-canvas" width="520" height="520"></canvas>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD MODAL -->
+  <div id="leaderboard-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>🏆 महासंग्राम लीडरबोर्ड</span>
+        <button id="btn-close-leaderboard" class="btn-mini">✕</button>
+      </div>
+      <div id="lb-source-note" style="font-size:12px;color:#94a3b8;margin-bottom:8px;">लोड होत आहे...</div>
+      <div class="lb-table-wrap">
+        <table class="lb-table">
+          <thead>
+            <tr><th>#</th><th>खेळाडू</th><th>रँक</th><th>किल्स</th><th>विजय</th><th>मॅच</th></tr>
+          </thead>
+          <tbody id="lb-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- END MATCH MODAL -->
+  <div id="end-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-box end-box" style="position:relative;overflow:hidden;">
+      <canvas id="confetti-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
+      <div id="wwcd-stars" style="font-size:20px;margin-bottom:4px;">⭐⭐⭐</div>
+      <div id="wwcd-banner" class="wwcd-banner">🍗 WINNER WINNER CHICKEN DINNER! 🍗</div>
+      <h2 id="end-player-heading" style="margin:8px 0 4px;"></h2>
+      <div id="end-laurel-main" style="font-size:13px;color:#fde047;margin-bottom:6px;"></div>
+      <div id="end-sub" style="font-size:12px;color:#cbd5e1;margin-bottom:8px;"></div>
+      <div id="end-penalty-badge" style="display:none;background:#7f1d1d;color:#fecaca;padding:3px 10px;border-radius:999px;font-size:11px;margin-bottom:8px;">-1 किल पेनल्टी</div>
+
+      <div class="stats-grid" style="margin:10px 0;">
+        <div class="stat-cell"><span>रँक</span><b id="end-rank">#1</b></div>
+        <div class="stat-cell"><span>किल्स</span><b id="end-kills">0</b></div>
+        <div class="stat-cell"><span>एकूण विजय</span><b id="end-wins">0</b></div>
+        <div class="stat-cell"><span>एकूण मॅच</span><b id="end-matches">0</b></div>
+      </div>
+
+      <div id="end-rank-pill" class="rank-badge" style="margin-bottom:6px;"></div>
+      <div id="end-rank-prog" style="font-size:11px;color:#cbd5e1;margin-bottom:8px;"></div>
+      <div id="end-rank-strip" class="vr-strip"></div>
+
+      <div class="btn-row" style="display:flex;gap:8px;margin-top:12px;">
+        <button id="btn-replay" class="btn-primary" style="flex:1;">🔁 पुन्हा खेळा</button>
+        <button id="btn-lobby" class="btn-secondary" style="flex:1;">🏠 लॉबी</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div id="edit-profile-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-box" style="max-width:360px;">
+      <div class="modal-head">
+        <span>✏️ प्रोफाइल बदला</span>
+        <button id="btn-close-edit-modal" type="button" class="btn-mini">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label for="edit-mobile">📱 मोबाईल नंबर (१० अंकी)</label>
+        <input id="edit-mobile" type="tel" maxlength="10" inputmode="numeric" placeholder="9876543210" />
+      </div>
+      <div class="form-group">
+        <label for="edit-name">👤 खेळाडूचे नाव</label>
+        <input id="edit-name" type="text" maxlength="24" placeholder="तुमचे नाव लिहा" />
+      </div>
+      <div class="form-group">
+        <label for="edit-village">🏡 गाव निवडा</label>
+        <select id="edit-village"></select>
+      </div>
+
+      <div id="edit-profile-status" class="acct-status" style="display:none;"></div>
+
+      <div class="btn-row" style="display:flex;gap:8px;margin-top:10px;">
+        <button id="btn-save-profile-modal" type="button" class="btn-primary" style="flex:1;">💾 सेव्ह करा</button>
+        <button id="btn-cancel-profile-modal" type="button" class="btn-secondary" style="flex:1;">रद्द करा</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
