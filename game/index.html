@@ -52,17 +52,18 @@
             <button id="btn-switch-acct" type="button" class="btn-mini">बदला</button>
           </div>
         </div>
+
+        <div class="p2-profile-summary">
+          <div>👤 <b id="p2-name-display">--</b></div>
+          <div>🏡 <b id="p2-village-display">--</b></div>
+        </div>
+
         <div id="lobby-sync-chip" class="sync-chip">⏳ सिंक तपासत आहे...</div>
         <div id="acct-status" class="acct-status" style="display:none;"></div>
 
-        <div class="form-group">
-          <label for="inp-name">👤 खेळाडूचे नाव <button id="btn-edit-profile-inline" type="button" class="btn-mini">✏️ बदला</button></label>
-          <input id="inp-name" type="text" maxlength="24" placeholder="तुमचे नाव लिहा" />
-        </div>
-        <div class="form-group">
-          <label for="inp-village">🏡 गाव निवडा</label>
-          <select id="inp-village"></select>
-        </div>
+        <!-- Hidden fields kept for compatibility with game.js -->
+        <input id="inp-name" type="hidden" />
+        <select id="inp-village" class="hidden"></select>
 
         <div class="rank-box">
           <div id="lobby-rank-badge" class="rank-badge">🪪 प्रोफाइल रँक: सभासद (१/१०)</div>
