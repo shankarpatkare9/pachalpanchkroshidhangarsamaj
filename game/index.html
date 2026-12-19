@@ -1,6 +1,214 @@
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="js/player.js"></script>
-<script src="js/map.js"></script>
-<script src="js/controls.js"></script>
-<script src="js/engine.js"></script>
-<script src="js/game.js"></script>
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>पाचल पंचक्रोशी - महासंग्राम (3D Battle Royale)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-wrap"></div>
+  <div id="damage-flash"></div>
+  <div id="engine-error" style="display:none;position:fixed;inset:0;z-index:9999;background:#0f172a;color:#fde047;padding:24px;font-size:16px;text-align:center;"></div>
+
+  <!-- LOBBY SCREEN -->
+  <div id="lobby-screen">
+    <div class="lobby-card">
+      <div class="lobby-title">⚔️ पाचल पंचक्रोशी - महासंग्राम</div>
+      <div class="lobby-sub">२० गावे • २५ बॉट्स • 3D बॅटल रॉयल</div>
+
+      <!-- PAGE 1: MOBILE LOGIN -->
+      <div id="lobby-page-1">
+        <div class="form-group">
+          <label for="inp-mobile">📱 १०-अंकी मोबाईल नंबर टाका</label>
+          <input id="inp-mobile" type="tel" maxlength="10" inputmode="numeric" placeholder="उदा. 9876543210" />
+        </div>
+        <div id="p1-status" class="acct-status" style="display:none;"></div>
+        <button id="btn-lookup" class="btn-primary">पुढे जा ➔</button>
+        <button id="btn-open-leaderboard-1" class="btn-secondary" style="margin-top:8px;">🏆 लीडरबोर्ड पहा</button>
+      </div>
+
+      <!-- PAGE 2: PROFILE & START -->
+      <div id="lobby-page-2" class="hidden">
+        <div class="p2-top-row">
+          <span id="p2-mobile-display">📱 --</span>
+          <button id="btn-switch-acct" class="btn-mini">बदला</button>
+        </div>
+        <div id="lobby-sync-chip" class="sync-chip">⏳ सिंक तपासत आहे...</div>
+        <div id="acct-status" class="acct-status" style="display:none;"></div>
+
+        <div class="form-group">
+          <label for="inp-name">👤 खेळाडूचे नाव <button id="btn-edit-profile-inline" type="button" class="btn-mini">✏️ बदला</button></label>
+          <input id="inp-name" type="text" maxlength="24" placeholder="तुमचे नाव लिहा" />
+        </div>
+        <div class="form-group">
+          <label for="inp-village">🏡 गाव निवडा</label>
+          <select id="inp-village"></select>
+        </div>
+
+        <div class="rank-box">
+          <div id="lobby-rank-badge" class="rank-badge">🪪 प्रोफाइल रँक: सभासद (१/१०)</div>
+          <div class="stats-grid">
+            <div class="stat-cell"><span>मॅचेस</span><b id="lb-matches">0</b></div>
+            <div class="stat-cell"><span>किल्स</span><b id="lb-kills">0</b></div>
+            <div class="stat-cell"><span>विजय</span><b id="lb-wins">0</b></div>
+            <div class="stat-cell"><span>बेस्ट</span><b id="lb-best">--</b></div>
+          </div>
+          <div class="prog-bar"><div id="lobby-prog-fill" style="width:0%;"></div></div>
+          <div id="lobby-next-req" class="next-req">पुढील रँक: मॅच 0/3 • किल्स 0/25</div>
+        </div>
+
+        <button id="btn-start" class="btn-primary">🎮 खेळ सुरू करा</button>
+        <div class="btn-row" style="margin-top:8px;display:flex;gap:8px;">
+          <button id="btn-open-leaderboard-2" class="btn-secondary" style="flex:1;">🏆 लीडरबोर्ड</button>
+          <button id="btn-hud-layout" class="btn-secondary" style="flex:1;">🎛️ बटण सेटिंग</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD OVERLAY -->
+  <div id="hud" style="display:none;">
+    <div id="top-bar">
+      <div class="hud-pill">👥 जिवंत: <b id="hud-alive">26</b></div>
+      <div class="hud-pill">💀 किल्स: <b id="hud-kills">0</b></div>
+      <div class="hud-pill" id="hud-compass">उत्तर (N)</div>
+      <div class="hud-pill" id="hud-zone">🔵 झोन 0:34</div>
+      <div class="hud-pill" id="hud-loc">पाचल</div>
+    </div>
+
+    <div id="top-left-info">
+      <div id="hud-player">👤 खेळाडू</div>
+      <div id="hud-rank">🪪 सभासद</div>
+      <div id="kill-feed"></div>
+    </div>
+
+    <div id="top-right-tools">
+      <div id="minimap-wrap" title="मोठा नकाशा पहा (M)">
+        <canvas id="minimap-canvas" width="130" height="130"></canvas>
+      </div>
+      <div class="mini-btns">
+        <button id="btnCamView" class="mini-tool">👁️ TPP</button>
+        <button id="btn-sound" class="mini-tool">🔊</button>
+        <button id="btn-day" class="mini-tool">☀️</button>
+      </div>
+    </div>
+
+    <div id="banner-msg" style="display:none;"></div>
+    <div id="crosshair">+</div>
+    <div id="hit-marker">✕</div>
+
+    <div id="scope-overlay" style="display:none;">
+      <div class="scope-ring"></div>
+      <div class="scope-h"></div>
+      <div class="scope-v"></div>
+      <div id="scope-tag">4x स्कोप</div>
+    </div>
+
+    <button id="btn-cut-chute" style="display:none;">🪂 पॅराशूट सोडा</button>
+    <button id="btn-interact" style="display:none;">📦 लूट घ्या</button>
+
+    <!-- Draggable HUD Controls -->
+    <div id="joy-base" class="hud-ctrl" data-key="joy">
+      <div id="joy-knob"></div>
+    </div>
+
+    <div id="status-panel" class="hud-ctrl" data-key="status">
+      <div class="hp-row">
+        <span>❤️ <b id="hud-hp">100</b></span>
+        <span>🛡️ <b id="hud-armor">0</b></span>
+        <span>🩹 <b id="hud-med">1</b></span>
+      </div>
+      <div class="hp-bar"><div id="hp-fill" style="width:100%;"></div></div>
+      <div class="weapon-slots">
+        <div id="slot-0" class="w-slot active"><div class="wn">पेस्तूल</div><div class="wa">15 / 60</div></div>
+        <div id="slot-1" class="w-slot"><div class="wn">रिकामा स्लॉट</div><div class="wa">--</div></div>
+      </div>
+    </div>
+
+    <button id="btn-scope" class="hud-ctrl act-btn" data-key="scope">🎯<span id="scope-lbl">1x</span></button>
+    <button id="btn-med" class="hud-ctrl act-btn" data-key="med">🩹</button>
+    <button id="btn-reload" class="hud-ctrl act-btn" data-key="reload">🔄</button>
+    <button id="btn-jump" class="hud-ctrl act-btn" data-key="jump">⬆️</button>
+    <button id="btn-crouch" class="hud-ctrl act-btn" data-key="crouch">⬇️</button>
+    <button id="btn-fire" class="hud-ctrl fire-btn" data-key="fire">🔥</button>
+
+    <!-- Layout Editor Bar -->
+    <div id="layout-bar" style="display:none;">
+      <label>आकार <input id="sl-size" type="range" min="60" max="150" value="100" /><span id="lbl-size">100%</span></label>
+      <label>पारदर्शकता <input id="sl-op" type="range" min="30" max="100" value="100" /><span id="lbl-op">100%</span></label>
+      <button id="btn-layout-reset" class="btn-mini">रीसेट</button>
+      <button id="btn-layout-save" class="btn-primary" style="width:auto;padding:6px 14px;">सेव्ह करा</button>
+    </div>
+  </div>
+
+  <!-- BIG MAP MODAL -->
+  <div id="bigmap-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>🗺️ पाचल पंचक्रोशी नकाशा (२० गावे)</span>
+        <button id="btn-close-bigmap" class="btn-mini">✕</button>
+      </div>
+      <canvas id="bigmap-canvas" width="520" height="520"></canvas>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD MODAL -->
+  <div id="leaderboard-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>🏆 महासंग्राम लीडरबोर्ड</span>
+        <button id="btn-close-leaderboard" class="btn-mini">✕</button>
+      </div>
+      <div id="lb-source-note" style="font-size:12px;color:#94a3b8;margin-bottom:8px;">लोड होत आहे...</div>
+      <div class="lb-table-wrap">
+        <table class="lb-table">
+          <thead>
+            <tr><th>#</th><th>खेळाडू</th><th>रँक</th><th>किल्स</th><th>विजय</th><th>मॅच</th></tr>
+          </thead>
+          <tbody id="lb-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- END MATCH MODAL -->
+  <div id="end-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-box end-box" style="position:relative;overflow:hidden;">
+      <canvas id="confetti-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
+      <div id="wwcd-stars" style="font-size:20px;margin-bottom:4px;">⭐⭐⭐</div>
+      <div id="wwcd-banner" class="wwcd-banner">🍗 WINNER WINNER CHICKEN DINNER! 🍗</div>
+      <h2 id="end-player-heading" style="margin:8px 0 4px;"></h2>
+      <div id="end-laurel-main" style="font-size:13px;color:#fde047;margin-bottom:6px;"></div>
+      <div id="end-sub" style="font-size:12px;color:#cbd5e1;margin-bottom:8px;"></div>
+      <div id="end-penalty-badge" style="display:none;background:#7f1d1d;color:#fecaca;padding:3px 10px;border-radius:999px;font-size:11px;margin-bottom:8px;">-1 किल पेनल्टी</div>
+
+      <div class="stats-grid" style="margin:10px 0;">
+        <div class="stat-cell"><span>रँक</span><b id="end-rank">#1</b></div>
+        <div class="stat-cell"><span>किल्स</span><b id="end-kills">0</b></div>
+        <div class="stat-cell"><span>एकूण विजय</span><b id="end-wins">0</b></div>
+        <div class="stat-cell"><span>एकूण मॅच</span><b id="end-matches">0</b></div>
+      </div>
+
+      <div id="end-rank-pill" class="rank-badge" style="margin-bottom:6px;"></div>
+      <div id="end-rank-prog" style="font-size:11px;color:#cbd5e1;margin-bottom:8px;"></div>
+      <div id="end-rank-strip" class="vr-strip"></div>
+
+      <div class="btn-row" style="display:flex;gap:8px;margin-top:12px;">
+        <button id="btn-replay" class="btn-primary" style="flex:1;">🔁 पुन्हा खेळा</button>
+        <button id="btn-lobby" class="btn-secondary" style="flex:1;">🏠 लॉबी</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
