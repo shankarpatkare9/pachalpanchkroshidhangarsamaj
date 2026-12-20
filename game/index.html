@@ -126,6 +126,19 @@
     <button id="btn-cut-chute" style="display:none;">🪂 पॅराशूट सोडा</button>
     <button id="btn-interact" style="display:none;">📦 लूट घ्या</button>
 
+    <!-- छोटा पारदर्शक (Glass) सिलेक्टेबल लूट पॉपअप -->
+    <div id="loot-popup" style="display:none;">
+      <div class="loot-pop-head">
+        <span id="loot-pop-title">📦 लूट बॉक्स</span>
+        <div class="loot-pop-actions">
+          <button id="btn-loot-all" type="button" class="btn-loot-all">सगळं घ्या</button>
+          <button id="btn-loot-close" type="button" class="btn-mini">✕</button>
+        </div>
+      </div>
+      <div id="loot-pop-cap" class="loot-pop-cap">🎒 खिसा: 0 / 80</div>
+      <div id="loot-pop-list" class="loot-pop-list"></div>
+    </div>
+
     <!-- Draggable HUD Controls -->
     <div id="joy-base" class="hud-ctrl" data-key="joy">
       <div id="joy-knob"></div>
@@ -152,7 +165,7 @@
     <button id="btn-fire" class="hud-ctrl fire-btn" data-key="fire">🔥</button>
 
     <!-- नवीन: बॅग बटण आणि स्कोप ड्रॉपडाऊन -->
-    <button id="btn-bag" class="hud-ctrl act-btn" data-key="bag">🎒<span>बॅग</span></button>
+    <button id="btn-bag" class="hud-ctrl act-btn" data-key="bag">🎒<span id="bag-hud-lbl">बॅग</span></button>
 
     <div id="scope-drop-wrap" class="hud-ctrl" data-key="scopedrop">
       <button id="btn-scope-drop" type="button" class="scope-drop-btn">🔭 <span id="scope-drop-lbl">1x</span> ▾</button>
@@ -258,31 +271,49 @@
   </div>
 
   <!-- BAG / INVENTORY MODAL -->
-  <div id="bag-modal" class="modal-backdrop" style="display:none;">
+  <div id="bag-modal" class="modal-backdrop bag-backdrop" style="display:none;">
     <div class="modal-box bag-box">
       <div class="modal-head">
         <span>🎒 बॅग व साहित्य (Inventory)</span>
         <button id="btn-close-bag" type="button" class="btn-mini">✕</button>
       </div>
 
-      <div class="bag-sec-title">🔫 सध्याच्या बंदुका (टॅप करून बदला)</div>
+      <!-- बॅग क्षमता (Capacity Bar) -->
+      <div class="bag-cap-wrap">
+        <div class="bag-cap-row">
+          <span id="bag-level-name">🎒 खिसा (बॅग नाही)</span>
+          <b id="bag-cap-text">0 / 80</b>
+        </div>
+        <div class="bag-cap-bar"><div id="bag-cap-fill" style="width:0%;"></div></div>
+      </div>
+
+      <div class="bag-sec-title">🔫 बंदुका (२ स्लॉट • टॅप करून निवडा / टाका)</div>
       <div class="bag-weapons-grid">
         <div id="bag-slot-0" class="bag-w-card active">
           <div class="bw-head"><b id="bag-w0-name">पेस्तूल</b><span id="bag-w0-scope" class="bw-scope">1x</span></div>
-          <div id="bag-w0-ammo" class="bw-ammo">15 / 60</div>
+          <div class="bw-foot">
+            <span id="bag-w0-ammo" class="bw-ammo">15 / 60</span>
+            <button id="btn-drop-w0" type="button" class="btn-drop-sm">टाका</button>
+          </div>
         </div>
         <div id="bag-slot-1" class="bag-w-card">
           <div class="bw-head"><b id="bag-w1-name">रिकामा स्लॉट</b><span id="bag-w1-scope" class="bw-scope">--</span></div>
-          <div id="bag-w1-ammo" class="bw-ammo">--</div>
+          <div class="bw-foot">
+            <span id="bag-w1-ammo" class="bw-ammo">--</span>
+            <button id="btn-drop-w1" type="button" class="btn-drop-sm" style="display:none;">टाका</button>
+          </div>
         </div>
       </div>
-      <button id="btn-swap-weapons" type="button" class="btn-secondary" style="margin-bottom:10px;">⇄ स्लॉट १ व २ अदलाबदल करा</button>
+      <button id="btn-swap-weapons" type="button" class="btn-secondary" style="margin-bottom:8px;">⇄ स्लॉट १ व २ अदलाबदल करा</button>
 
-      <div class="bag-sec-title">🔭 बॅगेतील स्कोप्स (लागू करण्यासाठी टॅप करा)</div>
+      <div class="bag-sec-title">🔭 बॅगेतील स्कोप्स (लावण्यासाठी टॅप करा / टाका)</div>
       <div id="bag-scopes-list" class="bag-chip-list"></div>
 
-      <div class="bag-sec-title">🩹 उपचार व इतर साहित्य</div>
-      <div id="bag-items-list" class="bag-chip-list"></div>
+      <div class="bag-sec-title">🔸 बॅगेतील गोळ्या (Ammo)</div>
+      <div id="bag-ammo-list" class="bag-rows-list"></div>
+
+      <div class="bag-sec-title">🩹 उपचार व संरक्षण</div>
+      <div id="bag-items-list" class="bag-rows-list"></div>
     </div>
   </div>
 
