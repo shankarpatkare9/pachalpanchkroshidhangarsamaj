@@ -205,4 +205,92 @@
       <div id="wwcd-stars" style="font-size:20px;margin-bottom:4px;">⭐⭐⭐</div>
       <div id="wwcd-banner" class="wwcd-banner">🍗 WINNER WINNER CHICKEN DINNER! 🍗</div>
       <h2 id="end-player-heading" style="margin:8px 0 4px;"></h2>
-      <div id="end-laurel-main"
+      <div id="end-laurel-main" style="font-size:13px;color:#fde047;margin-bottom:6px;"></div>
+      <div id="end-sub" style="font-size:12px;color:#cbd5e1;margin-bottom:8px;"></div>
+      <div id="end-penalty-badge" style="display:none;background:#7f1d1d;color:#fecaca;padding:3px 10px;border-radius:999px;font-size:11px;margin-bottom:8px;">-1 किल पेनल्टी</div>
+
+      <div class="stats-grid" style="margin:10px 0;">
+        <div class="stat-cell"><span>रँक</span><b id="end-rank">#1</b></div>
+        <div class="stat-cell"><span>किल्स</span><b id="end-kills">0</b></div>
+        <div class="stat-cell"><span>एकूण विजय</span><b id="end-wins">0</b></div>
+        <div class="stat-cell"><span>एकूण मॅच</span><b id="end-matches">0</b></div>
+      </div>
+
+      <div id="end-rank-pill" class="rank-badge" style="margin-bottom:6px;"></div>
+      <div id="end-rank-prog" style="font-size:11px;color:#cbd5e1;margin-bottom:8px;"></div>
+      <div id="end-rank-strip" class="vr-strip"></div>
+
+      <div class="btn-row" style="display:flex;gap:8px;margin-top:12px;">
+        <button id="btn-replay" class="btn-primary" style="flex:1;">🔁 पुन्हा खेळा</button>
+        <button id="btn-lobby" class="btn-secondary" style="flex:1;">🏠 लॉबी</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div id="edit-profile-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-box" style="max-width:360px;">
+      <div class="modal-head">
+        <span>✏️ प्रोफाइल बदला</span>
+        <button id="btn-close-edit-modal" type="button" class="btn-mini">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label for="edit-mobile">📱 मोबाईल नंबर (१० अंकी)</label>
+        <input id="edit-mobile" type="tel" maxlength="10" inputmode="numeric" placeholder="उदा. 8779079449" />
+      </div>
+      <div class="form-group">
+        <label for="edit-name">👤 खेळाडूचे नाव</label>
+        <input id="edit-name" type="text" maxlength="24" placeholder="तुमचे नाव लिहा" />
+      </div>
+      <div class="form-group">
+        <label for="edit-village">🏡 गाव निवडा</label>
+        <select id="edit-village"></select>
+      </div>
+
+      <div id="edit-profile-status" class="acct-status" style="display:none;"></div>
+
+      <div class="btn-row" style="display:flex;gap:8px;margin-top:10px;">
+        <button id="btn-save-profile-modal" type="button" class="btn-primary" style="flex:1;">💾 सेव्ह करा</button>
+        <button id="btn-cancel-profile-modal" type="button" class="btn-secondary" style="flex:1;">रद्द करा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BAG / INVENTORY MODAL -->
+  <div id="bag-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-box bag-box">
+      <div class="modal-head">
+        <span>🎒 बॅग व साहित्य (Inventory)</span>
+        <button id="btn-close-bag" type="button" class="btn-mini">✕</button>
+      </div>
+
+      <div class="bag-sec-title">🔫 सध्याच्या बंदुका (टॅप करून बदला)</div>
+      <div class="bag-weapons-grid">
+        <div id="bag-slot-0" class="bag-w-card active">
+          <div class="bw-head"><b id="bag-w0-name">पेस्तूल</b><span id="bag-w0-scope" class="bw-scope">1x</span></div>
+          <div id="bag-w0-ammo" class="bw-ammo">15 / 60</div>
+        </div>
+        <div id="bag-slot-1" class="bag-w-card">
+          <div class="bw-head"><b id="bag-w1-name">रिकामा स्लॉट</b><span id="bag-w1-scope" class="bw-scope">--</span></div>
+          <div id="bag-w1-ammo" class="bw-ammo">--</div>
+        </div>
+      </div>
+      <button id="btn-swap-weapons" type="button" class="btn-secondary" style="margin-bottom:10px;">⇄ स्लॉट १ व २ अदलाबदल करा</button>
+
+      <div class="bag-sec-title">🔭 बॅगेतील स्कोप्स (लागू करण्यासाठी टॅप करा)</div>
+      <div id="bag-scopes-list" class="bag-chip-list"></div>
+
+      <div class="bag-sec-title">🩹 उपचार व इतर साहित्य</div>
+      <div id="bag-items-list" class="bag-chip-list"></div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
