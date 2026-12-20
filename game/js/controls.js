@@ -326,6 +326,8 @@
     };
     document.getElementById('btn-layout-save').onclick = () => closeLayoutEditor(true);
     document.getElementById('btn-hud-layout').onclick = () => openLayoutEditor();
+    const btnInGameLayout = document.getElementById('btn-hud-layout-ingame');
+    if (btnInGameLayout) btnInGameLayout.onclick = () => openLayoutEditor();
 
     let dragCtrl = null;
     ctrlEls.forEach(el => {
