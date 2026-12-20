@@ -13,6 +13,7 @@ html, body {
   color: #f8fafc;
   font-family: 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
   user-select: none;
+  -webkit-user-select: none;
 }
 
 .hidden {
@@ -23,6 +24,7 @@ html, body {
   position: fixed;
   inset: 0;
   z-index: 1;
+  touch-action: none;
 }
 
 #damage-flash {
@@ -62,7 +64,7 @@ html, body {
   font-weight: 900;
   text-align: center;
   color: #fde047;
-  margin-bottom: 4px;
+  margin-bottom: 14px;
 }
 
 .lobby-sub {
@@ -99,9 +101,24 @@ html, body {
   outline: none;
 }
 
+.form-group input::placeholder {
+  color: rgba(148, 163, 184, 0.52);
+  font-weight: 400;
+}
+
 .form-group input:focus,
 .form-group select:focus {
   border-color: #facc15;
+}
+
+/* पेज २: नॉन-एडिटेबल फील्ड्स */
+.readonly-field {
+  background: rgba(15, 23, 42, 0.58) !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  color: #e2e8f0 !important;
+  opacity: 0.92 !important;
+  cursor: default !important;
+  pointer-events: none;
 }
 
 .p2-top-row {
@@ -244,6 +261,7 @@ html, body {
   inset: 0;
   z-index: 10;
   pointer-events: none;
+  touch-action: none;
 }
 
 #top-bar {
@@ -302,6 +320,7 @@ html, body {
   align-items: flex-end;
   gap: 6px;
   pointer-events: auto;
+  z-index: 26;
 }
 
 #minimap-wrap {
@@ -346,7 +365,7 @@ html, body {
   font-size: 13px;
   font-weight: 800;
   color: #fff;
-  z-index: 15;
+  z-index: 28;
   white-space: nowrap;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
 }
@@ -374,10 +393,11 @@ html, body {
   transition: opacity 0.1s;
 }
 
+/* स्कोप ओव्हरले: नेहमी बटणांच्या खाली (pointer-events: none) */
 #scope-overlay {
   position: fixed;
   inset: 0;
-  z-index: 11;
+  z-index: 15;
   pointer-events: none;
   background: radial-gradient(circle, transparent 36%, rgba(0, 0, 0, 0.92) 38%);
 }
@@ -418,23 +438,27 @@ html, body {
   bottom: 24%;
   pointer-events: auto;
   padding: 10px 18px;
-  border: 2px solid #fde047;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.9);
+  border: 1.5px solid #f59e0b;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(7, 14, 27, 0.95));
   color: #fde047;
   font-size: 14px;
   font-weight: 800;
   font-family: inherit;
   cursor: pointer;
-  z-index: 14;
+  z-index: 26;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), 0 0 12px rgba(245, 158, 11, 0.25);
 }
 
-/* ==================== DRAGGABLE HUD CONTROLS ==================== */
+/* ==================== DRAGGABLE HUD CONTROLS (PUBG GLASS + MULTI-TOUCH) ==================== */
 .hud-ctrl {
   position: fixed;
   pointer-events: auto;
   touch-action: none;
-  z-index: 13;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  z-index: 25;
 }
 
 .hud-ctrl.editing {
@@ -447,11 +471,12 @@ html, body {
 }
 
 #joy-base {
-  width: 110px;
-  height: 110px;
+  width: 112px;
+  height: 112px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: rgba(10, 16, 26, 0.32);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.35);
 }
 
 #joy-knob {
@@ -462,14 +487,17 @@ html, body {
   height: 46px;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  background: rgba(250, 204, 21, 0.85);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  background: radial-gradient(circle at 35% 30%, rgba(254, 240, 138, 0.95), rgba(234, 88, 12, 0.85));
+  border: 2px solid #fff7ed;
+  box-shadow: 0 0 12px rgba(249, 115, 22, 0.5);
 }
 
 #status-panel {
   width: 220px;
-  background: rgba(15, 23, 42, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(10, 16, 26, 0.68);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(148, 163, 184, 0.3);
   border-radius: 12px;
   padding: 8px;
 }
@@ -503,7 +531,7 @@ html, body {
 }
 
 .w-slot {
-  background: rgba(30, 41, 59, 0.9);
+  background: rgba(15, 23, 42, 0.72);
   border: 1px solid rgba(148, 163, 184, 0.3);
   border-radius: 8px;
   padding: 4px 6px;
@@ -512,8 +540,9 @@ html, body {
 }
 
 .w-slot.active {
-  border-color: #facc15;
-  background: rgba(234, 88, 12, 0.3);
+  border-color: #f59e0b;
+  background: rgba(234, 88, 12, 0.28);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
 }
 
 .w-slot .wn { font-size: 11px; font-weight: 700; }
@@ -523,15 +552,25 @@ html, body {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  background: rgba(15, 23, 42, 0.78);
-  color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, 0.34);
+  background: rgba(10, 16, 26, 0.56);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42), inset 0 0 8px rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
   font-size: 18px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+.act-btn:active {
+  transform: scale(0.91);
+  border-color: rgba(250, 204, 21, 0.9);
+  background: rgba(245, 158, 11, 0.28);
 }
 
 .act-btn #scope-lbl {
@@ -545,16 +584,92 @@ html, body {
   background: rgba(220, 38, 38, 0.65);
 }
 
+/* 🔥 मुख्य फायर बटण */
 .fire-btn {
-  width: 72px;
-  height: 72px;
+  width: 74px;
+  height: 74px;
   border-radius: 50%;
-  border: 3px solid #fde047;
-  background: radial-gradient(circle, #ef4444, #991b1b);
+  border: 2.5px solid rgba(254, 240, 138, 0.92);
+  background: radial-gradient(circle at 35% 30%, rgba(251, 146, 60, 0.88), rgba(154, 52, 18, 0.82));
   color: #fff;
-  font-size: 28px;
+  font-size: 30px;
   cursor: pointer;
-  box-shadow: 0 4px 18px rgba(239, 68, 68, 0.6);
+  box-shadow: 0 0 18px rgba(249, 115, 22, 0.55), inset 0 0 14px rgba(255, 237, 213, 0.28);
+  transition: transform 0.08s ease, box-shadow 0.12s ease;
+}
+
+.fire-btn:active {
+  transform: scale(0.91);
+  box-shadow: 0 0 24px rgba(250, 204, 21, 0.8);
+}
+
+/* नवीन: बॅग बटण (#btn-bag) */
+#btn-bag {
+  left: 14px;
+  bottom: 185px;
+  line-height: 1;
+}
+
+#btn-bag span {
+  font-size: 10px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+/* नवीन: स्कोप ड्रॉपडाऊन (#scope-drop-wrap) */
+#scope-drop-wrap {
+  right: 16px;
+  bottom: 245px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.scope-drop-btn {
+  background: rgba(10, 16, 26, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1.5px solid rgba(250, 204, 21, 0.7);
+  color: #fde047;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.scope-drop-menu {
+  position: absolute;
+  bottom: 40px;
+  right: 0;
+  min-width: 96px;
+  background: rgba(10, 16, 26, 0.94);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  border-radius: 10px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  z-index: 40;
+}
+
+.scope-opt {
+  background: rgba(30, 41, 59, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 7px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.scope-opt.active {
+  background: rgba(245, 158, 11, 0.28);
+  border-color: #f59e0b;
+  color: #fde047;
 }
 
 #layout-bar {
@@ -610,6 +725,86 @@ html, body {
   font-weight: 800;
   color: #fde047;
   margin-bottom: 10px;
+}
+
+/* नवीन: बॅग / इन्व्हेंटरी मॉडेल */
+.bag-box {
+  max-width: 400px;
+  background: rgba(10, 16, 26, 0.95);
+  border: 1.5px solid rgba(245, 158, 11, 0.45);
+}
+
+.bag-sec-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fde047;
+  margin: 10px 0 6px;
+}
+
+.bag-weapons-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.bag-w-card {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1.5px solid rgba(148, 163, 184, 0.3);
+  border-radius: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.bag-w-card.active {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.bw-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: #f8fafc;
+}
+
+.bw-scope {
+  font-size: 11px;
+  background: rgba(245, 158, 11, 0.22);
+  color: #fde047;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.bw-ammo {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+.bag-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bag-chip {
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.bag-chip.active {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.24);
+  color: #fde047;
 }
 
 #bigmap-canvas {
