@@ -18,13 +18,12 @@
   <div id="lobby-screen">
     <div class="lobby-card">
       <div class="lobby-title">⚔️ पाचल पंचक्रोशी - महासंग्राम</div>
-      <div class="lobby-sub">२० गावे • २५ बॉट्स • 3D बॅटल रॉयल</div>
 
       <!-- PAGE 1: MOBILE LOGIN -->
       <div id="lobby-page-1">
         <div class="form-group">
           <label for="inp-mobile">📱 १०-अंकी मोबाईल नंबर टाका</label>
-          <input id="inp-mobile" type="tel" maxlength="10" inputmode="numeric" placeholder="उदा. 9876543210" />
+          <input id="inp-mobile" type="tel" maxlength="10" inputmode="numeric" placeholder="उदा. 8779079449" />
         </div>
 
         <div id="p1-new-box" class="hidden">
@@ -48,7 +47,7 @@
         <div class="p2-top-row">
           <span id="p2-mobile-display">📱 --</span>
           <div style="display:flex;gap:6px;">
-            <button id="btn-edit-profile-modal" type="button" class="btn-mini" title="प्रोफाइल एडिट करा">✏️ प्रोफाइल</button>
+            <button id="btn-edit-profile-modal" type="button" class="btn-mini" title="प्रोफाइल एडिट करा">✏️ प्रोफाइल बदला</button>
             <button id="btn-switch-acct" type="button" class="btn-mini">बदला</button>
           </div>
         </div>
@@ -56,12 +55,12 @@
         <div id="acct-status" class="acct-status" style="display:none;"></div>
 
         <div class="form-group">
-          <label for="inp-name">👤 खेळाडूचे नाव <button id="btn-edit-profile-inline" type="button" class="btn-mini">✏️ बदला</button></label>
-          <input id="inp-name" type="text" maxlength="24" placeholder="तुमचे नाव लिहा" />
+          <label for="inp-name">👤 खेळाडूचे नाव <button id="btn-edit-profile-inline" type="button" class="btn-mini" style="display:none;">✏️ बदला</button></label>
+          <input id="inp-name" class="readonly-field" type="text" maxlength="24" placeholder="तुमचे नाव" readonly />
         </div>
         <div class="form-group">
-          <label for="inp-village">🏡 गाव निवडा</label>
-          <select id="inp-village"></select>
+          <label for="inp-village">🏡 गाव</label>
+          <select id="inp-village" class="readonly-field" disabled></select>
         </div>
 
         <div class="rank-box">
@@ -151,6 +150,14 @@
     <button id="btn-crouch" class="hud-ctrl act-btn" data-key="crouch">⬇️</button>
     <button id="btn-fire" class="hud-ctrl fire-btn" data-key="fire">🔥</button>
 
+    <!-- नवीन: बॅग बटण आणि स्कोप ड्रॉपडाऊन -->
+    <button id="btn-bag" class="hud-ctrl act-btn" data-key="bag">🎒<span>बॅग</span></button>
+
+    <div id="scope-drop-wrap" class="hud-ctrl" data-key="scopedrop">
+      <button id="btn-scope-drop" type="button" class="scope-drop-btn">🔭 <span id="scope-drop-lbl">1x</span> ▾</button>
+      <div id="scope-drop-menu" class="scope-drop-menu" style="display:none;"></div>
+    </div>
+
     <!-- Layout Editor Bar -->
     <div id="layout-bar" style="display:none;">
       <label>आकार <input id="sl-size" type="range" min="60" max="150" value="100" /><span id="lbl-size">100%</span></label>
@@ -229,7 +236,7 @@
 
       <div class="form-group">
         <label for="edit-mobile">📱 मोबाईल नंबर (१० अंकी)</label>
-        <input id="edit-mobile" type="tel" maxlength="10" inputmode="numeric" placeholder="9876543210" />
+        <input id="edit-mobile" type="tel" maxlength="10" inputmode="numeric" placeholder="उदा. 8779079449" />
       </div>
       <div class="form-group">
         <label for="edit-name">👤 खेळाडूचे नाव</label>
@@ -246,6 +253,35 @@
         <button id="btn-save-profile-modal" type="button" class="btn-primary" style="flex:1;">💾 सेव्ह करा</button>
         <button id="btn-cancel-profile-modal" type="button" class="btn-secondary" style="flex:1;">रद्द करा</button>
       </div>
+    </div>
+  </div>
+
+  <!-- BAG / INVENTORY MODAL -->
+  <div id="bag-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-box bag-box">
+      <div class="modal-head">
+        <span>🎒 बॅग व साहित्य (Inventory)</span>
+        <button id="btn-close-bag" type="button" class="btn-mini">✕</button>
+      </div>
+
+      <div class="bag-sec-title">🔫 सध्याच्या बंदुका (टॅप करून बदला)</div>
+      <div class="bag-weapons-grid">
+        <div id="bag-slot-0" class="bag-w-card active">
+          <div class="bw-head"><b id="bag-w0-name">पेस्तूल</b><span id="bag-w0-scope" class="bw-scope">1x</span></div>
+          <div id="bag-w0-ammo" class="bw-ammo">15 / 60</div>
+        </div>
+        <div id="bag-slot-1" class="bag-w-card">
+          <div class="bw-head"><b id="bag-w1-name">रिकामा स्लॉट</b><span id="bag-w1-scope" class="bw-scope">--</span></div>
+          <div id="bag-w1-ammo" class="bw-ammo">--</div>
+        </div>
+      </div>
+      <button id="btn-swap-weapons" type="button" class="btn-secondary" style="margin-bottom:10px;">⇄ स्लॉट १ व २ अदलाबदल करा</button>
+
+      <div class="bag-sec-title">🔭 बॅगेतील स्कोप्स (लागू करण्यासाठी टॅप करा)</div>
+      <div id="bag-scopes-list" class="bag-chip-list"></div>
+
+      <div class="bag-sec-title">🩹 उपचार व इतर साहित्य</div>
+      <div id="bag-items-list" class="bag-chip-list"></div>
     </div>
   </div>
 
