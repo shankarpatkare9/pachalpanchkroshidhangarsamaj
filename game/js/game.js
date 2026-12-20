@@ -93,6 +93,7 @@
   const p1Status   = document.getElementById('p1-status');
   const acctStatus = document.getElementById('acct-status');
   const p2MobileDisplay = document.getElementById('p2-mobile-display');
+  const p2NameVillage   = document.getElementById('p2-name-village');
   const lobbySyncChip   = document.getElementById('lobby-sync-chip');
 
   const editProfileModal = document.getElementById('edit-profile-modal');
@@ -102,16 +103,16 @@
   const editStatus       = document.getElementById('edit-profile-status');
 
   VILLAGES.forEach(v => {
-    const opt = document.createElement('option');
-    opt.value = v.name; opt.textContent = v.name;
-    inpVillage.appendChild(opt);
-
+    if (inpVillage) {
+      const opt = document.createElement('option');
+      opt.value = v.name; opt.textContent = v.name;
+      inpVillage.appendChild(opt);
+    }
     if (p1Village) {
       const opt1 = document.createElement('option');
       opt1.value = v.name; opt1.textContent = v.name;
       p1Village.appendChild(opt1);
     }
-
     if (editVillage) {
       const optE = document.createElement('option');
       optE.value = v.name; optE.textContent = v.name;
@@ -152,8 +153,12 @@
     document.getElementById('lb-wins').textContent = currentProfile.wins;
     document.getElementById('lb-best').textContent = currentProfile.bestRank > 0 ? `#${currentProfile.bestRank}` : '--';
 
-    if (currentProfile.mobile) {
-      p2MobileDisplay.textContent = `📱 ${toMarathiDigits(currentProfile.mobile)} (${currentProfile.mobile})`;
+    // वरच्या प्रोफाइल बॉक्समध्ये नाव, गाव आणि मोबाईल नंबर दाखवणे
+    if (p2NameVillage) {
+      p2NameVillage.textContent = `👤 ${currentProfile.name || 'खेळाडू'} • 🏡 ${currentProfile.village || VILLAGES[0].name}`;
+    }
+    if (p2MobileDisplay && currentProfile.mobile) {
+      p2MobileDisplay.textContent = `📱 ${currentProfile.mobile}`;
     }
 
     const nextRk = PROFILE_RANKS[rIdx + 1];
@@ -170,27 +175,23 @@
     }
   }
 
-  let profileUnlocked = true;
+  let profileUnlocked = false;
   const btnEditInline = document.getElementById('btn-edit-profile-inline');
 
   function setProfileEditState(editable) {
     profileUnlocked = !!editable;
-    inpName.readOnly = !profileUnlocked;
-    inpVillage.disabled = false;
-    inpName.style.opacity = profileUnlocked ? '1' : '0.88';
-    inpVillage.style.opacity = '1';
-    if (profileUnlocked) inpName.focus();
+    if (inpName) {
+      inpName.readOnly = !profileUnlocked;
+      inpName.style.opacity = profileUnlocked ? '1' : '0.88';
+    }
+    if (inpVillage) {
+      inpVillage.disabled = !profileUnlocked;
+      inpVillage.style.opacity = profileUnlocked ? '1' : '0.88';
+    }
   }
 
   if (btnEditInline) {
-    btnEditInline.addEventListener('click', () => {
-      setProfileEditState(!profileUnlocked);
-      acctStatus.style.display = 'block';
-      acctStatus.className = 'acct-status new';
-      acctStatus.textContent = profileUnlocked
-        ? '✏️ नाव आणि गाव बदलता येईल; नंतर खेळ सुरू करा दाबा.'
-        : '🔒 नाव व गाव लॉक केले आहे.';
-    });
+    btnEditInline.addEventListener('click', () => openEditProfileModal());
   }
 
   function applyAccountToLobby(rec, isExisting) {
@@ -207,23 +208,27 @@
     currentProfile.rankIdx = computeRankIdx(currentProfile.matches, currentProfile.kills);
     currentProfile.profileRank = PROFILE_RANKS[currentProfile.rankIdx].name;
 
-    inpName.value = currentProfile.name;
-    if (VILLAGES.some(v => v.name === currentProfile.village)) {
+    if (inpName) inpName.value = currentProfile.name;
+    if (inpVillage && VILLAGES.some(v => v.name === currentProfile.village)) {
       inpVillage.value = currentProfile.village;
     }
 
     safeSet(LS_LAST_MOBILE, currentProfile.mobile);
     updateLobbyRankUI();
+    setProfileEditState(false);
 
-    acctStatus.style.display = 'block';
     if (isExisting) {
+      acctStatus.style.display = 'block';
       acctStatus.className = 'acct-status found';
       acctStatus.textContent = '✅ जुने खाते सापडले! जुने स्टॅट्स व रँक पुन्हा उघडले.';
-      setProfileEditState(false);
+    } else if (currentProfile.name) {
+      acctStatus.style.display = 'block';
+      acctStatus.className = 'acct-status found';
+      acctStatus.textContent = '✅ नवीन खाते तयार झाले! आता खेळ सुरू करा.';
     } else {
+      acctStatus.style.display = 'block';
       acctStatus.className = 'acct-status new';
-      acctStatus.textContent = '🆕 नवीन खाते — कृपया तुमचे नाव आणि गाव निवडा.';
-      setProfileEditState(true);
+      acctStatus.textContent = '🆕 कृपया "✏️ प्रोफाइल बदला" मधून नाव आणि गाव टाका.';
     }
   }
 
@@ -355,8 +360,8 @@
     if (mobile.length !== 10) return '💾 डिव्हाइसवर सेव्ह झाले';
 
     currentProfile.mobile = mobile;
-    currentProfile.name = inpName.value.trim() || currentProfile.name || 'खेळाडू';
-    currentProfile.village = inpVillage.value || currentProfile.village || VILLAGES[0].name;
+    currentProfile.name = (currentProfile.name || (inpName && inpName.value) || 'खेळाडू').trim();
+    currentProfile.village = (currentProfile.village || (inpVillage && inpVillage.value) || VILLAGES[0].name).trim();
 
     if (isEnd) {
       currentProfile.matches += 1;
@@ -399,26 +404,31 @@
           body: JSON.stringify(db[mobile])
         });
         const j = await res.json();
-        if (j && j.ok) syncStatus = '☁️ शीटवर सेव्ह झाले';
+        if (j && j.ok) syncStatus = '☁️ Google Sheet वर सेव्ह झाले';
       } catch (e) {
         syncStatus = '💾 डिव्हाइसवर सेव्ह झाले (शीट ऑफलाइन)';
       }
     }
+
+    // मॅच सेव्ह होताच लॉबीवरील सिंक चिप अपडेट करा आणि जुनी "नवीन खाते" पट्टी लपवा
+    if (lobbySyncChip) lobbySyncChip.textContent = syncStatus;
+    if (isEnd && acctStatus) acctStatus.style.display = 'none';
+
     return syncStatus;
   }
 
   // Edit Profile Modal handlers
   function openEditProfileModal() {
     if (!editProfileModal) return;
-    editMobile.value = cleanMobile(inpMobile.value || currentProfile.mobile);
-    editName.value = (inpName.value || currentProfile.name || '').trim();
-    const vNow = inpVillage.value || currentProfile.village || VILLAGES[0].name;
+    editMobile.value = cleanMobile(currentProfile.mobile || inpMobile.value);
+    editName.value = (currentProfile.name || (inpName && inpName.value) || '').trim();
+    const vNow = currentProfile.village || (inpVillage && inpVillage.value) || VILLAGES[0].name;
     if (editVillage) {
       editVillage.value = VILLAGES.some(v => v.name === vNow) ? vNow : VILLAGES[0].name;
     }
     if (editStatus) editStatus.style.display = 'none';
     editProfileModal.style.display = 'flex';
-    editMobile.focus();
+    editName.focus();
   }
 
   function closeEditProfileModal() {
@@ -495,8 +505,8 @@
       }
 
       inpMobile.value = newMobile;
-      inpName.value = newName;
-      inpVillage.value = newVillage;
+      if (inpName) inpName.value = newName;
+      if (inpVillage) inpVillage.value = newVillage;
       safeSet(LS_LAST_MOBILE, newMobile);
 
       if (editStatus) {
@@ -536,7 +546,7 @@
 
   document.getElementById('btn-switch-acct').onclick = () => {
     inpMobile.value = '';
-    inpName.value = '';
+    if (inpName) inpName.value = '';
     if (p1Name) p1Name.value = '';
     if (p1Village) p1Village.value = VILLAGES[0].name;
     if (p1NewBox) p1NewBox.classList.add('hidden');
@@ -547,7 +557,7 @@
       matches: 0, kills: 0, wins: 0, bestRank: 0, profileRank: 'सभासद', rankIdx: 0, updatedAt: ''
     });
     updateLobbyRankUI();
-    setProfileEditState(true);
+    setProfileEditState(false);
     showLobbyPage(1);
     inpMobile.focus();
   };
@@ -694,8 +704,10 @@
   // 4. MATCH START, END & CONFETTI
   // =========================================================================
   function startMatchNow() {
-    const mobile = cleanMobile(inpMobile.value || currentProfile.mobile);
-    const name = inpName.value.trim();
+    const mobile = cleanMobile(currentProfile.mobile || inpMobile.value);
+    const name = (currentProfile.name || (inpName && inpName.value) || '').trim();
+    const village = (currentProfile.village || (inpVillage && inpVillage.value) || '').trim();
+
     if (mobile.length !== 10) {
       showLobbyPage(1);
       p1Status.style.display = 'block';
@@ -704,21 +716,8 @@
       inpMobile.focus();
       return;
     }
-    if (!name) {
-      setProfileEditState(true);
-      acctStatus.style.display = 'block';
-      acctStatus.className = 'acct-status warn';
-      acctStatus.textContent = '⚠️ कृपया खेळाडूचे नाव लिहा!';
-      inpName.focus();
-      return;
-    }
-    const village = (inpVillage.value || '').trim();
-    if (!village) {
-      setProfileEditState(true);
-      acctStatus.style.display = 'block';
-      acctStatus.className = 'acct-status warn';
-      acctStatus.textContent = '⚠️ कृपया गावाचे नाव निवडा (उदा. ओझर)!';
-      inpVillage.focus();
+    if (!name || !village) {
+      openEditProfileModal();
       return;
     }
 
@@ -838,6 +837,10 @@
     document.getElementById('end-modal').style.display = 'none';
     document.getElementById('hud').style.display = 'none';
     document.getElementById('lobby-screen').style.display = 'flex';
+    if (acctStatus) acctStatus.style.display = 'none';
+    if (currentProfile.matches > 0 && lobbySyncChip && lobbySyncChip.textContent.includes('पहिल्या मॅचनंतर')) {
+      lobbySyncChip.textContent = '✅ खाते सेव्ह व सिंक आहे';
+    }
     showLobbyPage(2);
     updateLobbyRankUI();
   };
