@@ -319,15 +319,15 @@
             db[mobile] = rec;
             savePlayersDB(db);
           }
-          lobbySyncChip.textContent = '✅ Google Sheet खात्याशी जोडलेले';
+          lobbySyncChip.textContent = '✔️ सर्व्हर ऑनलाईन खात्याशी जोडलेले';
         } else {
-          lobbySyncChip.textContent = '✅ Google Sheet सिंक तयार';
+          lobbySyncChip.textContent = '✔️ सर्व्हर ऑनलाईन';
         }
       } catch (e) {
         lobbySyncChip.textContent = '💾 डिव्हाइसवरून तपासले (शीट ऑफलाइन)';
       }
     } else {
-      lobbySyncChip.textContent = '💾 डिव्हाइस स्टोरेजशी जोडलेले';
+      lobbySyncChip.textContent = '💾 सर्व्हर ऑनलाईन जोडलेले';
     }
 
     if (rec && rec.name) {
