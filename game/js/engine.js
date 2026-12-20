@@ -46,19 +46,189 @@
     setTimeout(() => d.remove(), 5500);
   }
 
-  function spawnLootItem(x, z, type, weaponId, isDeath, ownerName) {
+  function checkCrateEmpty(crate) {
+    if (!crate || crate.taken) return;
+    if (!crate.items || crate.items.length === 0) {
+      crate.taken = true;
+      if (crate.mesh) crate.mesh.visible = false;
+      if (window.GameControls && window.GameControls.getOpenLootCrate() === crate) {
+        window.GameControls.closeLootPopup();
+      }
+    }
+  }
+
+  function spawnLootCrate(x, z, items, opts) {
+    const validItems = (items || []).filter(Boolean);
+    if (validItems.length === 0) return null;
+    const o = opts || {};
     const safePos = window.GameMap.resolveCollisions(x, z, 0.9);
     const y = window.GameMap.getGroundY(safePos.x, safePos.z) + 0.45;
     const g = new THREE.Group(); g.position.set(safePos.x, y, safePos.z);
-    const mat = isDeath ? lootMats.death : (type === 'med' ? lootMats.med : type === 'armor' ? lootMats.armor : (weaponId === 'awm' ? lootMats.awm : lootMats.weapon));
+
+    const firstW = validItems.find(it => it.type === 'weapon');
+    const mat = o.isDeath ? lootMats.death
+      : (validItems.every(it => it.type === 'med') ? lootMats.med
+      : (validItems.every(it => it.type === 'armor') ? lootMats.armor
+      : (firstW && firstW.weaponId === 'awm' ? lootMats.awm : lootMats.weapon)));
+
     g.add(new THREE.Mesh(lootBoxGeo, mat));
-    if (isDeath) { const beam = new THREE.Mesh(deathBeamGeo, deathBeamMat); beam.position.y = 8; g.add(beam); }
+    if (o.isDeath) { const beam = new THREE.Mesh(deathBeamGeo, deathBeamMat); beam.position.y = 8; g.add(beam); }
     lootGroup.add(g);
-    G.LOOT.push({ x: safePos.x, y, z: safePos.z, type, weaponId, isDeath: !!isDeath, ownerName: ownerName || '', mesh: g, taken: false });
+
+    const crate = {
+      x: safePos.x, y, z: safePos.z,
+      kind: o.kind || (o.isDeath ? 'death' : 'normal'),
+      isDeath: !!o.isDeath, ownerName: o.ownerName || '',
+      items: validItems, mesh: g, taken: false
+    };
+    G.LOOT.push(crate);
+    return crate;
+  }
+
+  function buildRandomLootItems(forcedWeapon, forcedType) {
+    const { WEAPONS, nextUid } = window.GameControls;
+    const wPool = ['akm', 'm416', 's12k', 'akm', 'm416', 'awm'];
+    const scopePool = ['2x', '2x', '4x', '4x', '6x', '8x'];
+    const items = [];
+    const targetCount = 2 + Math.floor(Math.random() * 4);
+
+    const addWeaponBundle = wId => {
+      const wb = WEAPONS[wId] || WEAPONS.akm;
+      items.push({ uid: nextUid(), type: 'weapon', weaponId: wb.id, ammo: wb.mag, scope: '1x' });
+      const cnt = wb.id === 'awm' ? 10 : (wb.id === 's12k' ? 16 : 30 + Math.floor(Math.random() * 3) * 15);
+      items.push({ uid: nextUid(), type: 'ammo', ammoType: wb.ammoType, count: cnt });
+    };
+
+    if (forcedWeapon) addWeaponBundle(forcedWeapon);
+    else if (forcedType === 'med') items.push({ uid: nextUid(), type: 'med', count: 1 + (Math.random() < 0.35 ? 1 : 0) });
+    else if (forcedType === 'armor') items.push({ uid: nextUid(), type: 'armor', value: 45 + Math.floor(Math.random() * 4) * 15 });
+    else {
+      const r = Math.random();
+      if (r < 0.56) addWeaponBundle(wPool[Math.floor(Math.random() * wPool.length)]);
+      else if (r < 0.8) items.push({ uid: nextUid(), type: 'med', count: 1 });
+      else items.push({ uid: nextUid(), type: 'armor', value: 50 + Math.floor(Math.random() * 3) * 15 });
+    }
+
+    let guard = 12;
+    while (items.length < targetCount && guard-- > 0) {
+      const r = Math.random();
+      if (r < 0.28) items.push({ uid: nextUid(), type: 'scope', scope: scopePool[Math.floor(Math.random() * scopePool.length)] });
+      else if (r < 0.50) items.push({ uid: nextUid(), type: 'med', count: 1 });
+      else if (r < 0.66) items.push({ uid: nextUid(), type: 'armor', value: 45 + Math.floor(Math.random() * 4) * 15 });
+      else if (r < 0.84) {
+        const bagLv = Math.random() < 0.36 ? 2 : 1;
+        if (!items.some(it => it.type === 'bag')) items.push({ uid: nextUid(), type: 'bag', level: bagLv });
+      } else {
+        const rw = WEAPONS[wPool[Math.floor(Math.random() * wPool.length)]];
+        items.push({ uid: nextUid(), type: 'ammo', ammoType: rw.ammoType, count: rw.id === 'awm' ? 10 : 30 });
+      }
+    }
+    return items.slice(0, 5);
+  }
+
+  function dropItemToGround(x, z, item, preferredCrate) {
+    if (!G || !item) return null;
+    if (preferredCrate && !preferredCrate.taken && Math.hypot(preferredCrate.x - x, preferredCrate.z - z) < 5.0) {
+      preferredCrate.items.push(item);
+      return preferredCrate;
+    }
+    let nearDrop = null, bestD = 3.2;
+    for (const c of G.LOOT) {
+      if (c.taken || c.kind !== 'drop') continue;
+      const d = Math.hypot(c.x - x, c.z - z);
+      if (d < bestD) { bestD = d; nearDrop = c; }
+    }
+    if (nearDrop) { nearDrop.items.push(item); return nearDrop; }
+    return spawnLootCrate(x, z, [item], { kind: 'drop', isDeath: false });
   }
 
   function dropDeathCrate(bot) {
-    spawnLootItem(bot.x, bot.z, 'death', bot.weaponId || 'akm', true, bot.name);
+    const { nextUid, ensureEntityInventory, AMMO_INFO } = window.GameControls;
+    ensureEntityInventory(bot);
+    const items = [];
+    if (bot.bagLevel >= 1) items.push({ uid: nextUid(), type: 'bag', level: bot.bagLevel });
+    bot.slots.forEach(w => {
+      if (w) items.push({ uid: nextUid(), type: 'weapon', weaponId: w.id, ammo: w.ammo, scope: w.scope || '1x' });
+    });
+    Object.keys(AMMO_INFO).forEach(k => {
+      const cnt = bot.ammoBag[k] || 0;
+      if (cnt > 0) items.push({ uid: nextUid(), type: 'ammo', ammoType: k, count: cnt });
+    });
+    bot.bagScopes.forEach(sc => { if (sc && sc !== '1x') items.push({ uid: nextUid(), type: 'scope', scope: sc }); });
+    if (bot.medkits > 0) items.push({ uid: nextUid(), type: 'med', count: bot.medkits });
+    if (bot.armor > 0) items.push({ uid: nextUid(), type: 'armor', value: Math.ceil(bot.armor) });
+    if (items.length > 0) spawnLootCrate(bot.x, bot.z, items, { kind: 'death', isDeath: true, ownerName: bot.name });
+  }
+
+  function botLootFromCrate(bot, crate) {
+    const { WEAPONS, SCOPES, tryPickupItem, ensureEntityInventory } = window.GameControls;
+    if (!bot || !crate || crate.taken || !crate.items.length) return;
+    ensureEntityInventory(bot);
+
+    let safety = 24;
+    for (let i = 0; i < crate.items.length && safety-- > 0; i++) {
+      const it = crate.items[i];
+      if (!it) continue;
+      let shouldTake = false;
+      if (it.type === 'bag' && it.level > (bot.bagLevel || 0)) shouldTake = true;
+      else if (it.type === 'armor' && it.value > (bot.armor || 0)) shouldTake = true;
+      else if (it.type === 'med' && (bot.medkits || 0) < 4) shouldTake = true;
+      else if (it.type === 'scope') {
+        const activeW = bot.slots[bot.activeSlot];
+        const curRank = (activeW && SCOPES[activeW.scope]) ? SCOPES[activeW.scope].rank : 1;
+        const newRank = SCOPES[it.scope] ? SCOPES[it.scope].rank : 1;
+        if (newRank > curRank || bot.bagScopes.length < 2) shouldTake = true;
+      } else if (it.type === 'weapon') {
+        const newTier = (WEAPONS[it.weaponId] && WEAPONS[it.weaponId].tier) || 1;
+        const hasSame = bot.slots.some(w => w && w.id === it.weaponId);
+        if (!bot.slots[0] || !bot.slots[1]) { if (!hasSame) shouldTake = true; }
+        else if (!hasSame) {
+          const t0 = WEAPONS[bot.slots[0].id] ? WEAPONS[bot.slots[0].id].tier : 1;
+          const t1 = WEAPONS[bot.slots[1].id] ? WEAPONS[bot.slots[1].id].tier : 1;
+          const weakIdx = t0 <= t1 ? 0 : 1;
+          if (newTier > Math.min(t0, t1)) { bot.activeSlot = weakIdx; shouldTake = true; }
+        }
+      } else if (it.type === 'ammo') {
+        if (bot.slots.some(w => w && w.ammoType === it.ammoType) && (bot.ammoBag[it.ammoType] || 0) < 120) shouldTake = true;
+      }
+      if (shouldTake) {
+        const before = crate.items.length;
+        tryPickupItem(bot, crate, i, false);
+        if (crate.items.length < before) i--;
+      }
+    }
+
+    const activeW = bot.slots[bot.activeSlot];
+    if (activeW && bot.bagScopes.length > 0) {
+      let bestIdx = -1, bestRank = (SCOPES[activeW.scope] && SCOPES[activeW.scope].rank) || 1;
+      bot.bagScopes.forEach((sc, idx) => {
+        const r = (SCOPES[sc] && SCOPES[sc].rank) || 1;
+        if (r > bestRank) { bestRank = r; bestIdx = idx; }
+      });
+      if (bestIdx !== -1) {
+        const oldSc = activeW.scope || '1x';
+        activeW.scope = bot.bagScopes.splice(bestIdx, 1)[0];
+        if (oldSc !== '1x') bot.bagScopes.push(oldSc);
+      }
+    }
+    checkCrateEmpty(crate);
+  }
+
+  function chooseBotCombatWeapon(bot, dist) {
+    window.GameControls.ensureEntityInventory(bot);
+    let bestIdx = bot.activeSlot, bestScore = -1;
+    for (let s = 0; s < 2; s++) {
+      const w = bot.slots[s];
+      if (!w) continue;
+      if (w.ammo + (bot.ammoBag[w.ammoType] || 0) <= 0) continue;
+      let score = w.tier || 1;
+      if (w.id === 'awm' && dist > 42) score += 6;
+      else if (w.id === 's12k' && dist < 24) score += 5;
+      else if ((w.id === 'm416' || w.id === 'akm') && dist >= 18 && dist <= 90) score += 4;
+      if (score > bestScore) { bestScore = score; bestIdx = s; }
+    }
+    if (bot.slots[bestIdx]) bot.activeSlot = bestIdx;
+    return bot.slots[bot.activeSlot];
   }
 
   function spawnTracer(from, to, color) {
@@ -78,6 +248,7 @@
     setTimeout(() => { df.style.boxShadow = 'inset 0 0 85px rgba(220,38,38,0)'; }, 180);
     window.GameControls.updateHUD();
     if (G.player.hp <= 0) {
+      window.GameControls.closeLootPopup();
       addKillFeed(isZone ? `${G.currentProfile.name} ${source}मध्ये बाद झाला` : `${source} ने ${G.currentProfile.name} ला ठार केले`);
       G.endMatch(false, source);
     }
@@ -141,9 +312,10 @@
 
   function resetMatchEntities() {
     const { VILLAGES, HOUSES, BALUMAMA_BHAVAN, KARAK_HOSPITAL, resolveCollisions, getGroundY } = window.GameMap;
-    const { WEAPONS } = window.GameControls;
+    const { WEAPONS, createEmptyAmmoBag, makeWeaponInstance } = window.GameControls;
     const { BOT_DRESSES, createArticulatedSoldier } = window.PlayerModels;
 
+    window.GameControls.closeLootPopup();
     G.BOTS.forEach(b => G.scene.remove(b.av.root)); G.BOTS.length = 0;
     while (lootGroup.children.length) lootGroup.remove(lootGroup.children[0]); G.LOOT.length = 0;
     while (bulletGroup.children.length) bulletGroup.remove(bulletGroup.children[0]); BULLETS.length = 0;
@@ -152,19 +324,25 @@
     const startPos = resolveCollisions(spawnV.x + (Math.random() - 0.5) * 28, spawnV.z + (Math.random() - 0.5) * 28, 1.0);
     const groundY = getGroundY(startPos.x, startPos.z);
 
+    const pAmmo = createEmptyAmmoBag();
+    pAmmo['9mm'] = 60;
+
     Object.assign(G.player, {
       x: startPos.x, z: startPos.z, y: groundY + 34,
       vx: 0, vy: 0, vz: 0,
       yaw: Math.random() * Math.PI * 2, pitch: -0.18,
       hp: 100, armor: 0, medkits: 1, kills: 0,
+      bagLevel: 0, ammoBag: pAmmo, bagScopes: [],
       crouching: false, grounded: false, parachuting: true,
-      slots: [{ ...WEAPONS.pistol, ammo: WEAPONS.pistol.mag }, null],
+      slots: [makeWeaponInstance('pistol', WEAPONS.pistol.mag, '1x'), null],
       activeSlot: 0, fireCd: 0
     });
     window.GameControls.setScopeLevel(0);
     window.GameControls.setCamModeIdx(0);
+    window.GameControls.syncActiveWeaponScope();
     if (G.playerAvatar.chute) G.playerAvatar.chute.visible = true;
     window.GameControls.updateCamViewUI();
+    window.GameControls.updateHUD();
 
     const endV = VILLAGES[Math.floor(Math.random() * VILLAGES.length)];
     Object.assign(G.zone, {
@@ -175,23 +353,19 @@
     Object.assign(G.redZone, { active: false, bombing: false, timer: 20 + Math.random() * 12 });
     redZoneMesh.visible = false;
 
-    const wPool = ['akm', 'm416', 's12k', 'akm', 'm416', 'awm'];
     HOUSES.forEach(h => {
       if (Math.random() < 0.85) {
-        const r = Math.random();
         const lx = h.x + (Math.random() > 0.5 ? 5.2 : -5.2);
         const lz = h.z + (Math.random() - 0.5) * 3.0;
-        if (r < 0.56) spawnLootItem(lx, lz, 'weapon', wPool[Math.floor(Math.random() * wPool.length)], false);
-        else if (r < 0.8) spawnLootItem(lx, lz, 'med', null, false);
-        else spawnLootItem(lx, lz, 'armor', null, false);
+        spawnLootCrate(lx, lz, buildRandomLootItems(), { kind: 'normal' });
       }
     });
     VILLAGES.forEach(v => {
-      spawnLootItem(v.x + 5, v.z - 5, 'weapon', wPool[Math.floor(Math.random() * wPool.length)], false);
-      spawnLootItem(v.x - 5, v.z + 5, 'med', null, false);
+      spawnLootCrate(v.x + 5, v.z - 5, buildRandomLootItems(), { kind: 'normal' });
+      spawnLootCrate(v.x - 5, v.z + 5, buildRandomLootItems(null, 'med'), { kind: 'normal' });
     });
-    spawnLootItem(BALUMAMA_BHAVAN.x + 3, BALUMAMA_BHAVAN.z + 6, 'weapon', 'awm', false);
-    spawnLootItem(KARAK_HOSPITAL.x + 2, KARAK_HOSPITAL.z + 6, 'med', null, false);
+    spawnLootCrate(BALUMAMA_BHAVAN.x + 3, BALUMAMA_BHAVAN.z + 6, buildRandomLootItems('awm'), { kind: 'normal' });
+    spawnLootCrate(KARAK_HOSPITAL.x + 2, KARAK_HOSPITAL.z + 6, buildRandomLootItems(null, 'med'), { kind: 'normal' });
 
     const vIndices = VILLAGES.map((_, idx) => idx);
     for (let i = vIndices.length - 1; i > 0; i--) {
@@ -217,10 +391,17 @@
       const by = getGroundY(bp.x, bp.z);
       av.root.position.set(bp.x, by, bp.z);
       G.scene.add(av.root);
+
+      const bAmmo = createEmptyAmmoBag();
+      bAmmo['9mm'] = 60;
+
       G.BOTS.push({
         name: BOT_NAMES[i], av, homeVillageIdx: homeIdx,
         x: bp.x, z: bp.z, y: by, yaw: Math.random() * 6.28,
-        hp: 100, armor: 20, medkits: 2, alive: true, weaponId: wPool[i % 4],
+        hp: 100, armor: 0, medkits: 1, alive: true,
+        bagLevel: 0, ammoBag: bAmmo, bagScopes: [],
+        slots: [makeWeaponInstance('pistol', WEAPONS.pistol.mag, '1x'), null],
+        activeSlot: 0,
         tx: bp.x, tz: bp.z, fireCd: 1.2 + Math.random() * 1.5, moveT: 0,
         strafeT: 1, strafeDir: 1, coverT: 0, healT: 0,
         stuckTimer: 0, lastCheckX: bp.x, lastCheckZ: bp.z, unstuckT: 0
@@ -248,7 +429,7 @@
         const { player, zone, redZone, BOTS, LOOT, playerAvatar } = G;
         const { VILLAGES, resolveCollisions, getGroundY, getVillageAt, isIndoors, findNearestCover, hasTerrainCover, drawMapCanvas } = window.GameMap;
         const { animateSoldier } = window.PlayerModels;
-        const { WEAPONS, CAM_MODES } = window.GameControls;
+        const { CAM_MODES } = window.GameControls;
         const joy = window.GameControls.getJoy();
         const keys = window.GameControls.getKeys();
 
@@ -343,15 +524,24 @@
         const iBtn = document.getElementById('btn-interact');
         G.pendingInteract = null;
         if (!player.parachuting) {
+          let nearCrate = null, bestCD = 4.8;
           for (const it of LOOT) {
-            if (!it.taken && Math.hypot(player.x - it.x, player.z - it.z) < 4.8) {
-              G.pendingInteract = { kind: 'loot', obj: it };
-              iBtn.textContent = it.isDeath ? `💀 ${it.ownerName} चा लूट बॉक्स` : (it.type === 'med' ? '🩹 मेडकिट घ्या' : it.type === 'armor' ? '🛡️ आर्मर घ्या' : `🔫 ${WEAPONS[it.weaponId].name} घ्या`);
-              break;
-            }
+            if (it.taken || !it.items || it.items.length === 0) continue;
+            const d = Math.hypot(player.x - it.x, player.z - it.z);
+            if (d < bestCD) { bestCD = d; nearCrate = it; }
+          }
+          if (nearCrate) {
+            G.pendingInteract = { kind: 'loot', obj: nearCrate };
+            const cnt = nearCrate.items.length;
+            iBtn.textContent = nearCrate.isDeath ? `💀 ${nearCrate.ownerName} चा लूट बॉक्स (${cnt})` : `📦 लूट घ्या (${cnt} वस्तू)`;
           }
         }
         iBtn.style.display = G.pendingInteract ? 'block' : 'none';
+
+        const openCrate = window.GameControls.getOpenLootCrate();
+        if (openCrate && (openCrate.taken || !openCrate.items || openCrate.items.length === 0 || Math.hypot(player.x - openCrate.x, player.z - openCrate.z) > 5.2)) {
+          window.GameControls.closeLootPopup();
+        }
 
         zone.timer -= dt;
         if (!zone.shrinking && zone.timer <= 0) {
@@ -399,7 +589,9 @@
             }
             for (const b of BOTS) {
               if (b.alive && Math.hypot(b.x - redZone.x, b.z - redZone.z) < redZone.r && !isIndoors(b.x, b.z) && Math.random() < 0.25) {
-                b.hp -= 35;
+                const soak = Math.min(b.armor || 0, 35 * 0.35);
+                b.armor = Math.max(0, (b.armor || 0) - soak);
+                b.hp -= (35 - soak);
                 if (b.hp <= 0) {
                   b.alive = false; G.scene.remove(b.av.root); dropDeathCrate(b);
                   addKillFeed(`${b.name} रेड झोनमध्ये बाद झाला`); window.GameControls.updateHUD();
@@ -466,44 +658,54 @@
             const cov = findNearestCover(b.x, b.z);
             if (cov) { b.tx = cov.x; b.tz = cov.z; bSpd = 9.6 * rsAI.botSpdMult; }
           } else if (targetObj) {
+            const bw = chooseBotCombatWeapon(b, targetDist);
             const angToT = Math.atan2(targetObj.x - b.x, targetObj.z - b.z);
             b.yaw = angToT;
             const strafeAng = angToT + (Math.PI * 0.5) * b.strafeDir;
             bSpd = 6.8 * rsAI.botSpdMult;
             const bPos = resolveCollisions(b.x + Math.sin(strafeAng) * bSpd * dt, b.z + Math.cos(strafeAng) * bSpd * dt, 0.82);
             b.x = bPos.x; b.z = bPos.z;
-            if (b.fireCd <= 0) {
-              const bw = WEAPONS[b.weaponId] || WEAPONS.pistol;
-              b.fireCd = Math.max(0.32, (Math.max(0.55, bw.rate * 3.8) + Math.random() * 0.5) * rsAI.botFireCdMult);
-              b.av.flashT = 0.08;
-              spawnTracer(new THREE.Vector3(b.x, b.y + 1.6, b.z), new THREE.Vector3(targetObj.x, targetObj.y + 1.5, targetObj.z), targetIsPlayer ? 0xf97316 : 0xfb923c);
-              if (targetIsPlayer) {
-                if (Math.random() < (0.32 + rsAI.botAccBonus)) damagePlayer(Math.round(bw.dmg * 0.36), b.name, false);
-              } else if (Math.random() < (0.46 + rsAI.botAccBonus)) {
-                targetObj.hp -= Math.round(bw.dmg * 0.45);
-                if (targetObj.hp < 65) targetObj.coverT = 3.0;
-                if (targetObj.hp <= 0) {
-                  targetObj.alive = false; G.scene.remove(targetObj.av.root); dropDeathCrate(targetObj);
-                  addKillFeed(`${b.name} ने ${targetObj.name} ला ठार केले`); window.GameControls.updateHUD();
-                  if (BOTS.filter(x => x.alive).length === 0) G.endMatch(true);
+            if (bw && b.fireCd <= 0) {
+              if (bw.ammo <= 0) {
+                const avail = b.ammoBag[bw.ammoType] || 0;
+                if (avail > 0) {
+                  const need = Math.min(bw.mag, avail);
+                  bw.ammo = need; b.ammoBag[bw.ammoType] = avail - need; b.fireCd = 0.85;
+                } else {
+                  const other = b.activeSlot === 0 ? 1 : 0;
+                  if (b.slots[other]) b.activeSlot = other;
+                }
+              } else {
+                bw.ammo--;
+                b.fireCd = Math.max(0.32, (Math.max(0.55, bw.rate * 3.8) + Math.random() * 0.5) * rsAI.botFireCdMult);
+                b.av.flashT = 0.08;
+                spawnTracer(new THREE.Vector3(b.x, b.y + 1.6, b.z), new THREE.Vector3(targetObj.x, targetObj.y + 1.5, targetObj.z), targetIsPlayer ? 0xf97316 : 0xfb923c);
+                if (targetIsPlayer) {
+                  if (Math.random() < (0.32 + rsAI.botAccBonus)) damagePlayer(Math.round(bw.dmg * 0.36), b.name, false);
+                } else if (Math.random() < (0.46 + rsAI.botAccBonus)) {
+                  const rawDmg = Math.round(bw.dmg * 0.45);
+                  const soak = Math.min(targetObj.armor || 0, rawDmg * 0.35);
+                  targetObj.armor = Math.max(0, (targetObj.armor || 0) - soak);
+                  targetObj.hp -= (rawDmg - soak);
+                  if (targetObj.hp < 65) targetObj.coverT = 3.0;
+                  if (targetObj.hp <= 0) {
+                    targetObj.alive = false; G.scene.remove(targetObj.av.root); dropDeathCrate(targetObj);
+                    addKillFeed(`${b.name} ने ${targetObj.name} ला ठार केले`); window.GameControls.updateHUD();
+                    if (BOTS.filter(x => x.alive).length === 0) G.endMatch(true);
+                  }
                 }
               }
             }
           } else {
             let nearLoot = null, bestLD = 45;
             for (let k = 0; k < LOOT.length; k++) {
-              const it = LOOT[k]; if (it.taken) continue;
+              const it = LOOT[k]; if (it.taken || !it.items || it.items.length === 0) continue;
               const ld = Math.hypot(it.x - b.x, it.z - b.z);
               if (ld < bestLD) { bestLD = ld; nearLoot = it; }
             }
             if (nearLoot) {
               b.tx = nearLoot.x; b.tz = nearLoot.z; bSpd = 8.0 * rsAI.botSpdMult;
-              if (bestLD < 3.2) {
-                nearLoot.taken = true; nearLoot.mesh.visible = false;
-                if (nearLoot.isDeath || nearLoot.type === 'weapon') b.weaponId = nearLoot.weaponId || 'akm';
-                if (nearLoot.isDeath || nearLoot.type === 'med') b.medkits++;
-                if (nearLoot.isDeath || nearLoot.type === 'armor') b.armor = Math.min(100, b.armor + 45);
-              }
+              if (bestLD < 3.4) botLootFromCrate(b, nearLoot);
             } else {
               if (b.moveT <= 0) {
                 const pa = Math.random() * Math.PI * 2, pd = 25 + Math.random() * 50;
@@ -602,6 +804,8 @@
     init,
     resetMatchEntities,
     firePlayerWeapon,
+    dropItemToGround,
+    checkCrateEmpty,
     showBanner,
     addKillFeed
   };
