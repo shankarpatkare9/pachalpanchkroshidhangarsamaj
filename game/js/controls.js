@@ -13,20 +13,31 @@
     s12k:   { id: 's12k',   name: 'S12K शॉटगन', dmg: 52, mag: 8,  reserve: 40,  rate: 0.48, range: 55,  heavy: true  }
   };
 
+  const SCOPES = {
+    '1x': { label: '1x', fov: 46, sens: 0.0036, tag: '1x रेड डॉट' },
+    '2x': { label: '2x', fov: 34, sens: 0.0028, tag: '2x स्कोप' },
+    '4x': { label: '4x', fov: 22, sens: 0.0020, tag: '4x स्कोप' },
+    '6x': { label: '6x', fov: 15, sens: 0.0014, tag: '6x स्कोप' },
+    '8x': { label: '8x', fov: 11, sens: 0.0010, tag: '8x स्कोप' }
+  };
+
   const DEFAULT_LAYOUT = {
-    joy:    { x: 18, y: 82, s: 100, o: 100 },
-    status: { x: 50, y: 88, s: 94,  o: 100 },
-    scope:  { x: 73, y: 69, s: 96,  o: 100 },
-    med:    { x: 85, y: 69, s: 96,  o: 100 },
-    reload: { x: 71, y: 81, s: 96,  o: 100 },
-    jump:   { x: 93, y: 74, s: 94,  o: 100 },
-    crouch: { x: 74, y: 92, s: 94,  o: 100 },
-    fire:   { x: 88, y: 86, s: 100, o: 100 }
+    joy:       { x: 18, y: 82, s: 100, o: 100 },
+    status:    { x: 50, y: 88, s: 94,  o: 100 },
+    scope:     { x: 73, y: 69, s: 96,  o: 100 },
+    med:       { x: 85, y: 69, s: 96,  o: 100 },
+    reload:    { x: 71, y: 81, s: 96,  o: 100 },
+    jump:      { x: 93, y: 74, s: 94,  o: 100 },
+    crouch:    { x: 74, y: 92, s: 94,  o: 100 },
+    fire:      { x: 88, y: 86, s: 100, o: 100 },
+    bag:       { x: 10, y: 64, s: 94,  o: 100 },
+    scopedrop: { x: 88, y: 58, s: 96,  o: 100 }
   };
 
   let G = null;
   let camModeIdx = 0;
-  let scopeLevel = 0;
+  let scopeLevel = 0; // 0 = OFF, 1 = ON
+  let selectedScope = '1x';
   let isEditingLayout = false;
   let selectedCtrlKey = null;
   let firingHeld = false;
@@ -35,26 +46,138 @@
 
   let hudLayout = JSON.parse(JSON.stringify(DEFAULT_LAYOUT));
 
+  function ensurePlayerScopes() {
+    if (!G || !G.player) return ['1x'];
+    if (!Array.isArray(G.player.scopes) || G.player.scopes.length === 0) {
+      G.player.scopes = ['1x'];
+    }
+    if (!G.player.scopes.includes(selectedScope)) {
+      selectedScope = G.player.scopes[0] || '1x';
+    }
+    return G.player.scopes;
+  }
+
+  function addScopeToBag(sc) {
+    const list = ensurePlayerScopes();
+    if (SCOPES[sc] && !list.includes(sc)) {
+      list.push(sc);
+      const order = ['1x', '2x', '4x', '6x', '8x'];
+      list.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    }
+  }
+
+  function renderScopeDropdown() {
+    const menu = document.getElementById('scope-drop-menu');
+    const lbl = document.getElementById('scope-drop-lbl');
+    if (lbl) lbl.textContent = selectedScope;
+    if (!menu) return;
+    const list = ensurePlayerScopes();
+    menu.innerHTML = '';
+    list.forEach(sc => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'scope-opt' + (sc === selectedScope ? ' active' : '');
+      btn.textContent = sc;
+      btn.onclick = e => {
+        e.stopPropagation();
+        selectedScope = sc;
+        menu.style.display = 'none';
+        updateScopeUI();
+        renderBagModal();
+      };
+      menu.appendChild(btn);
+    });
+  }
+
   function updateScopeUI() {
     if (!G) return;
+    ensurePlayerScopes();
     const ov = document.getElementById('scope-overlay');
     const lbl = document.getElementById('scope-lbl');
+    const dropLbl = document.getElementById('scope-drop-lbl');
     const ch = document.getElementById('crosshair');
     const sb = document.getElementById('btn-scope');
+    const tag = document.getElementById('scope-tag');
     const mode = CAM_MODES[camModeIdx];
     const baseFov = mode === 'FPP' ? 68 : mode === 'TPS' ? 54 : 62;
+    const cfg = SCOPES[selectedScope] || SCOPES['1x'];
+
+    if (dropLbl) dropLbl.textContent = cfg.label;
 
     if (scopeLevel === 0) {
-      G.camera.fov = baseFov; ov.style.display = 'none'; ch.style.display = 'block';
-      lbl.textContent = '1x'; sb.classList.remove('scope-on');
-    } else if (scopeLevel === 1) {
-      G.camera.fov = 26; ov.style.display = 'block'; ch.style.display = 'none';
-      document.getElementById('scope-tag').textContent = '4x स्कोप'; lbl.textContent = '4x'; sb.classList.add('scope-on');
+      G.camera.fov = baseFov;
+      if (ov) ov.style.display = 'none';
+      if (ch) ch.style.display = 'block';
+      if (lbl) lbl.textContent = cfg.label;
+      if (sb) sb.classList.remove('scope-on');
     } else {
-      G.camera.fov = 13; ov.style.display = 'block'; ch.style.display = 'none';
-      document.getElementById('scope-tag').textContent = '8x स्कोप'; lbl.textContent = '8x'; sb.classList.add('scope-on');
+      G.camera.fov = cfg.fov;
+      if (ov) ov.style.display = 'block';
+      if (ch) ch.style.display = 'none';
+      if (tag) tag.textContent = cfg.tag;
+      if (lbl) lbl.textContent = 'बंद';
+      if (sb) sb.classList.add('scope-on');
     }
     G.camera.updateProjectionMatrix();
+  }
+
+  function renderBagModal() {
+    if (!G) return;
+    const modal = document.getElementById('bag-modal');
+    if (!modal || modal.style.display !== 'flex') return;
+
+    const scopes = ensurePlayerScopes();
+
+    [0, 1].forEach(i => {
+      const card = document.getElementById('bag-slot-' + i);
+      const w = G.player.slots[i];
+      if (!card) return;
+      card.classList.toggle('active', G.player.activeSlot === i);
+      const nEl = document.getElementById(`bag-w${i}-name`);
+      const sEl = document.getElementById(`bag-w${i}-scope`);
+      const aEl = document.getElementById(`bag-w${i}-ammo`);
+      if (nEl) nEl.textContent = w ? w.name : 'रिकामा स्लॉट';
+      if (sEl) sEl.textContent = w ? selectedScope : '--';
+      if (aEl) aEl.textContent = w ? `${w.ammo} / ${w.reserve}` : '--';
+    });
+
+    const scList = document.getElementById('bag-scopes-list');
+    if (scList) {
+      scList.innerHTML = '';
+      scopes.forEach(sc => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'bag-chip' + (sc === selectedScope ? ' active' : '');
+        chip.textContent = `🔭 ${sc}`;
+        chip.onclick = () => {
+          selectedScope = sc;
+          updateScopeUI();
+          renderScopeDropdown();
+          renderBagModal();
+        };
+        scList.appendChild(chip);
+      });
+    }
+
+    const itList = document.getElementById('bag-items-list');
+    if (itList) {
+      itList.innerHTML = '';
+      const medChip = document.createElement('button');
+      medChip.type = 'button';
+      medChip.className = 'bag-chip';
+      medChip.textContent = `🩹 मेडकिट (${G.player.medkits}) - वापरा`;
+      medChip.onclick = () => {
+        useMedkit();
+        renderBagModal();
+      };
+      itList.appendChild(medChip);
+
+      const armChip = document.createElement('button');
+      armChip.type = 'button';
+      armChip.className = 'bag-chip';
+      armChip.textContent = `🛡️ आर्मर: ${Math.ceil(G.player.armor)}`;
+      itList.appendChild(armChip);
+    }
   }
 
   function updateCamViewUI() {
@@ -84,12 +207,15 @@
       el.querySelector('.wn').textContent = w ? w.name : 'रिकामा स्लॉट';
       el.querySelector('.wa').textContent = w ? `${w.ammo} / ${w.reserve}` : '--';
     });
+    renderScopeDropdown();
+    renderBagModal();
   }
 
   function reloadWeapon() {
     if (!G) return;
     const w = G.player.slots[G.player.activeSlot];
     if (!w || w.reserve <= 0 || w.ammo >= w.mag) return;
+    if (scopeLevel !== 0) { scopeLevel = 0; updateScopeUI(); }
     const need = Math.min(w.mag - w.ammo, w.reserve);
     w.ammo += need; w.reserve -= need;
     G.playTone(440, 0.1, 'square', 0.08);
@@ -105,6 +231,25 @@
     updateHUD();
   }
 
+  // Multi-touch सुरक्षित बाइंडिंग (जॉयस्टिक + फायर सोबत इतर बटणे लगेच चालण्यासाठी)
+  function bindMultiTouch(el, handler) {
+    if (!el) return;
+    let lastTouchTime = 0;
+    el.addEventListener('touchstart', e => {
+      if (isEditingLayout) return;
+      e.preventDefault();
+      e.stopPropagation();
+      lastTouchTime = Date.now();
+      if (G) G.initAudio();
+      handler(e);
+    }, { passive: false });
+    el.addEventListener('click', e => {
+      if (isEditingLayout) return;
+      if (Date.now() - lastTouchTime < 400) return;
+      handler(e);
+    });
+  }
+
   function init(sharedState) {
     G = sharedState;
 
@@ -117,8 +262,14 @@
     const ctrlEls = Array.from(document.querySelectorAll('.hud-ctrl'));
     function applyLayout() {
       ctrlEls.forEach(el => {
-        const k = el.dataset.key, cfg = hudLayout[k] || DEFAULT_LAYOUT[k];
-        el.style.left = cfg.x + '%'; el.style.top = cfg.y + '%';
+        const k = el.dataset.key;
+        if (!hudLayout[k] && DEFAULT_LAYOUT[k]) hudLayout[k] = { ...DEFAULT_LAYOUT[k] };
+        const cfg = hudLayout[k] || DEFAULT_LAYOUT[k];
+        if (!cfg) return;
+        el.style.left = cfg.x + '%';
+        el.style.top = cfg.y + '%';
+        el.style.right = 'auto';
+        el.style.bottom = 'auto';
         el.style.transform = `translate(-50%, -50%) scale(${(cfg.s || 100) / 100})`;
         el.style.opacity = (cfg.o || 100) / 100;
       });
@@ -129,6 +280,7 @@
       selectedCtrlKey = key;
       ctrlEls.forEach(el => el.classList.toggle('selected', el.dataset.key === key));
       const cfg = hudLayout[key] || DEFAULT_LAYOUT[key];
+      if (!cfg) return;
       document.getElementById('sl-size').value = cfg.s;
       document.getElementById('lbl-size').textContent = cfg.s + '%';
       document.getElementById('sl-op').value = cfg.o;
@@ -156,13 +308,13 @@
     }
 
     document.getElementById('sl-size').addEventListener('input', e => {
-      if (!selectedCtrlKey) return;
+      if (!selectedCtrlKey || !hudLayout[selectedCtrlKey]) return;
       hudLayout[selectedCtrlKey].s = Number(e.target.value);
       document.getElementById('lbl-size').textContent = e.target.value + '%';
       applyLayout();
     });
     document.getElementById('sl-op').addEventListener('input', e => {
-      if (!selectedCtrlKey) return;
+      if (!selectedCtrlKey || !hudLayout[selectedCtrlKey]) return;
       hudLayout[selectedCtrlKey].o = Number(e.target.value);
       document.getElementById('lbl-op').textContent = e.target.value + '%';
       applyLayout();
@@ -183,7 +335,7 @@
       });
     });
     window.addEventListener('pointermove', e => {
-      if (!isEditingLayout || !dragCtrl) return;
+      if (!isEditingLayout || !dragCtrl || !hudLayout[dragCtrl]) return;
       hudLayout[dragCtrl].x = Math.round(Math.max(8, Math.min(92, (e.clientX / window.innerWidth) * 100)) * 10) / 10;
       hudLayout[dragCtrl].y = Math.round(Math.max(16, Math.min(95, (e.clientY / window.innerHeight) * 100)) * 10) / 10;
       applyLayout();
@@ -240,7 +392,8 @@
     }, { passive: true });
     G.renderer.domElement.addEventListener('touchmove', e => {
       if (lookTouchId === null || G.gameState !== 'playing' || isEditingLayout) return;
-      const sens = scopeLevel === 2 ? 0.0012 : scopeLevel === 1 ? 0.0022 : 0.0048;
+      const cfg = SCOPES[selectedScope] || SCOPES['1x'];
+      const sens = scopeLevel ? cfg.sens : 0.0048;
       for (let i = 0; i < e.changedTouches.length; i++) {
         const t = e.changedTouches[i];
         if (t.identifier === lookTouchId) {
@@ -253,28 +406,30 @@
     G.renderer.domElement.addEventListener('touchend', e => {
       for (let i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === lookTouchId) lookTouchId = null;
     });
+    G.renderer.domElement.addEventListener('touchcancel', () => { lookTouchId = null; });
     G.renderer.domElement.addEventListener('mousedown', e => {
       if (G.gameState !== 'playing' || isEditingLayout) return;
       G.initAudio();
-      if (e.button === 2) { scopeLevel = (scopeLevel + 1) % 3; updateScopeUI(); return; }
+      if (e.button === 2) { scopeLevel = scopeLevel ? 0 : 1; updateScopeUI(); return; }
       lookMouse = true; lx = e.clientX; ly = e.clientY;
     });
     G.renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
     window.addEventListener('mousemove', e => {
       if (!lookMouse || G.gameState !== 'playing' || isEditingLayout) return;
-      const sens = scopeLevel === 2 ? 0.0012 : scopeLevel === 1 ? 0.0022 : 0.0045;
+      const cfg = SCOPES[selectedScope] || SCOPES['1x'];
+      const sens = scopeLevel ? cfg.sens : 0.0045;
       G.player.yaw -= (e.clientX - lx) * sens;
       G.player.pitch = Math.max(-0.85, Math.min(0.65, G.player.pitch - (e.clientY - ly) * sens));
       lx = e.clientX; ly = e.clientY;
     });
     window.addEventListener('mouseup', () => { lookMouse = false; });
 
-    // Fire Button
+    // Fire Button (Multi-touch)
     let fireTouchId = null;
     const fBtn = document.getElementById('btn-fire');
     fBtn.addEventListener('touchstart', e => {
       if (isEditingLayout) return;
-      e.preventDefault(); G.initAudio();
+      e.preventDefault(); e.stopPropagation(); G.initAudio();
       fireTouchId = e.changedTouches[0].identifier;
       firingHeld = true; window.GameEngine.firePlayerWeapon();
     }, { passive: false });
@@ -283,6 +438,7 @@
         if (e.changedTouches[i].identifier === fireTouchId) { fireTouchId = null; firingHeld = false; }
       }
     });
+    fBtn.addEventListener('touchcancel', () => { fireTouchId = null; firingHeld = false; });
     fBtn.addEventListener('mousedown', () => {
       if (!isEditingLayout) { firingHeld = true; window.GameEngine.firePlayerWeapon(); }
     });
@@ -290,6 +446,7 @@
 
     // Keyboard Controls
     const bigMapModal = document.getElementById('bigmap-modal');
+    const bagModal = document.getElementById('bag-modal');
     window.addEventListener('keydown', e => {
       keys[e.code] = true;
       if (G.gameState !== 'playing') return;
@@ -297,7 +454,15 @@
       if (e.code === 'KeyH') useMedkit();
       if (e.code === 'KeyC') G.player.crouching = !G.player.crouching;
       if (e.code === 'KeyV') cycleCamView();
-      if (e.code === 'KeyQ') { scopeLevel = (scopeLevel + 1) % 3; updateScopeUI(); }
+      if (e.code === 'KeyQ') { scopeLevel = scopeLevel ? 0 : 1; updateScopeUI(); }
+      if (e.code === 'KeyB' || e.code === 'Tab') {
+        e.preventDefault();
+        if (bagModal) {
+          const open = bagModal.style.display === 'flex';
+          bagModal.style.display = open ? 'none' : 'flex';
+          if (!open) { scopeLevel = 0; updateScopeUI(); renderBagModal(); }
+        }
+      }
       if (e.code === 'KeyF' || e.code === 'KeyE') document.getElementById('btn-interact').click();
       if (e.code === 'Space' && G.player.grounded) { G.player.vy = 8.4; G.player.grounded = false; }
       if (e.code === 'KeyM') {
@@ -308,12 +473,72 @@
     });
     window.addEventListener('keyup', e => { keys[e.code] = false; });
 
-    // HUD Action Buttons
-    document.getElementById('btn-scope').onclick = () => { if (!isEditingLayout) { scopeLevel = (scopeLevel + 1) % 3; updateScopeUI(); } };
-    document.getElementById('btn-med').onclick = () => { if (!isEditingLayout) useMedkit(); };
-    document.getElementById('btn-reload').onclick = () => { if (!isEditingLayout) reloadWeapon(); };
-    document.getElementById('btn-jump').onclick = () => { if (!isEditingLayout && G.player.grounded) { G.player.vy = 8.4; G.player.grounded = false; } };
-    document.getElementById('btn-crouch').onclick = () => { if (!isEditingLayout) G.player.crouching = !G.player.crouching; };
+    // HUD Action Buttons (Multi-touch enabled)
+    bindMultiTouch(document.getElementById('btn-scope'), () => {
+      scopeLevel = scopeLevel ? 0 : 1;
+      updateScopeUI();
+    });
+    bindMultiTouch(document.getElementById('btn-med'), () => useMedkit());
+    bindMultiTouch(document.getElementById('btn-reload'), () => reloadWeapon());
+    bindMultiTouch(document.getElementById('btn-jump'), () => {
+      if (G.player.grounded) { G.player.vy = 8.4; G.player.grounded = false; }
+    });
+    bindMultiTouch(document.getElementById('btn-crouch'), () => {
+      G.player.crouching = !G.player.crouching;
+    });
+    bindMultiTouch(document.getElementById('slot-0'), () => {
+      if (G.player.slots[0]) {
+        G.player.activeSlot = 0;
+        if (scopeLevel !== 0) { scopeLevel = 0; updateScopeUI(); }
+        updateHUD();
+      }
+    });
+    bindMultiTouch(document.getElementById('slot-1'), () => {
+      if (G.player.slots[1]) {
+        G.player.activeSlot = 1;
+        if (scopeLevel !== 0) { scopeLevel = 0; updateScopeUI(); }
+        updateHUD();
+      }
+    });
+
+    // नवीन: बॅग बटण आणि पॉपअप
+    bindMultiTouch(document.getElementById('btn-bag'), () => {
+      if (!bagModal) return;
+      const open = bagModal.style.display === 'flex';
+      bagModal.style.display = open ? 'none' : 'flex';
+      if (!open) {
+        if (scopeLevel !== 0) { scopeLevel = 0; updateScopeUI(); }
+        renderBagModal();
+      }
+    });
+    const btnCloseBag = document.getElementById('btn-close-bag');
+    if (btnCloseBag) btnCloseBag.onclick = () => { if (bagModal) bagModal.style.display = 'none'; };
+
+    const bagSlot0 = document.getElementById('bag-slot-0');
+    const bagSlot1 = document.getElementById('bag-slot-1');
+    if (bagSlot0) bagSlot0.onclick = () => { if (G.player.slots[0]) { G.player.activeSlot = 0; updateHUD(); } };
+    if (bagSlot1) bagSlot1.onclick = () => { if (G.player.slots[1]) { G.player.activeSlot = 1; updateHUD(); } };
+
+    const btnSwap = document.getElementById('btn-swap-weapons');
+    if (btnSwap) {
+      btnSwap.onclick = () => {
+        const tmp = G.player.slots[0];
+        G.player.slots[0] = G.player.slots[1];
+        G.player.slots[1] = tmp;
+        updateHUD();
+      };
+    }
+
+    // नवीन: स्कोप ड्रॉपडाऊन
+    const btnScopeDrop = document.getElementById('btn-scope-drop');
+    const scopeDropMenu = document.getElementById('scope-drop-menu');
+    bindMultiTouch(btnScopeDrop, () => {
+      if (!scopeDropMenu) return;
+      const open = scopeDropMenu.style.display === 'flex';
+      renderScopeDropdown();
+      scopeDropMenu.style.display = open ? 'none' : 'flex';
+    });
+
     document.getElementById('btnCamView').onclick = () => { if (!isEditingLayout) cycleCamView(); };
     document.getElementById('btn-sound').onclick = e => { G.soundOn = !G.soundOn; e.target.textContent = G.soundOn ? '🔊' : '🔇'; };
     document.getElementById('btn-day').onclick = e => {
@@ -330,9 +555,8 @@
       if (G.playerAvatar.chute) G.playerAvatar.chute.visible = false;
       document.getElementById('btn-cut-chute').style.display = 'none';
     };
-    document.getElementById('slot-0').onclick = () => { if (!isEditingLayout && G.player.slots[0]) { G.player.activeSlot = 0; updateHUD(); } };
-    document.getElementById('slot-1').onclick = () => { if (!isEditingLayout && G.player.slots[1]) { G.player.activeSlot = 1; updateHUD(); } };
 
+    // लूट घेतल्यावर बंदुकीसोबत स्कोप्सही बॅगेत जमा होतील
     document.getElementById('btn-interact').onclick = () => {
       if (!G.pendingInteract) return;
       const it = G.pendingInteract.obj;
@@ -341,11 +565,17 @@
         G.player.medkits++; G.player.armor = Math.min(100, G.player.armor + 40);
         const w = { ...WEAPONS[it.weaponId || 'akm'], ammo: WEAPONS[it.weaponId || 'akm'].mag };
         if (!G.player.slots[1]) { G.player.slots[1] = w; G.player.activeSlot = 1; } else G.player.slots[G.player.activeSlot] = w;
-      } else if (it.type === 'med') G.player.medkits++;
-      else if (it.type === 'armor') G.player.armor = Math.min(100, G.player.armor + 50);
-      else if (it.type === 'weapon') {
+        addScopeToBag('4x');
+        if (w.id === 'awm') addScopeToBag('8x');
+      } else if (it.type === 'med') {
+        G.player.medkits++;
+      } else if (it.type === 'armor') {
+        G.player.armor = Math.min(100, G.player.armor + 50);
+      } else if (it.type === 'weapon') {
         const w = { ...WEAPONS[it.weaponId], ammo: WEAPONS[it.weaponId].mag };
         if (!G.player.slots[1]) { G.player.slots[1] = w; G.player.activeSlot = 1; } else G.player.slots[G.player.activeSlot] = w;
+        if (w.id === 'awm') { addScopeToBag('6x'); addScopeToBag('8x'); }
+        else if (w.id === 'm416' || w.id === 'akm') { addScopeToBag('2x'); addScopeToBag('4x'); }
       }
       G.playLoot(); updateHUD();
     };
@@ -355,6 +585,8 @@
       bigMapModal.style.display = 'flex';
     };
     document.getElementById('btn-close-bigmap').onclick = () => { bigMapModal.style.display = 'none'; };
+
+    renderScopeDropdown();
   }
 
   window.GameControls = {
@@ -372,7 +604,7 @@
     isEditing: () => isEditingLayout,
     isFiring: () => firingHeld,
     getScopeLevel: () => scopeLevel,
-    setScopeLevel: v => { scopeLevel = v; },
+    setScopeLevel: v => { scopeLevel = v ? 1 : 0; },
     getCamModeIdx: () => camModeIdx,
     setCamModeIdx: v => { camModeIdx = v; }
   };
