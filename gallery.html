@@ -1,183 +1,573 @@
 <!DOCTYPE html>
-<html lang="mr" class="scroll-smooth">
+<html lang="mr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>फोटो गॅलरी | पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)</title>
-<meta name="description" content="पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) च्या सामाजिक, सांस्कृतिक, धार्मिक आणि क्रीडा उपक्रमांची क्षणचित्रे व गॅलरी.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-tailwind.config={theme:{extend:{colors:{maroonDark:'#4A0707',maroon:'#6B0F0F',maroonLight:'#8B1818',gold:'#FACC15',goldDark:'#CA8A04',saffron:'#EA580C',cream:'#FBF0D9'},fontFamily:{marathi:['"Noto Sans Devanagari"','sans-serif'],english:['"Poppins"','sans-serif']}}}}
-</script>
-<style>
-body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;color:#2D1212}
-.banner-bg{background:radial-gradient(circle at top,#8B1818 0%,#5C0A0A 65%,#3B0505 100%)}
-.gold-card{border:3px solid #FACC15;box-shadow:0 8px 20px rgba(92,10,10,.15);transition:transform .25s ease}
-.gold-card:hover{transform:translateY(-4px)}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>फोटो गॅलरी | पाचल पंचक्रोशी धनगर समाज (20 गावे)</title>
+  <meta name="description" content="पाचल पंचक्रोशी धनगर समाज (नोंदणी क्र. 0001983/2026) च्या २० गावांमधील विविध उपक्रम, अहिल्यादेवी जयंती, क्रीडा स्पर्धा, आरोग्य शिबिरे आणि सामाजिक कार्यक्रमांचे फोटो पहा.">
+  <meta name="keywords" content="पाचल पंचक्रोशी धनगर समाज गॅलरी, Pachal Panchkroshi Dhangar Samaj Gallery, धनगर समाज फोटो, २० गावे, रत्नागिरी, राजापूर">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://pachalpanchkroshidhangarsamaj.online/gallery">
+  <link rel="icon" type="image/png" href="pachal.logo.png">
+  <link rel="apple-touch-icon" href="pachal.logo.png">
+
+  <!-- Open Graph / WhatsApp Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="mr_IN">
+  <meta property="og:site_name" content="पाचल पंचक्रोशी धनगर समाज">
+  <meta property="og:title" content="फोटो गॅलरी | पाचल पंचक्रोशी धनगर समाज">
+  <meta property="og:description" content="पाचल पंचक्रोशीतील २० गावांचे सामाजिक उपक्रम, जयंती सोहळे, क्रीडा स्पर्धा आणि कार्यक्रमांची क्षणचित्रे.">
+  <meta property="og:url" content="https://pachalpanchkroshidhangarsamaj.online/gallery">
+  <meta property="og:image" content="https://pachalpanchkroshidhangarsamaj.online/pachal.logo.png">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="फोटो गॅलरी | पाचल पंचक्रोशी धनगर समाज">
+  <meta name="twitter:description" content="पाचल पंचक्रोशी धनगर समाज (0001983/2026) ची अधिकृत फोटो गॅलरी.">
+  <meta name="twitter:image" content="https://pachalpanchkroshidhangarsamaj.online/pachal.logo.png">
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "NGO",
+        "@id": "https://pachalpanchkroshidhangarsamaj.online/#organization",
+        "name": "पाचल पंचक्रोशी धनगर समाज",
+        "alternateName": "Pachal Panchkroshi Dhangar Samaj",
+        "url": "https://pachalpanchkroshidhangarsamaj.online/",
+        "logo": "https://pachalpanchkroshidhangarsamaj.online/pachal.logo.png",
+        "identifier": "0001983/2026",
+        "email": "pachalpanchkroshidhangarsamaj@gmail.com",
+        "areaServed": "Pachal Panchkroshi (20 Villages), Taluka Rajapur, District Ratnagiri, Maharashtra"
+      },
+      {
+        "@type": ["CollectionPage", "ImageGallery"],
+        "@id": "https://pachalpanchkroshidhangarsamaj.online/gallery#page",
+        "url": "https://pachalpanchkroshidhangarsamaj.online/gallery",
+        "name": "फोटो गॅलरी | पाचल पंचक्रोशी धनगर समाज",
+        "description": "पाचल पंचक्रोशी धनगर समाज (नोंदणी क्र. 0001983/2026) च्या २० गावांतील सामाजिक, सांस्कृतिक, शैक्षणिक व क्रीडा उपक्रमांचे अधिकृत छायाचित्र दालन.",
+        "isPartOf": {
+          "@id": "https://pachalpanchkroshidhangarsamaj.online/#organization"
+        },
+        "inLanguage": "mr"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "मुख्य पान",
+            "item": "https://pachalpanchkroshidhangarsamaj.online/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "फोटो गॅलरी",
+            "item": "https://pachalpanchkroshidhangarsamaj.online/gallery"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            maroon: {
+              DEFAULT: '#7b1113',
+              dark: '#520a0c',
+              light: '#9e1c1f'
+            },
+            gold: {
+              DEFAULT: '#d4af37',
+              light: '#f3d97c',
+              dark: '#a8871c'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans Devanagari"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Noto Sans Devanagari', sans-serif; background-color: #fdfbf7; }
+    .filter-chip.active {
+      background-color: #7b1113;
+      color: #f3d97c;
+      border-color: #d4af37;
+    }
+  </style>
 </head>
-<body class="antialiased selection:bg-saffron selection:text-white">
+<body class="flex min-h-screen flex-col text-gray-800">
 
-<header class="sticky top-0 z-50 bg-maroonDark/95 backdrop-blur border-b-2 border-gold shadow-lg">
-<div class="max-w-7xl mx-auto px-3 sm:px-6 flex justify-between items-center h-16 sm:h-20">
-<a href="/" class="flex items-center space-x-2.5 min-w-0">
-<img src="https://raw.githubusercontent.com/shankarpatkare9/pachalpanchkroshidhangarsamaj/main/pachal.logo.png" onerror="this.onerror=null;this.src='pachal.logo.png'" alt="पाचल पंचक्रोशी धनगर समाज लोगो" class="w-11 h-11 sm:w-14 sm:h-14 rounded-full border-2 border-gold object-cover bg-maroon shrink-0">
-<div class="truncate">
-<span data-k="navTitle" class="block text-xs sm:text-base lg:text-lg font-extrabold text-gold truncate">पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)</span>
-<span data-k="navSub" class="block text-[10px] sm:text-xs text-amber-100/80 truncate">स्थापना - २०२३ | नोंदणी क्र. ११/२६</span>
-</div>
-</a>
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 border-b-2 border-gold bg-maroon-dark text-white shadow-lg">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
+      <a href="index.html" class="flex items-center gap-3">
+        <img src="pachal.logo.png" alt="पाचल पंचक्रोशी धनगर समाज लोगो" onerror="this.style.display='none'" class="h-11 w-11 rounded-full border border-gold bg-white object-cover">
+        <div>
+          <p class="text-sm font-extrabold leading-tight text-gold-light sm:text-base" data-i18n="orgName">पाचल पंचक्रोशी धनगर समाज</p>
+          <p class="text-[11px] text-white/80" data-i18n="regLabel">नोंदणी क्र. 0001983/2026 • २० गावे</p>
+        </div>
+      </a>
 
-<div class="relative shrink-0">
-<button id="menu-toggle" onclick="toggleMenu()" aria-label="Menu" class="w-11 h-11 rounded-xl bg-maroon border-2 border-gold text-gold flex items-center justify-center text-xl hover:bg-maroonLight shadow-md transition">
-<i id="menu-icon" class="fas fa-bars"></i>
-</button>
+      <!-- Desktop Navigation -->
+      <nav class="hidden items-center gap-4 text-sm font-semibold lg:flex">
+        <a href="index.html" class="hover:text-gold-light" data-i18n="navHome">मुख्य पान</a>
+        <div class="group relative">
+          <button type="button" class="inline-flex items-center gap-1 hover:text-gold-light">
+            <span data-i18n="navOrg">संस्था</span>
+            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+          </button>
+          <div class="invisible absolute left-0 top-full z-50 mt-2 w-44 rounded-xl border border-gold/40 bg-white py-1.5 text-gray-800 opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100">
+            <a href="about.html" class="block px-4 py-2 text-sm hover:bg-maroon/10 hover:text-maroon" data-i18n="navAbout">परिचय व उद्दिष्टे</a>
+            <a href="committee.html" class="block px-4 py-2 text-sm hover:bg-maroon/10 hover:text-maroon" data-i18n="navCommittee">कार्यकारिणी कमिटी</a>
+            <a href="members.html" class="block px-4 py-2 text-sm hover:bg-maroon/10 hover:text-maroon" data-i18n="navMembers">सभासद सहभाग</a>
+          </div>
+        </div>
+        <a href="events.html" class="hover:text-gold-light" data-i18n="navEvents">प्रमुख उपक्रम</a>
+        <a href="gallery.html" class="border-b-2 border-gold pb-0.5 text-gold-light" data-i18n="navGallery">फोटो गॅलरी</a>
+        <a href="notice.html" class="hover:text-gold-light" data-i18n="navNotice">महत्त्वाच्या सूचना</a>
+        <a href="contact.html" class="hover:text-gold-light" data-i18n="navContact">संपर्क</a>
 
-<div id="dropdown-menu" class="hidden absolute right-0 mt-3 w-64 rounded-2xl bg-maroonDark border-2 border-gold shadow-2xl overflow-hidden z-50">
-<div class="p-3 bg-maroon border-b border-gold/40">
-<button onclick="cycleLang()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-yellow-300 via-gold to-amber-500 text-maroonDark font-extrabold text-sm flex items-center justify-between shadow hover:brightness-105 transition">
-<span><i class="fas fa-globe mr-2"></i><span data-k="langLabel">भाषा: मराठी</span></span>
-<span class="text-xs bg-maroonDark text-gold px-2 py-0.5 rounded-full font-english" data-k="nextLangHint">English ↻</span>
-</button>
-</div>
-<nav class="py-2 font-english text-sm font-semibold">
-<a href="/" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-home w-6 text-gold/80"></i><span data-k="mHome">मुख्य पान (Home)</span></a>
-<a href="about" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-info-circle w-6 text-gold/80"></i><span data-k="mAbout">परिचय व उद्दिष्टे</span></a>
-<a href="committee" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-users w-6 text-gold/80"></i><span data-k="mComm">कार्यकारिणी कमिटी</span></a>
-<a href="members" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-handshake w-6 text-gold/80"></i><span data-k="mMem">सभासद सहभाग</span></a>
-<a href="events" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-calendar-alt w-6 text-gold/80"></i><span data-k="mEv">प्रमुख उपक्रम</span></a>
-<a href="gallery" class="flex items-center px-4 py-2.5 bg-maroon/80 text-gold border-l-4 border-gold"><i class="fas fa-images w-6"></i><span data-k="mGal">फोटो गॅलरी</span></a>
-<a href="notice" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-bullhorn w-6 text-gold/80"></i><span data-k="mNot">महत्त्वाच्या सूचना</span></a>
-<a href="contact" class="flex items-center px-4 py-2.5 text-amber-100 hover:bg-maroon hover:text-gold transition"><i class="fas fa-phone-alt w-6 text-gold/80"></i><span data-k="mCon">संपर्क (Contact Us)</span></a>
-</nav>
-</div>
-</div>
-</div>
-</header>
+        <select id="langSelect" aria-label="भाषा निवडा" class="ml-2 rounded-lg border border-gold/60 bg-maroon px-2 py-1 text-xs font-bold text-gold-light focus:outline-none">
+          <option value="mr">मराठी</option>
+          <option value="en">English</option>
+          <option value="hi">हिंदी</option>
+        </select>
+      </nav>
 
-<section class="banner-bg text-white py-12 text-center border-b-4 border-gold">
-<div class="max-w-5xl mx-auto px-4">
-<span class="text-gold font-bold uppercase text-xs sm:text-sm tracking-widest font-english">Photo & Video Gallery</span>
-<h1 data-k="galTitle" class="text-3xl sm:text-5xl font-extrabold text-white mt-2">क्षणचित्रे व फोटो गॅलरी</h1>
-<p data-k="galSub" class="text-amber-200 text-base sm:text-lg mt-2">पाचल पंचक्रोशी धनगर समाजाचे ऐतिहासिक व अविस्मरणीय क्षण</p>
-</div>
-</section>
+      <!-- Mobile Controls -->
+      <div class="flex items-center gap-2 lg:hidden">
+        <select id="langSelectMobile" aria-label="भाषा निवडा" class="rounded-lg border border-gold/60 bg-maroon px-2 py-1 text-xs font-bold text-gold-light">
+          <option value="mr">मराठी</option>
+          <option value="en">EN</option>
+          <option value="hi">हिं</option>
+        </select>
+        <button id="mobileMenuBtn" type="button" aria-label="मेनू उघडा" class="rounded-lg border border-gold/40 px-2.5 py-1.5 text-gold-light">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
 
-<section class="py-14 bg-cream/60 border-b border-amber-200">
-<div class="max-w-7xl mx-auto px-4 sm:px-6">
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden border-t border-gold/30 bg-maroon px-4 py-3 lg:hidden">
+      <div class="grid gap-2 text-sm font-semibold">
+        <a href="index.html" class="py-1.5 hover:text-gold-light" data-i18n="navHome">मुख्य पान</a>
+        <a href="about.html" class="py-1.5 hover:text-gold-light" data-i18n="navAbout">परिचय व उद्दिष्टे</a>
+        <a href="committee.html" class="py-1.5 hover:text-gold-light" data-i18n="navCommittee">कार्यकारिणी कमिटी</a>
+        <a href="members.html" class="py-1.5 hover:text-gold-light" data-i18n="navMembers">सभासद सहभाग</a>
+        <a href="events.html" class="py-1.5 hover:text-gold-light" data-i18n="navEvents">प्रमुख उपक्रम</a>
+        <a href="gallery.html" class="py-1.5 text-gold-light" data-i18n="navGallery">फोटो गॅलरी</a>
+        <a href="notice.html" class="py-1.5 hover:text-gold-light" data-i18n="navNotice">महत्त्वाच्या सूचना</a>
+        <a href="contact.html" class="py-1.5 hover:text-gold-light" data-i18n="navContact">संपर्क</a>
+      </div>
+    </div>
+  </header>
 
-<div class="bg-white rounded-2xl overflow-hidden gold-card">
-<div class="h-48 banner-bg flex flex-col items-center justify-center text-gold p-4 text-center">
-<i class="fas fa-crown text-4xl mb-2"></i>
-<span data-k="g1t" class="font-bold text-lg text-white">अहिल्यादेवी जयंती मिरवणूक</span>
-</div>
-<div class="p-4">
-<p data-k="g1d" class="text-sm text-gray-700">पाचल मुख्य बाजारपेठेत पारंपरिक वाद्यांच्या गजरात निघालेली भव्य शोभायात्रा.</p>
-</div>
-</div>
+  <!-- Hero Banner -->
+  <section class="border-b-4 border-gold bg-gradient-to-br from-maroon-dark via-maroon to-maroon-light px-4 py-12 text-center text-white">
+    <div class="mx-auto max-w-3xl">
+      <span class="inline-block rounded-full border border-gold/50 bg-white/10 px-4 py-1 text-xs font-bold text-gold-light" data-i18n="heroBadge">
+        नोंदणी क्र. 0001983/2026 • २० गावांची आठवण
+      </span>
+      <h1 class="mt-3 text-3xl font-extrabold sm:text-4xl" data-i18n="heroTitle">फोटो गॅलरी</h1>
+      <p class="mt-2 text-sm text-white/90 sm:text-base" data-i18n="heroDesc">
+        पाचल पंचक्रोशी धनगर समाजाच्या २० गावांमधील विविध उपक्रम, जयंती सोहळे, क्रीडा स्पर्धा, आरोग्य शिबिरे आणि सामाजिक कार्यक्रमांची क्षणचित्रे.
+      </p>
+    </div>
+  </section>
 
-<div class="bg-white rounded-2xl overflow-hidden gold-card">
-<div class="h-48 banner-bg flex flex-col items-center justify-center text-gold p-4 text-center">
-<i class="fas fa-om text-4xl mb-2"></i>
-<span data-k="g2t" class="font-bold text-lg text-white">संत बाळूमामा पालखी सोहळा</span>
-</div>
-<div class="p-4">
-<p data-k="g2d" class="text-sm text-gray-700">ढोल-ताशा, भंडारा उधळण आणि पंचक्रोशीतील भाविकांचा उत्स्फूर्त सहभाग.</p>
-</div>
-</div>
+  <!-- Main Content -->
+  <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
+    <!-- Filter & Search Bar -->
+    <div class="mb-6 flex flex-col gap-4 rounded-2xl border border-gold/30 bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between">
+      <div id="filterBar" class="flex flex-wrap gap-2">
+        <button type="button" data-cat="ALL" class="filter-chip active rounded-full border border-gray-300 bg-white px-4 py-1.5 text-xs font-bold text-gray-700 transition hover:border-maroon">
+          सर्व
+        </button>
+      </div>
 
-<div class="bg-white rounded-2xl overflow-hidden gold-card">
-<div class="h-48 banner-bg flex flex-col items-center justify-center text-gold p-4 text-center">
-<i class="fas fa-user-graduate text-4xl mb-2"></i>
-<span data-k="g3t" class="font-bold text-lg text-white">विद्यार्थी गुणगौरव समारंभ</span>
-</div>
-<div class="p-4">
-<p data-k="g3d" class="text-sm text-gray-700">दहावी, बारावी व उच्च शिक्षणात यश मिळवलेल्या गुणवंत विद्यार्थ्यांचा सत्कार.</p>
-</div>
-</div>
+      <div class="relative w-full md:w-72">
+        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="फोटो शोधा..."
+          class="w-full rounded-full border border-gray-300 py-2 pl-9 pr-4 text-sm focus:border-maroon focus:outline-none"
+        >
+      </div>
+    </div>
 
-<div class="bg-white rounded-2xl overflow-hidden gold-card">
-<div class="h-48 banner-bg flex flex-col items-center justify-center text-gold p-4 text-center">
-<i class="fas fa-trophy text-4xl mb-2"></i>
-<span data-k="g4t" class="font-bold text-lg text-white">पंचक्रोशी क्रीडा महोत्सव</span>
-</div>
-<div class="p-4">
-<p data-k="g4d" class="text-sm text-gray-700">१९ गावांतील युवक संघांचा सहभाग आणि विजेत्या संघांचा सन्मान सोहळा.</p>
-</div>
-</div>
+    <!-- Loading Skeleton -->
+    <div id="galleryLoading" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="animate-pulse overflow-hidden rounded-2xl bg-white shadow">
+        <div class="aspect-[4/3] bg-gray-200"></div>
+        <div class="space-y-2 p-4"><div class="h-4 w-3/4 rounded bg-gray-200"></div><div class="h-3 w-1/2 rounded bg-gray-200"></div></div>
+      </div>
+      <div class="animate-pulse overflow-hidden rounded-2xl bg-white shadow">
+        <div class="aspect-[4/3] bg-gray-200"></div>
+        <div class="space-y-2 p-4"><div class="h-4 w-3/4 rounded bg-gray-200"></div><div class="h-3 w-1/2 rounded bg-gray-200"></div></div>
+      </div>
+      <div class="animate-pulse overflow-hidden rounded-2xl bg-white shadow">
+        <div class="aspect-[4/3] bg-gray-200"></div>
+        <div class="space-y-2 p-4"><div class="h-4 w-3/4 rounded bg-gray-200"></div><div class="h-3 w-1/2 rounded bg-gray-200"></div></div>
+      </div>
+    </div>
 
-<div class="bg-white rounded-2xl overflow-hidden gold-card">
-<div class="h-48 banner-bg flex flex-col items-center justify-center text-gold p-4 text-center">
-<i class="fas fa-heartbeat text-4xl mb-2"></i>
-<span data-k="g5t" class="font-bold text-lg text-white">आरोग्य तपासणी व रक्तदान शिबिर</span>
-</div>
-<div class="p-4">
-<p data-k="g5d" class="text-sm text-gray-700">तज्ज्ञ डॉक्टरांच्या मार्गदर्शनाखाली समाजबांधवांसाठी मोफत आरोग्य तपासणी.</p>
-</div>
-</div>
+    <!-- Error / Empty -->
+    <div id="galleryMessage" class="hidden rounded-2xl border border-gold/40 bg-white p-10 text-center shadow-sm"></div>
 
-<div class="bg-white rounded-2xl overflow-hidden gold-card">
-<div class="h-48 banner-bg flex flex-col items-center justify-center text-gold p-4 text-center">
-<i class="fas fa-users text-4xl mb-2"></i>
-<span data-k="g6t" class="font-bold text-lg text-white">वार्षिक सर्वसाधारण सभा</span>
-</div>
-<div class="p-4">
-<p data-k="g6d" class="text-sm text-gray-700">संत श्री बाळूमामा भवन व आगामी समाजविकास प्रकल्पांवरील महत्त्वपूर्ण चर्चा.</p>
-</div>
-</div>
+    <!-- Gallery Grid -->
+    <div id="galleryGrid" class="hidden gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+  </main>
 
-</div>
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-4">
+    <button id="lbClose" type="button" aria-label="बंद करा" class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-xl text-white hover:bg-white/30">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <button id="lbPrev" type="button" aria-label="मागील फोटो" class="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30 sm:left-6">
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+    <button id="lbNext" type="button" aria-label="पुढील फोटो" class="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30 sm:right-6">
+      <i class="fa-solid fa-chevron-right"></i>
+    </button>
 
-<div class="bg-white rounded-2xl p-6 sm:p-8 border-2 border-gold shadow-lg text-center">
-<h2 data-k="galSocialHead" class="text-xl sm:text-2xl font-extrabold text-maroon mb-3">सर्व ताजे फोटो व व्हिडिओ पाहण्यासाठी जोडले जा</h2>
-<p data-k="galSocialDesc" class="text-gray-700 text-sm sm:text-base mb-6">संस्थेच्या प्रत्येक कार्यक्रमाचे थेट प्रक्षेपण, रिल्स आणि छायाचित्रे आमच्या अधिकृत Instagram व YouTube वर उपलब्ध आहेत.</p>
-<div class="flex flex-wrap justify-center gap-4">
-<a href="https://www.instagram.com/pachalpanchkroshidhangarsamaj" target="_blank" class="px-6 py-3 rounded-full bg-gradient-to-r from-pink-600 to-purple-600 text-white font-bold shadow-md hover:opacity-95 transition">
-<i class="fab fa-instagram mr-2"></i><span data-k="galInsta">Instagram गॅलरी पहा</span>
-</a>
-<a href="https://www.youtube.com/@PachalPanchkroshDhangarSamaj" target="_blank" class="px-6 py-3 rounded-full bg-red-600 text-white font-bold shadow-md hover:bg-red-500 transition">
-<i class="fab fa-youtube mr-2"></i><span data-k="galYt">YouTube व्हिडिओ पहा</span>
-</a>
-</div>
-</div>
+    <div class="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
+      <div class="flex max-h-[65vh] items-center justify-center bg-black">
+        <img id="lbImg" src="" alt="" onerror="handleImgError(this)" class="max-h-[65vh] w-auto object-contain">
+      </div>
+      <div class="p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="lbCat" class="rounded-full bg-maroon/10 px-3 py-0.5 text-xs font-bold text-maroon"></span>
+            <span id="lbDate" class="text-xs text-gray-500"></span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a id="lbWhatsapp" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700">
+              <i class="fa-brands fa-whatsapp"></i> WhatsApp शेअर
+            </a>
+            <button id="lbCopy" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-100">
+              <i class="fa-regular fa-copy"></i> लिंक कॉपी
+            </button>
+            <a id="lbOpen" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-lg bg-maroon px-3 py-1.5 text-xs font-bold text-gold-light hover:bg-maroon-dark">
+              <i class="fa-solid fa-up-right-from-square"></i> पूर्ण फोटो
+            </a>
+          </div>
+        </div>
+        <h2 id="lbTitle" class="mt-3 text-lg font-extrabold text-gray-900"></h2>
+        <p id="lbDesc" class="mt-1 whitespace-pre-line text-sm leading-relaxed text-gray-700"></p>
+      </div>
+    </div>
+  </div>
 
-</div>
-</section>
+  <!-- Footer -->
+  <footer class="mt-12 border-t-4 border-gold bg-maroon-dark text-white">
+    <div class="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-3">
+      <div>
+        <h3 class="text-lg font-extrabold text-gold-light">पाचल पंचक्रोशी धनगर समाज</h3>
+        <p class="mt-2 text-xs leading-relaxed text-white/80">
+          नोंदणी क्र. 0001983/2026<br>
+          पाचल पंचक्रोशी (२० गावे), ता. राजापूर, जि. रत्नागिरी, महाराष्ट्र.
+        </p>
+      </div>
 
-<footer class="banner-bg text-white pt-12 pb-8 border-t-4 border-gold">
-<div class="max-w-7xl mx-auto px-4 sm:px-6 text-center">
-<p data-k="fAddress" class="text-amber-100 text-sm sm:text-base mb-3">पत्ता: पाचल विद्यानगर, ता. राजापूर, जि. रत्नागिरी, महाराष्ट्र | संपर्क: +91 94211 24210</p>
-<div class="flex justify-center space-x-5 mb-5 text-xl">
-<a href="https://wa.me/919421124210" target="_blank" class="text-green-400 hover:scale-110 transition"><i class="fab fa-whatsapp"></i></a>
-<a href="https://www.instagram.com/pachalpanchkroshidhangarsamaj" target="_blank" class="text-pink-400 hover:scale-110 transition"><i class="fab fa-instagram"></i></a>
-<a href="https://www.youtube.com/@PachalPanchkroshDhangarSamaj" target="_blank" class="text-red-500 hover:scale-110 transition"><i class="fab fa-youtube"></i></a>
-<a href="mailto:Pachalpanchkroshidhanagarsamaj@gmail.com" class="text-gold hover:scale-110 transition"><i class="fas fa-envelope"></i></a>
-</div>
-<p class="text-2xl font-extrabold text-gold mb-2">❖ हर हर चांगभल ❖</p>
-<p data-k="fCopy" class="text-xs sm:text-sm text-amber-200">© २०२६ पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) | नोंदणी क्रमांक - ११/२६. सर्व हक्क राखीव.</p>
-</div>
-</footer>
+      <div>
+        <h4 class="mb-2 text-sm font-bold text-gold-light">महत्त्वाच्या लिंक्स</h4>
+        <ul class="grid grid-cols-2 gap-1.5 text-xs text-white/85">
+          <li><a href="index.html" class="hover:text-gold-light">मुख्य पान</a></li>
+          <li><a href="about.html" class="hover:text-gold-light">परिचय व उद्दिष्टे</a></li>
+          <li><a href="committee.html" class="hover:text-gold-light">कार्यकारिणी कमिटी</a></li>
+          <li><a href="members.html" class="hover:text-gold-light">सभासद सहभाग</a></li>
+          <li><a href="events.html" class="hover:text-gold-light">प्रमुख उपक्रम</a></li>
+          <li><a href="notice.html" class="hover:text-gold-light">महत्त्वाच्या सूचना</a></li>
+          <li><a href="contact.html" class="hover:text-gold-light">संपर्क</a></li>
+        </ul>
+      </div>
 
-<a href="https://wa.me/919421124210" target="_blank" aria-label="WhatsApp" class="fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full bg-green-600 text-white flex items-center justify-center text-3xl shadow-2xl hover:bg-green-500 transition"><i class="fab fa-whatsapp"></i></a>
+      <div>
+        <h4 class="mb-2 text-sm font-bold text-gold-light">संपर्क व सोशल मीडिया</h4>
+        <p class="text-xs text-white/85">
+          <i class="fa-regular fa-envelope mr-1.5 text-gold"></i>
+          <a href="mailto:pachalpanchkroshidhangarsamaj@gmail.com" class="hover:text-gold-light">pachalpanchkroshidhangarsamaj@gmail.com</a>
+        </p>
+        <!-- Khali Facebook ani Instagram chya exact page links taka -->
+        <div class="mt-3 flex gap-3">
+          <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="flex h-9 w-9 items-center justify-center rounded-full border border-gold/50 bg-maroon text-gold-light hover:bg-gold hover:text-maroon-dark">
+            <i class="fa-brands fa-facebook-f"></i>
+          </a>
+          <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="flex h-9 w-9 items-center justify-center rounded-full border border-gold/50 bg-maroon text-gold-light hover:bg-gold hover:text-maroon-dark">
+            <i class="fa-brands fa-instagram"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-white/10 py-3 text-center text-xs text-white/70">
+      © 2026 पाचल पंचक्रोशी धनगर समाज • सर्व हक्क राखीव.
+    </div>
+  </footer>
 
-<script>
-const order=['mr','en','hi'];
-const T={
-mr:{langLabel:"भाषा: मराठी",nextLangHint:"English ↻",navTitle:"पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)",navSub:"स्थापना - २०२३ | नोंदणी क्र. ११/२६",mHome:"मुख्य पान (Home)",mAbout:"परिचय व उद्दिष्टे",mComm:"कार्यकारिणी कमिटी",mMem:"सभासद सहभाग",mEv:"प्रमुख उपक्रम",mGal:"फोटो गॅलरी",mNot:"महत्त्वाच्या सूचना",mCon:"संपर्क (Contact Us)",galTitle:"क्षणचित्रे व फोटो गॅलरी",galSub:"पाचल पंचक्रोशी धनगर समाजाचे ऐतिहासिक व अविस्मरणीय क्षण",g1t:"अहिल्यादेवी जयंती मिरवणूक",g1d:"पाचल मुख्य बाजारपेठेत पारंपरिक वाद्यांच्या गजरात निघालेली भव्य शोभायात्रा.",g2t:"संत बाळूमामा पालखी सोहळा",g2d:"ढोल-ताशा, भंडारा उधळण आणि पंचक्रोशीतील भाविकांचा उत्स्फूर्त सहभाग.",g3t:"विद्यार्थी गुणगौरव समारंभ",g3d:"दहावी, बारावी व उच्च शिक्षणात यश मिळवलेल्या गुणवंत विद्यार्थ्यांचा सत्कार.",g4t:"पंचक्रोशी क्रीडा महोत्सव",g4d:"१९ गावांतील युवक संघांचा सहभाग आणि विजेत्या संघांचा सन्मान सोहळा.",g5t:"आरोग्य तपासणी व रक्तदान शिबिर",g5d:"तज्ज्ञ डॉक्टरांच्या मार्गदर्शनाखाली समाजबांधवांसाठी मोफत आरोग्य तपासणी.",g6t:"वार्षिक सर्वसाधारण सभा",g6d:"संत श्री बाळूमामा भवन व आगामी समाजविकास प्रकल्पांवरील महत्त्वपूर्ण चर्चा.",galSocialHead:"सर्व ताजे फोटो व व्हिडिओ पाहण्यासाठी जोडले जा",galSocialDesc:"संस्थेच्या प्रत्येक कार्यक्रमाचे थेट प्रक्षेपण, रिल्स आणि छायाचित्रे आमच्या अधिकृत Instagram व YouTube वर उपलब्ध आहेत.",galInsta:"Instagram गॅलरी पहा",galYt:"YouTube व्हिडिओ पहा",fAddress:"पत्ता: पाचल विद्यानगर, ता. राजापूर, जि. रत्नागिरी, महाराष्ट्र | संपर्क: +91 94211 24210",fCopy:"© २०२६ पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) | नोंदणी क्रमांक - ११/२६. सर्व हक्क राखीव."},
-en:{langLabel:"Language: English",nextLangHint:"हिंदी ↻",navTitle:"Pachal Panchkroshi Dhangar Samaj (Regd.)",navSub:"Est. - 2023 | Reg. No. 11/26",mHome:"Home",mAbout:"About Us",mComm:"Committee",mMem:"Members",mEv:"Events",mGal:"Gallery",mNot:"Notice",mCon:"Contact Us",galTitle:"Moments & Photo Gallery",galSub:"Memorable & Historic Glimpses of Pachal Panchkroshi Dhangar Samaj",g1t:"Ahilyadevi Jayanti Procession",g1d:"Grand cultural procession in Pachal market accompanied by traditional music.",g2t:"Sant Balumama Palkhi Sohala",g2d:"Vibrant Dhol-Tasha, Bhandara, and enthusiastic participation across 19 villages.",g3t:"Student Felicitation Ceremony",g3d:"Honoring meritorious SSC, HSC, and higher education students of our community.",g4t:"Panchkroshi Sports Festival",g4d:"Youth sports tournaments across 19 villages and grand prize distribution.",g5t:"Health Check-up & Blood Donation",g5d:"Free medical consultation and health check-up camp by specialist doctors.",g6t:"Annual General Body Meeting",g6d:"Key discussions on Sant Balumama Bhavan and upcoming community welfare projects.",galSocialHead:"Stay Connected for Latest Photos & Videos",galSocialDesc:"Live streams, reels, and event photo albums are regularly updated on our official Instagram and YouTube channels.",galInsta:"View Instagram Gallery",galYt:"Watch YouTube Videos",fAddress:"Address: Pachal Vidyanagar, Tal. Rajapur, Dist. Ratnagiri, Maharashtra | Contact: +91 94211 24210",fCopy:"© 2026 Pachal Panchkroshi Dhangar Samaj (Regd. Sanstha) | Reg. No. - 11/26. All Rights Reserved."},
-hi:{langLabel:"भाषा: हिंदी",nextLangHint:"मराठी ↻",navTitle:"पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)",navSub:"स्थापना - २०२३ | पंजीकरण क्र. ११/२६",mHome:"मुख्य पृष्ठ (Home)",mAbout:"परिचय व उद्देश्य",mComm:"कार्यकारिणी समिति",mMem:"सदस्य सहभागिता",mEv:"प्रमुख कार्यक्रम",mGal:"फोटो गैलरी",mNot:"महत्वपूर्ण सूचनाएं",mCon:"संपर्क (Contact Us)",galTitle:"झलकियाँ एवं फोटो गैलरी",galSub:"पाचल पंचक्रोशी धनगर समाज के ऐतिहासिक एवं अविस्मरणीय क्षण",g1t:"अहिल्यादेवी जयंती शोभायात्रा",g1d:"पाचल मुख्य बाज़ार में पारंपरिक वाद्य यंत्रों की गूंज में निकली भव्य शोभायात्रा।",g2t:"संत बाळूमामा पालकी समारोह",g2d:"ढोल-ताशा, भंडारा और पंचक्रोशी के श्रद्धालुओं की उत्साहपूर्ण सहभागिता।",g3t:"मेधावी विद्यार्थी सम्मान समारोह",g3d:"१०वीं, १२वीं एवं उच्च शिक्षा में सफलता प्राप्त करने वाले विद्यार्थियों का सम्मान।",g4t:"पंचक्रोशी खेल महोत्सव",g4d:"१९ गाँवों की युवा टीमों की सहभागिता एवं विजेता टीमों का सम्मान समारोह।",g5t:"स्वास्थ्य जांच एवं रक्तदान शिविर",g5d:"विशेषज्ञ डॉक्टरों के मार्गदर्शन में समाजबंधुओं हेतु निःशुल्क स्वास्थ्य जांच।",g6t:"वार्षिक आम सभा",g6d:"संत श्री बाळूमामा भवन एवं आगामी समाज विकास परियोजनाओं पर महत्वपूर्ण चर्चा।",galSocialHead:"सभी नवीनतम फोटो और वीडियो देखने के लिए जुड़ें",galSocialDesc:"संस्था के प्रत्येक कार्यक्रम के लाइव प्रसारण, रील्स और तस्वीरें हमारे आधिकारिक Instagram और YouTube पर उपलब्ध हैं।",galInsta:"Instagram गैलरी देखें",galYt:"YouTube वीडियो देखें",fAddress:"पता: पाचल विद्यानगर, तहसील राजापुर, जिला रत्नागिरी, महाराष्ट्र | संपर्क: +91 94211 24210",fCopy:"© २०२६ पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) | पंजीकरण क्रमांक - ११/२६. सर्वाधिकार सुरक्षित।"}
-};
-let cur=localStorage.getItem('ppds_lang')||'mr';
-function applyLang(l){cur=l;localStorage.setItem('ppds_lang',l);document.documentElement.lang=l;const d=T[l];document.querySelectorAll('[data-k]').forEach(e=>{if(d[e.dataset.k])e.textContent=d[e.dataset.k]})}
-function cycleLang(){const next=order[(order.indexOf(cur)+1)%order.length];applyLang(next)}
-function toggleMenu(){const m=document.getElementById('dropdown-menu'),i=document.getElementById('menu-icon');m.classList.toggle('hidden');i.className=m.classList.contains('hidden')?'fas fa-bars':'fas fa-times'}
-document.addEventListener('click',e=>{const m=document.getElementById('dropdown-menu'),b=document.getElementById('menu-toggle');if(!m.contains(e.target)&&!b.contains(e.target)){m.classList.add('hidden');document.getElementById('menu-icon').className='fas fa-bars'}});
-applyLang(cur);
-</script>
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzmB29qwlQ4mxXGtbKYpZ1TXCedAHvl8jBeIzROPFcatY-FZKUNcT2xfZfmo7Kp-k2Esg/exec";
+    const SITE_URL = "https://pachalpanchkroshidhangarsamaj.online";
+
+    let allPhotos = [];
+    let filteredPhotos = [];
+    let activeCategory = "ALL";
+    let currentIndex = -1;
+
+    const i18n = {
+      mr: {
+        orgName: "पाचल पंचक्रोशी धनगर समाज",
+        regLabel: "नोंदणी क्र. 0001983/2026 • २० गावे",
+        navHome: "मुख्य पान", navOrg: "संस्था", navAbout: "परिचय व उद्दिष्टे",
+        navCommittee: "कार्यकारिणी कमिटी", navMembers: "सभासद सहभाग",
+        navEvents: "प्रमुख उपक्रम", navGallery: "फोटो गॅलरी",
+        navNotice: "महत्त्वाच्या सूचना", navContact: "संपर्क",
+        heroBadge: "नोंदणी क्र. 0001983/2026 • २० गावांची आठवण",
+        heroTitle: "फोटो गॅलरी",
+        heroDesc: "पाचल पंचक्रोशी धनगर समाजाच्या २० गावांमधील विविध उपक्रम, जयंती सोहळे, क्रीडा स्पर्धा, आरोग्य शिबिरे आणि सामाजिक कार्यक्रमांची क्षणचित्रे.",
+        allCat: "सर्व",
+        searchPh: "फोटो शोधा..."
+      },
+      en: {
+        orgName: "Pachal Panchkroshi Dhangar Samaj",
+        regLabel: "Reg. No. 0001983/2026 • 20 Villages",
+        navHome: "Home", navOrg: "Organization", navAbout: "About & Vision",
+        navCommittee: "Committee", navMembers: "Members",
+        navEvents: "Events", navGallery: "Photo Gallery",
+        navNotice: "Notices", navContact: "Contact",
+        heroBadge: "Reg. No. 0001983/2026 • 20 Villages",
+        heroTitle: "Photo Gallery",
+        heroDesc: "Moments from social initiatives, Ahilyadevi Jayanti, sports tournaments, health camps, and community gatherings across 20 villages.",
+        allCat: "All",
+        searchPh: "Search photos..."
+      },
+      hi: {
+        orgName: "पाचल पंचक्रोशी धनगर समाज",
+        regLabel: "पंजीकरण क्र. 0001983/2026 • २० गाँव",
+        navHome: "मुख्य पृष्ठ", navOrg: "संस्था", navAbout: "परिचय एवं उद्देश्य",
+        navCommittee: "कार्यकारिणी", navMembers: "सदस्य सहभाग",
+        navEvents: "प्रमुख उपक्रम", navGallery: "फोटो गैलरी",
+        navNotice: "महत्त्वपूर्ण सूचनाएं", navContact: "संपर्क",
+        heroBadge: "पंजीकरण क्र. 0001983/2026 • २० गाँवों की झलक",
+        heroTitle: "फोटो गैलरी",
+        heroDesc: "पाचल पंचक्रोशी धनगर समाज के २० गाँवों में आयोजित सामाजिक, शैक्षणिक, खेल एवं सांस्कृतिक कार्यक्रमों की झलकियाँ।",
+        allCat: "सभी",
+        searchPh: "फोटो खोजें..."
+      }
+    };
+
+    function applyLang(lang) {
+      const dict = i18n[lang] || i18n.mr;
+      localStorage.setItem("lang", lang);
+      document.documentElement.lang = lang;
+      document.getElementById("langSelect").value = lang;
+      document.getElementById("langSelectMobile").value = lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById("searchInput").placeholder = dict.searchPh;
+      const allBtn = document.querySelector('#filterBar [data-cat="ALL"]');
+      if (allBtn) {
+        allBtn.textContent = allPhotos.length ? `${dict.allCat} (${allPhotos.length})` : dict.allCat;
+      }
+    }
+
+    document.getElementById("langSelect").addEventListener("change", e => applyLang(e.target.value));
+    document.getElementById("langSelectMobile").addEventListener("change", e => applyLang(e.target.value));
+    document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+      document.getElementById("mobileMenu").classList.toggle("hidden");
+    });
+
+    function esc(str) {
+      return String(str || "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function safeUrl(url) {
+      const s = String(url || "").trim();
+      return /^https?:\/\//i.test(s) ? s : "";
+    }
+
+    function handleImgError(imgEl) {
+      imgEl.onerror = null;
+      imgEl.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480"><rect width="640" height="480" fill="#f3ede4"/><text x="50%" y="46%" dominant-baseline="middle" text-anchor="middle" fill="#7b1113" font-size="22" font-family="sans-serif" font-weight="bold">फोटो GitHub वर अपडेट होत आहे</text><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#6b7280" font-size="16" font-family="sans-serif">कृपया १-२ मिनिटांनी पेज रिफ्रेश करा</text></svg>'
+      );
+    }
+
+    function buildFilterButtons(items) {
+      const bar = document.getElementById("filterBar");
+      const dict = i18n[localStorage.getItem("lang") || "mr"] || i18n.mr;
+      const cats = [...new Set(items.map(i => i.category).filter(Boolean))];
+      bar.innerHTML = `<button type="button" data-cat="ALL" class="filter-chip ${activeCategory === "ALL" ? "active" : ""} rounded-full border border-gray-300 bg-white px-4 py-1.5 text-xs font-bold text-gray-700 transition hover:border-maroon">${esc(dict.allCat)} (${items.length})</button>`
+        + cats.map(c => {
+          const count = items.filter(i => i.category === c).length;
+          return `<button type="button" data-cat="${esc(c)}" class="filter-chip ${activeCategory === c ? "active" : ""} rounded-full border border-gray-300 bg-white px-4 py-1.5 text-xs font-bold text-gray-700 transition hover:border-maroon">${esc(c)} (${count})</button>`;
+        }).join("");
+
+      bar.querySelectorAll("[data-cat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          bar.querySelectorAll("[data-cat]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderGrid();
+        });
+      });
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("galleryGrid");
+      const msg = document.getElementById("galleryMessage");
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      filteredPhotos = allPhotos.filter(item => {
+        const matchCat = activeCategory === "ALL" || item.category === activeCategory;
+        const matchQ = !q ||
+          (item.title || "").toLowerCase().includes(q) ||
+          (item.description || "").toLowerCase().includes(q) ||
+          (item.category || "").toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (!filteredPhotos.length) {
+        grid.classList.add("hidden");
+        grid.classList.remove("grid");
+        msg.classList.remove("hidden");
+        msg.innerHTML = allPhotos.length
+          ? '<i class="fa-solid fa-magnifying-glass mb-2 text-2xl text-gold"></i><p class="font-bold text-maroon">या निवडीसाठी एकही फोटो सापडला नाही.</p>'
+          : '<i class="fa-regular fa-images mb-2 text-3xl text-gold"></i><p class="font-bold text-maroon">सध्या गॅलरीमध्ये फोटो अपलोड केलेले नाहीत.</p><p class="mt-1 text-xs text-gray-500">लवकरच नवीन कार्यक्रमांची छायाचित्रे येथे दिसतील.</p>';
+        return;
+      }
+
+      msg.classList.add("hidden");
+      grid.classList.remove("hidden");
+      grid.classList.add("grid");
+      grid.innerHTML = filteredPhotos.map((item, idx) => `
+        <article data-idx="${idx}" class="group cursor-pointer overflow-hidden rounded-2xl border border-gold/30 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+          <div class="relative aspect-[4/3] overflow-hidden bg-gray-100">
+            <img src="${esc(safeUrl(item.photoUrl))}" alt="${esc(item.title)}" loading="lazy" onerror="handleImgError(this)" class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
+            ${item.category ? `<span class="absolute left-3 top-3 rounded-full bg-maroon-dark/90 px-3 py-0.5 text-[11px] font-bold text-gold-light shadow">${esc(item.category)}</span>` : ""}
+          </div>
+          <div class="p-4">
+            <p class="text-[11px] font-medium text-gray-500"><i class="fa-regular fa-calendar mr-1 text-gold-dark"></i>${esc(item.date)}</p>
+            <h2 class="mt-1 text-base font-bold text-gray-900 group-hover:text-maroon">${esc(item.title)}</h2>
+            ${item.description ? `<p class="mt-1 line-clamp-2 text-xs text-gray-600">${esc(item.description)}</p>` : ""}
+          </div>
+        </article>
+      `).join("");
+
+      grid.querySelectorAll("article[data-idx]").forEach(card => {
+        card.addEventListener("click", () => openLightbox(Number(card.dataset.idx)));
+      });
+    }
+
+    function openLightbox(idx) {
+      if (idx < 0 || idx >= filteredPhotos.length) return;
+      currentIndex = idx;
+      const item = filteredPhotos[idx];
+      const photoUrl = safeUrl(item.photoUrl);
+      const shareUrl = `${SITE_URL}/gallery.html?photo=${encodeURIComponent(item.id)}`;
+
+      document.getElementById("lbImg").src = photoUrl;
+      document.getElementById("lbImg").alt = item.title || "फोटो";
+      document.getElementById("lbCat").textContent = item.category || "उपक्रम";
+      document.getElementById("lbDate").textContent = item.date || "";
+      document.getElementById("lbTitle").textContent = item.title || "";
+      document.getElementById("lbDesc").textContent = item.description || "";
+      document.getElementById("lbOpen").href = photoUrl || "#";
+      document.getElementById("lbWhatsapp").href = `https://wa.me/?text=${encodeURIComponent((item.title || "फोटो") + " - पाचल पंचक्रोशी धनगर समाज\n" + shareUrl)}`;
+      document.getElementById("lbCopy").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          document.getElementById("lbCopy").innerHTML = '<i class="fa-solid fa-check text-emerald-600"></i> कॉपी झाले';
+          setTimeout(() => {
+            document.getElementById("lbCopy").innerHTML = '<i class="fa-regular fa-copy"></i> लिंक कॉपी';
+          }, 2000);
+        } catch (err) {
+          window.prompt("ही लिंक कॉपी करा:", shareUrl);
+        }
+      };
+
+      const lb = document.getElementById("lightbox");
+      lb.classList.remove("hidden");
+      lb.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById("lightbox");
+      lb.classList.add("hidden");
+      lb.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    document.getElementById("lbClose").addEventListener("click", closeLightbox);
+    document.getElementById("lbPrev").addEventListener("click", () => {
+      if (!filteredPhotos.length) return;
+      openLightbox((currentIndex - 1 + filteredPhotos.length) % filteredPhotos.length);
+    });
+    document.getElementById("lbNext").addEventListener("click", () => {
+      if (!filteredPhotos.length) return;
+      openLightbox((currentIndex + 1) % filteredPhotos.length);
+    });
+    document.getElementById("lightbox").addEventListener("click", e => {
+      if (e.target.id === "lightbox") closeLightbox();
+    });
+    document.addEventListener("keydown", e => {
+      if (document.getElementById("lightbox").classList.contains("hidden")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") document.getElementById("lbPrev").click();
+      if (e.key === "ArrowRight") document.getElementById("lbNext").click();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderGrid);
+
+    async function loadGallery() {
+      try {
+        const res = await fetch(`${API_URL}?t=${Date.now()}`, { redirect: "follow" });
+        const data = await res.json();
+        document.getElementById("galleryLoading").classList.add("hidden");
+        if (data.status !== "success") throw new Error(data.message || "Error");
+
+        allPhotos = data.gallery || [];
+        buildFilterButtons(allPhotos);
+        renderGrid();
+
+        // Direct share link support: ?photo=IMG-...
+        const photoId = new URLSearchParams(window.location.search).get("photo");
+        if (photoId) {
+          const foundIdx = filteredPhotos.findIndex(p => p.id === photoId);
+          if (foundIdx >= 0) openLightbox(foundIdx);
+        }
+      } catch (err) {
+        document.getElementById("galleryLoading").classList.add("hidden");
+        const msg = document.getElementById("galleryMessage");
+        msg.classList.remove("hidden");
+        msg.innerHTML = '<i class="fa-solid fa-triangle-exclamation mb-2 text-2xl text-red-600"></i><p class="font-bold text-red-700">फोटो लोड करण्यात अडचण आली.</p><p class="mt-1 text-xs text-gray-500">कृपया थोड्या वेळाने पेज रिफ्रेश करा.</p>';
+      }
+    }
+
+    // Init
+    applyLang(localStorage.getItem("lang") || "mr");
+    loadGallery();
+  </script>
 </body>
 </html>
