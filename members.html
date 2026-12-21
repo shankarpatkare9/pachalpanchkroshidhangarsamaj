@@ -9,7 +9,13 @@
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <link rel="canonical" href="https://pachalpanchkroshidhangarsamaj.online/members">
 
-<!-- Open Graph / Social Media & WhatsApp Preview (Marathi + English) -->
+<!-- बहुभाषिक सर्चसाठी hreflang टॅग्स -->
+<link rel="alternate" hreflang="mr" href="https://pachalpanchkroshidhangarsamaj.online/members">
+<link rel="alternate" hreflang="en" href="https://pachalpanchkroshidhangarsamaj.online/members">
+<link rel="alternate" hreflang="hi" href="https://pachalpanchkroshidhangarsamaj.online/members">
+<link rel="alternate" hreflang="x-default" href="https://pachalpanchkroshidhangarsamaj.online/members">
+
+<!-- Open Graph / Social Media & WhatsApp Preview -->
 <meta property="og:type" content="website">
 <meta property="og:locale" content="mr_IN">
 <meta property="og:locale:alternate" content="en_IN">
@@ -42,10 +48,27 @@ body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;
 .gold-card:hover{transform:translateY(-4px);box-shadow:0 12px 26px rgba(92,10,10,.22)}
 .id-card-bg{background:linear-gradient(145deg,#FFFDF7 0%,#FBF0D9 100%)}
 </style>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "सभासद सहभाग व नोंदणी | पाचल पंचक्रोशी धनगर समाज (रजि. संस्था 0001983/2026)",
+  "url": "https://pachalpanchkroshidhangarsamaj.online/members",
+  "description": "पाचल पंचक्रोशी धनगर समाज (रजि. संस्था, नोंदणी क्र. 0001983/2026) चे अधिकृत सभासद व्हा आणि त्वरित डिजिटल ओळखपत्र डाउनलोड करा.",
+  "mainEntity": {
+    "@type": "NGO",
+    "@id": "https://pachalpanchkroshidhangarsamaj.online/#organization",
+    "name": "Pachal Panchkroshi Dhangar Samaj Sanstha (Official)",
+    "url": "https://pachalpanchkroshidhangarsamaj.online/",
+    "logo": "https://pachalpanchkroshidhangarsamaj.online/pachal.logo.png",
+    "identifier": "0001983/2026"
+  }
+}
+</script>
 </head>
 <body class="antialiased selection:bg-saffron selection:text-white">
 
-<!-- Header (Same as index.html) -->
 <header class="sticky top-0 z-50 bg-maroonDark/95 backdrop-blur border-b-2 border-gold shadow-lg">
 <div class="max-w-7xl mx-auto px-3 sm:px-6 flex justify-between items-center h-16 sm:h-20">
 <a href="/" class="flex items-center space-x-2.5 min-w-0">
@@ -83,7 +106,6 @@ body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;
 </div>
 </header>
 
-<!-- Page Hero Banner -->
 <section class="banner-bg text-white border-b-4 border-gold relative overflow-hidden">
 <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image:radial-gradient(#FACC15 1.5px,transparent 1.5px);background-size:28px 28px"></div>
 <div class="max-w-5xl mx-auto px-4 py-12 sm:py-16 text-center relative z-10">
@@ -97,7 +119,6 @@ body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;
 </div>
 </section>
 
-<!-- Live Stats Section (4 Cards Only) -->
 <section class="py-10 bg-cream/70 border-b border-amber-200">
 <div class="max-w-6xl mx-auto px-4 sm:px-6">
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
@@ -125,11 +146,9 @@ body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;
 </div>
 </section>
 
-<!-- Main Content: ID Card (when active) + Registration Form ONLY -->
 <main class="py-12 bg-white">
 <div class="max-w-3xl mx-auto px-4 sm:px-6 space-y-10">
 
-<!-- Digital ID Card Section (Hidden until registered or opened via ?id=PPDS-...) -->
 <section id="idCardSection" class="hidden bg-cream/60 rounded-3xl p-6 sm:p-8 gold-card">
 <div class="text-center mb-6">
 <span id="idCardBadge" class="inline-block bg-green-600 text-white text-xs font-bold px-4 py-1 rounded-full mb-2 shadow">नोंदणी यशस्वी! जय मल्हार!</span>
@@ -184,7 +203,6 @@ body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;
 </div>
 </section>
 
-<!-- Registration Form Card -->
 <section class="bg-cream/40 rounded-3xl p-6 sm:p-10 gold-card">
 <div class="text-center mb-8">
 <span data-k="fTag" class="text-saffron font-bold uppercase text-xs sm:text-sm tracking-wider">ऑनलाइन अर्ज</span>
@@ -203,26 +221,26 @@ body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;
 <label class="block text-sm font-bold text-maroon mb-1.5">गाव (पाचल पंचक्रोशी) <span class="text-red-600">*</span></label>
 <select id="village" required class="w-full rounded-xl border-2 border-amber-300 bg-white px-4 py-3 text-sm focus:outline-none focus:border-maroon">
 <option value="">-- गाव निवडा --</option>
-<option value="ओझर">ओझर</option>
 <option value="पाचल">पाचल</option>
+<option value="तळवडे">तळवडे</option>
+<option value="ताम्हाणे">ताम्हाणे</option>
+<option value="आजीवली">आजीवली</option>
+<option value="मिळंद">मिळंद</option>
+<option value="काजिर्डा">काजिर्डा</option>
+<option value="कोळंब">कोळंब</option>
+<option value="वाळवड">वाळवड</option>
+<option value="मुर">मुर</option>
 <option value="करक">करक</option>
 <option value="पांगरी">पांगरी</option>
-<option value="कोंडीवळे">कोंडीवळे</option>
-<option value="अणुस्कुरा">अणुस्कुरा</option>
-<option value="आंगवली">आंगवली</option>
-<option value="कणेरी">कणेरी</option>
-<option value="खडीकोळवण">खडीकोळवण</option>
-<option value="तळवडे">तळवडे</option>
-<option value="धोपेश्वर">धोपेश्वर</option>
-<option value="नाटे">नाटे</option>
-<option value="फुणगुस">फुणगुस</option>
-<option value="रायपाटण">रायपाटण</option>
-<option value="वटूळ">वटूळ</option>
-<option value="शिळ">शिळ</option>
-<option value="सावडाव">सावडाव</option>
-<option value="सौंदळ">सौंदळ</option>
-<option value="हरचेरी">हरचेरी</option>
-<option value="इतर">इतर</option>
+<option value="कारवली">कारवली</option>
+<option value="येरडव">येरडव</option>
+<option value="झर्ये">झर्ये</option>
+<option value="कोंडगे">कोंडगे</option>
+<option value="कुरुंग">कुरुंग</option>
+<option value="रिंगणे">रिंगणे</option>
+<option value="परुळे">परुळे</option>
+<option value="ओझर">ओझर</option>
+<option value="कोळवण">कोळवण</option>
 </select>
 </div>
 <div>
@@ -272,7 +290,6 @@ body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;
 </div>
 </main>
 
-<!-- Footer (Same as index.html) -->
 <footer class="banner-bg text-white pt-12 pb-8 border-t-4 border-gold">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 text-center">
 <p data-k="fAddress" class="text-amber-100 text-sm sm:text-base mb-3">पत्ता: पाचल विद्यानगर, ता. राजापूर, जि. रत्नागिरी, महाराष्ट्र | संपर्क: +91 94211 24210</p>
@@ -281,7 +298,7 @@ body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;
 <a href="https://www.facebook.com/profile.php?id=61597750615791" target="_blank" aria-label="Facebook" class="text-blue-400 hover:scale-110 transition"><i class="fab fa-facebook"></i></a>
 <a href="https://www.instagram.com/pachalpanchkroshidhangarsamaj" target="_blank" aria-label="Instagram" class="text-pink-400 hover:scale-110 transition"><i class="fab fa-instagram"></i></a>
 <a href="https://www.youtube.com/@PachalPanchkroshDhangarSamaj" target="_blank" aria-label="YouTube" class="text-red-500 hover:scale-110 transition"><i class="fab fa-youtube"></i></a>
-<a href="mailto:Pachalpanchkroshidhangarsamaj@gmail.com" aria-label="Email" class="text-gold hover:scale-110 transition"><i class="fas fa-envelope"></i></a>
+<a href="mailto:pachalpanchkroshidhangarsamaj@gmail.com" aria-label="Email" class="text-gold hover:scale-110 transition"><i class="fas fa-envelope"></i></a>
 </div>
 <p class="text-2xl font-extrabold text-gold mb-2">❖ हर हर चांगभल ❖</p>
 <p data-k="fCopy" class="text-xs sm:text-sm text-amber-200">© २०२६ पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) — अधिकृत वेबसाइट (Official Website) | नोंदणी क्रमांक - 0001983/2026. सर्व हक्क राखीव.</p>
@@ -298,7 +315,6 @@ let currentCardMember = null;
 let selectedPhotoBase64 = "";
 let selectedPhotoMime = "image/jpeg";
 
-// Photo Preview & Base64
 document.getElementById("photoInput").addEventListener("change", function(e) {
   const file = e.target.files[0];
   if (!file) {
@@ -408,7 +424,6 @@ function shareOnWhatsApp() {
   window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, "_blank");
 }
 
-// Form Submit
 document.getElementById("memberForm").addEventListener("submit", async function(e) {
   e.preventDefault();
   const btn = document.getElementById("submitBtn");
@@ -452,6 +467,7 @@ document.getElementById("memberForm").addEventListener("submit", async function(
       showMessage(data.message || "या मोबाईल क्रमांकाची नोंदणी आधीच झालेली आहे.", "warning");
       showIDCard({
         memberId: data.memberId,
+        date: data.date,
         name: data.name,
         village: data.village,
         wadi: data.wadi,
@@ -469,7 +485,6 @@ document.getElementById("memberForm").addEventListener("submit", async function(
   }
 });
 
-// Load ONLY Counts (+ optional ?id=PPDS-... card lookup)
 async function loadStatsOnly() {
   try {
     const res = await fetch(SCRIPT_URL);
@@ -492,7 +507,6 @@ async function loadStatsOnly() {
   }
 }
 
-// Language & Menu Script (Same as index.html)
 const order=['mr','en','hi'];
 const T={
 mr:{langLabel:"भाषा: मराठी",nextLangHint:"English ↻",navTitle:"पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)",navSub:"अधिकृत वेबसाइट | स्थापना - २०२३ | नोंदणी क्र. 0001983/2026",mHome:"मुख्य पान (Home)",mAbout:"परिचय व उद्दिष्टे",mComm:"कार्यकारिणी कमिटी",mMem:"सभासद सहभाग",mEv:"प्रमुख उपक्रम",mGal:"फोटो गॅलरी",mNot:"महत्त्वाच्या सूचना",mCon:"संपर्क (Contact Us)",pageTag:"🚩 जय मल्हार • ऑनलाइन सभासद पोर्टल 🚩",pageTitle:"सभासद नोंदणी व डिजिटल ओळखपत्र",pageSub:"पाचल पंचक्रोशी धनगर समाजाचे अधिकृत सभासद व्हा आणि नोंदणी होताच तुमचे डिजिटल सभासद ओळखपत्र (Digital ID Card) त्वरित डाउनलोड करा.",sTotal:"एकूण सभासद",sLife:"आजीव सभासद",sRegular:"साधारण/वार्षिक सभासद",sHonorary:"सन्मानीय सभासद",fTag:"ऑनलाइन अर्ज",fTitle:"नवीन सभासद नोंदणी फॉर्म",fAddress:"पत्ता: पाचल विद्यानगर, ता. राजापूर, जि. रत्नागिरी, महाराष्ट्र | संपर्क: +91 94211 24210",fCopy:"© २०२६ पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) — अधिकृत वेबसाइट (Official Website) | नोंदणी क्रमांक - 0001983/2026. सर्व हक्क राखीव."},
