@@ -159,7 +159,7 @@ body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;
 <div id="digitalIdCard" class="id-card-bg w-full max-w-md rounded-2xl overflow-hidden shadow-2xl border-[3px] border-maroon">
 <div class="banner-bg text-white px-4 py-3 text-center border-b-2 border-gold">
 <p class="text-[11px] font-bold text-gold">॥ श्री संत बाळूमामा प्रसन्न ॥ • ॥ जय मल्हार ॥</p>
-<h3 class="text-lg font-extrabold gold-text leading-snug mt-0.5">पाचल पंचक्रोशी धनगर समाज</h3>
+<h3 class="text-lg font-extrabold text-gold leading-snug mt-0.5">पाचल पंचक्रोशी धनगर समाज</h3>
 <p class="text-[10px] text-amber-100">रजि. संस्था 0001983/2026 | ता. राजापूर, जि. रत्नागिरी</p>
 </div>
 <div class="p-5 flex gap-4 items-center">
@@ -182,7 +182,7 @@ body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;
 </div>
 <div>
 <p class="text-[10px] text-gray-600 font-bold">सभासद प्रकार</p>
-<span id="cardType" class="inline-block bg-maroon text-gold text-xs font-bold px-2.5 py-0.5 rounded-md mt-0.5">-</span>
+<span id="cardType" class="inline-flex items-center justify-center bg-maroon text-gold text-xs font-bold px-3 py-1.5 leading-none rounded-md mt-1">-</span>
 </div>
 </div>
 </div>
@@ -397,7 +397,13 @@ async function downloadIDCard() {
   btn.disabled = true;
 
   try {
-    const canvas = await html2canvas(card, { scale: 3, useCORS: true, allowTaint: true });
+    await document.fonts.ready;
+    const canvas = await html2canvas(card, {
+      scale: 3,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: "#FFFDF7"
+    });
     const link = document.createElement("a");
     const safeId = (currentCardMember && (currentCardMember.memberId || currentCardMember.id)) || "PPDS_ID";
     link.download = `${safeId}.png`;
