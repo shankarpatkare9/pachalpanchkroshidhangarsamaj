@@ -156,43 +156,72 @@ body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;
 </div>
 
 <div class="flex justify-center">
-<div id="digitalIdCard" class="id-card-bg w-full max-w-md rounded-2xl overflow-hidden shadow-2xl border-[3px] border-maroon">
-<div class="banner-bg text-white px-4 py-3 text-center border-b-2 border-gold">
-<p class="text-[11px] font-bold text-gold">॥ श्री संत बाळूमामा प्रसन्न ॥ • ॥ जय मल्हार ॥</p>
-<h3 class="text-lg font-extrabold text-gold leading-snug mt-0.5">पाचल पंचक्रोशी धनगर समाज</h3>
-<p class="text-[10px] text-amber-100">रजि. संस्था 0001983/2026 | ता. राजापूर, जि. रत्नागिरी</p>
-</div>
-<div class="p-5 flex gap-4 items-center relative">
-<!-- डाव्या बाजूचा फोटो (याच्या मागे लोगो नाही) -->
-<div class="w-24 h-28 rounded-xl border-2 border-maroon bg-white overflow-hidden shrink-0 flex items-center justify-center shadow relative z-10">
-<img id="cardPhoto" src="" alt="Member Photo" class="w-full h-full object-cover hidden" referrerpolicy="no-referrer">
-<span id="cardPhotoPlaceholder" class="text-xs text-maroon font-bold text-center px-1">फोटो</span>
-</div>
-<!-- उजव्या बाजूचा मजकूर (फक्त याच्या मागे Transparent Logo Watermark) -->
-<div class="relative space-y-1.5 text-sm flex-1 min-w-0 overflow-hidden">
-<img src="pachal.logo.png" crossorigin="anonymous" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/shankarpatkare9/pachalpanchkroshidhangarsamaj/main/pachal.logo.png'" alt="" class="pointer-events-none select-none absolute right-3 bottom-8 w-28 h-28 object-cover rounded-full mix-blend-multiply opacity-[0.07] z-0">
-<div class="relative z-10">
-<p class="text-[10px] text-gray-600 font-bold">सभासद क्रमांक</p>
-<p id="cardMemberId" class="font-extrabold text-maroon text-base break-all">PPDS-1226-1</p>
-</div>
-<div class="relative z-10">
-<p class="text-[10px] text-gray-600 font-bold">पूर्ण नाव</p>
-<p id="cardName" class="font-bold text-gray-900 leading-tight break-words">-</p>
-</div>
-<div class="relative z-10">
-<p class="text-[10px] text-gray-600 font-bold">गाव / वाडी</p>
-<p id="cardVillage" class="font-semibold text-gray-800 leading-tight">-</p>
-</div>
-<div class="relative z-10">
-<p class="text-[10px] text-gray-600 font-bold">सभासद प्रकार</p>
-<span id="cardType" class="inline-flex items-center justify-center bg-maroon text-gold text-xs font-bold px-3 py-1.5 leading-none rounded-md mt-1">-</span>
-</div>
-</div>
-</div>
-<div class="bg-maroonDark text-gold px-4 py-2 flex items-center justify-between text-[10px] font-bold">
-<span>अधिकृत डिजिटल ओळखपत्र</span>
-<span id="cardDate">दिनांक: -</span>
-</div>
+<div id="digitalIdCard" class="id-card-bg w-full max-w-md rounded-2xl overflow-hidden shadow-2xl border-[3px] border-maroon relative">
+
+  <!-- 1. वरचा Curved / Wave Header (Maroon + Gold) -->
+  <div class="relative h-[108px] w-full overflow-hidden">
+    <svg class="absolute inset-0 w-full h-full z-0" viewBox="0 0 448 108" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- मुख्य मरून कर्व्ह -->
+      <path d="M0,0 L448,0 L448,76 C350,104 220,104 120,86 C65,76 28,82 0,92 Z" fill="#6B0F0F"/>
+      <!-- खालची पिवळी/गोल्डन कर्व्ह बॉर्डर -->
+      <path d="M0,92 C28,82 65,76 120,86 C220,104 350,104 448,76 L448,83 C350,111 220,111 120,93 C65,83 28,89 0,99 Z" fill="#FACC15"/>
+    </svg>
+
+    <!-- लोगो (डाव्या कोपऱ्यात) -->
+    <img src="pachal.logo.png" crossorigin="anonymous" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/shankarpatkare9/pachalpanchkroshidhangarsamaj/main/pachal.logo.png'" alt="Logo" class="absolute top-3 left-3 w-[68px] h-[68px] rounded-full border-[3px] border-gold object-cover bg-maroon shadow-lg z-20">
+
+    <!-- हेडर टेक्स्ट (हलके उजव्या बाजूला - pl-24) -->
+    <div class="relative z-10 pt-3 pl-24 pr-3 text-center">
+      <p class="text-[10px] font-bold text-gold leading-tight">॥ श्री संत बाळूमामा प्रसन्न ॥ • ॥ जय मल्हार ॥</p>
+      <h3 class="text-[17px] font-extrabold text-gold leading-snug mt-0.5 whitespace-nowrap">पाचल पंचक्रोशी धनगर समाज</h3>
+      <p class="text-[9.5px] text-amber-100 font-semibold leading-tight mt-0.5">रजि. संस्था 0001983/2026 | ता. राजापूर, जि. रत्नागिरी</p>
+    </div>
+  </div>
+
+  <!-- 2. मधला भाग -->
+  <div class="p-5 flex gap-4 items-center relative">
+    <!-- डाव्या बाजूचा फोटो (याच्या मागे लोगो नाही) -->
+    <div class="w-24 h-28 rounded-xl border-2 border-maroon bg-white overflow-hidden shrink-0 flex items-center justify-center shadow relative z-10">
+      <img id="cardPhoto" src="" alt="Member Photo" class="w-full h-full object-cover hidden" referrerpolicy="no-referrer">
+      <span id="cardPhotoPlaceholder" class="text-xs text-maroon font-bold text-center px-1">फोटो</span>
+    </div>
+    <!-- उजव्या बाजूचा मजकूर (फक्त याच्या मागे Transparent Logo Watermark) -->
+    <div class="relative space-y-1.5 text-sm flex-1 min-w-0 overflow-hidden">
+      <img src="pachal.logo.png" crossorigin="anonymous" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/shankarpatkare9/pachalpanchkroshidhangarsamaj/main/pachal.logo.png'" alt="" class="pointer-events-none select-none absolute right-3 bottom-8 w-28 h-28 object-cover rounded-full mix-blend-multiply opacity-[0.07] z-0">
+      <div class="relative z-10">
+        <p class="text-[10px] text-gray-600 font-bold">सभासद क्रमांक</p>
+        <p id="cardMemberId" class="font-extrabold text-maroon text-base break-all">PPDS-1226-1</p>
+      </div>
+      <div class="relative z-10">
+        <p class="text-[10px] text-gray-600 font-bold">पूर्ण नाव</p>
+        <p id="cardName" class="font-bold text-gray-900 leading-tight break-words">-</p>
+      </div>
+      <div class="relative z-10">
+        <p class="text-[10px] text-gray-600 font-bold">गाव / वाडी</p>
+        <p id="cardVillage" class="font-semibold text-gray-800 leading-tight">-</p>
+      </div>
+      <div class="relative z-10">
+        <p class="text-[10px] text-gray-600 font-bold">सभासद प्रकार</p>
+        <span id="cardType" class="inline-flex items-center justify-center bg-maroon text-gold text-xs font-bold px-3 py-1.5 leading-none rounded-md mt-1">-</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. खालचा उलटा Curved / Wave Footer (Inverted Maroon + Gold) -->
+  <div class="relative h-[52px] w-full overflow-hidden flex items-end">
+    <svg class="absolute inset-0 w-full h-full z-0" viewBox="0 0 448 52" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- वरची पिवळी/गोल्डन उलटी कर्व्ह बॉर्डर -->
+      <path d="M0,18 C120,2 260,2 350,14 C395,20 425,18 448,10 L448,52 L0,52 Z" fill="#FACC15"/>
+      <!-- मुख्य मरून उलटा कर्व्ह -->
+      <path d="M0,23 C120,7 260,7 350,19 C395,25 425,23 448,15 L448,52 L0,52 Z" fill="#4A0707"/>
+    </svg>
+
+    <div class="relative z-10 w-full text-gold px-4 pb-2 flex items-center justify-between text-[10px] font-bold">
+      <span>अधिकृत डिजिटल ओळखपत्र</span>
+      <span id="cardDate">दिनांक: -</span>
+    </div>
+  </div>
+
 </div>
 </div>
 
