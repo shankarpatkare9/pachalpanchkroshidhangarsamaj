@@ -162,25 +162,28 @@ body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;
 <h3 class="text-lg font-extrabold text-gold leading-snug mt-0.5">पाचल पंचक्रोशी धनगर समाज</h3>
 <p class="text-[10px] text-amber-100">रजि. संस्था 0001983/2026 | ता. राजापूर, जि. रत्नागिरी</p>
 </div>
-<div class="p-5 flex gap-4 items-center">
-<div class="w-24 h-28 rounded-xl border-2 border-maroon bg-white overflow-hidden shrink-0 flex items-center justify-center shadow">
+<div class="p-5 flex gap-4 items-center relative">
+<!-- डाव्या बाजूचा फोटो (याच्या मागे लोगो नाही) -->
+<div class="w-24 h-28 rounded-xl border-2 border-maroon bg-white overflow-hidden shrink-0 flex items-center justify-center shadow relative z-10">
 <img id="cardPhoto" src="" alt="Member Photo" class="w-full h-full object-cover hidden" referrerpolicy="no-referrer">
 <span id="cardPhotoPlaceholder" class="text-xs text-maroon font-bold text-center px-1">फोटो</span>
 </div>
-<div class="space-y-1.5 text-sm flex-1 min-w-0">
-<div>
+<!-- उजव्या बाजूचा मजकूर (फक्त याच्या मागे Transparent Logo Watermark) -->
+<div class="relative space-y-1.5 text-sm flex-1 min-w-0 overflow-hidden">
+<img src="pachal.logo.png" crossorigin="anonymous" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/shankarpatkare9/pachalpanchkroshidhangarsamaj/main/pachal.logo.png'" alt="" class="pointer-events-none select-none absolute inset-0 m-auto w-36 h-36 object-contain opacity-[0.12] z-0">
+<div class="relative z-10">
 <p class="text-[10px] text-gray-600 font-bold">सभासद क्रमांक</p>
 <p id="cardMemberId" class="font-extrabold text-maroon text-base break-all">PPDS-1226-1</p>
 </div>
-<div>
+<div class="relative z-10">
 <p class="text-[10px] text-gray-600 font-bold">पूर्ण नाव</p>
 <p id="cardName" class="font-bold text-gray-900 leading-tight break-words">-</p>
 </div>
-<div>
+<div class="relative z-10">
 <p class="text-[10px] text-gray-600 font-bold">गाव / वाडी</p>
 <p id="cardVillage" class="font-semibold text-gray-800 leading-tight">-</p>
 </div>
-<div>
+<div class="relative z-10">
 <p class="text-[10px] text-gray-600 font-bold">सभासद प्रकार</p>
 <span id="cardType" class="inline-flex items-center justify-center bg-maroon text-gold text-xs font-bold px-3 py-1.5 leading-none rounded-md mt-1">-</span>
 </div>
