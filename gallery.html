@@ -236,22 +236,28 @@
   </main>
 
   <!-- Lightbox Modal -->
-  <div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-4">
-    <button id="lbClose" type="button" aria-label="बंद करा" class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-xl text-white hover:bg-white/30">
-      <i class="fa-solid fa-xmark"></i>
-    </button>
-    <button id="lbPrev" type="button" aria-label="मागील फोटो" class="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30 sm:left-6">
-      <i class="fa-solid fa-chevron-left"></i>
-    </button>
-    <button id="lbNext" type="button" aria-label="पुढील फोटो" class="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30 sm:right-6">
-      <i class="fa-solid fa-chevron-right"></i>
-    </button>
+  <div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-3 sm:p-4">
+    <div class="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+      <!-- Photochya var ujvya kopryat clear X button -->
+      <button id="lbClose" type="button" aria-label="बंद करा" class="absolute right-3 top-3 z-30 flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-maroon text-lg font-extrabold text-white shadow-xl transition hover:scale-105 hover:bg-maroon-dark">
+        ✕
+      </button>
 
-    <div class="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
-      <div class="flex max-h-[65vh] items-center justify-center bg-black">
+      <!-- Photo Area + Prev/Next Arrows -->
+      <div class="relative flex max-h-[65vh] shrink-0 items-center justify-center bg-black">
+        <button id="lbPrev" type="button" aria-label="मागील फोटो" class="absolute left-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white transition hover:bg-maroon sm:left-3">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+
         <img id="lbImg" src="" alt="" onerror="handleImgError(this)" class="max-h-[65vh] w-auto object-contain">
+
+        <button id="lbNext" type="button" aria-label="पुढील फोटो" class="absolute right-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white transition hover:bg-maroon sm:right-3">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
       </div>
-      <div class="p-5">
+
+      <!-- Details (scrolls separately while X stays pinned) -->
+      <div class="overflow-y-auto p-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span id="lbCat" class="rounded-full bg-maroon/10 px-3 py-0.5 text-xs font-bold text-maroon"></span>
