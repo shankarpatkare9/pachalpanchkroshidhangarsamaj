@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>प्रशासन कक्ष | पाचल पंचक्रोशी धनगर समाज</title>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="googlebot" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="pachal.logo.png">
+  <link rel="apple-touch-icon" href="pachal.logo.png">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            maroon: {
+              DEFAULT: '#7b1113',
+              dark: '#520a0c',
+              light: '#9e1c1f'
+            },
+            gold: {
+              DEFAULT: '#d4af37',
+              light: '#f3d97c',
+              dark: '#a8871c'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans Devanagari"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Noto Sans Devanagari', sans-serif; background-color: #f8f5f2; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #7b1113, #520a0c);
+      color: #f3d97c;
+      border-color: #d4af37;
+      box-shadow: 0 4px 12px rgba(123, 17, 19, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-gray-800">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-xl border px-4 py-3 text-sm font-medium shadow-xl transition-all duration-300"></div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="flex min-h-screen items-center justify-center bg-gradient-to-br from-maroon-dark via-maroon to-maroon-dark px-4 py-10">
+    <div class="w-full max-w-md rounded-2xl border border-gold/40 bg-white p-8 shadow-2xl">
+      <div class="mb-6 text-center">
+        <div class="mx-auto mb-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-2 border-gold bg-maroon text-gold shadow-md">
+          <img
+            src="pachal.logo.png"
+            alt="पाचल पंचक्रोशी धनगर समाज लोगो"
+            onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');"
+            class="h-full w-full bg-white object-cover"
+          >
+          <i class="fa-solid fa-shield-halved hidden text-2xl"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold text-maroon">प्रशासन कक्ष (Admin Panel)</h1>
+        <p class="mt-1 text-sm text-gray-600">पाचल पंचक्रोशी धनगर समाज • नोंदणी क्र. 0001983/2026</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="adminPassword" class="mb-1.5 block text-sm font-semibold text-gray-700">अॅडमिन पासवर्ड</label>
+          <div class="relative">
+            <input
+              type="password"
+              id="adminPassword"
+              required
+              autocomplete="current-password"
+              placeholder="पासवर्ड प्रविष्ट करा"
+              class="w-full rounded-xl border border-gray-300 py-3 pl-4 pr-11 text-base focus:border-maroon focus:outline-none focus:ring-2 focus:ring-maroon/20"
+            >
+            <button
+              type="button"
+              id="togglePwdBtn"
+              aria-label="पासवर्ड दाखवा किंवा लपवा"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-maroon"
+            >
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          id="loginBtn"
+          class="flex w-full items-center justify-center gap-2 rounded-xl bg-maroon py-3 font-bold text-gold-light shadow-md transition hover:bg-maroon-dark disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span>लॉगिन करा</span>
+        </button>
+
+        <p id="loginError" class="hidden rounded-lg bg-red-50 p-2.5 text-center text-sm font-medium text-red-700"></p>
+      </form>
+
+      <div class="mt-6 border-t pt-4 text-center text-xs text-gray-500">
+        फक्त अधिकृत प्रशासकांसाठी. लॉगिन पासवर्ड Google Apps Script मध्ये तपासला जातो.
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="hidden min-h-screen flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 border-b-2 border-gold bg-maroon-dark text-white shadow-lg">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-gold bg-maroon text-gold">
+            <img
+              src="pachal.logo.png"
+              alt="पाचल पंचक्रोशी धनगर समाज लोगो"
+              onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');"
+              class="h-full w-full bg-white object-cover"
+            >
+            <i class="fa-solid fa-gear hidden"></i>
+          </div>
+          <div>
+            <h1 class="text-base font-bold leading-tight sm:text-lg">PPDS Admin Panel</h1>
+            <p class="text-[11px] text-gold-light/90">पाचल पंचक्रोशी धनगर समाज • 0001983/2026 • २० गावे</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <a
+            href="gallery.html"
+            target="_blank"
+            rel="noopener"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-gold/40 bg-maroon px-3 py-1.5 text-xs font-semibold text-gold-light hover:bg-maroon-light"
+          >
+            <i class="fa-regular fa-images"></i>
+            <span class="hidden sm:inline">गॅलरी पहा</span>
+          </a>
+          <button
+            id="refreshAllBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
+          >
+            <i class="fa-solid fa-rotate"></i>
+            <span class="hidden sm:inline">रिफ्रेश</span>
+          </button>
+          <button
+            id="logoutBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-red-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-800"
+          >
+            <i class="fa-solid fa-power-off"></i>
+            <span>लॉगआउट</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+      <!-- Navigation Tabs -->
+      <div class="mb-6 grid grid-cols-3 gap-2 sm:gap-4">
+        <button type="button" data-tab="gallery" class="tab-btn active flex flex-col items-center justify-center gap-1 rounded-xl border border-gray-300 bg-white px-2 py-3 text-xs font-bold text-gray-700 transition sm:flex-row sm:gap-2 sm:text-sm">
+          <i class="fa-regular fa-images text-base"></i>
+          <span>गॅलरी फोटो</span>
+          <span id="countGallery" class="rounded-full bg-gold/25 px-2 py-0.5 text-[11px] font-bold">0</span>
+        </button>
+
+        <button type="button" data-tab="notices" class="tab-btn flex flex-col items-center justify-center gap-1 rounded-xl border border-gray-300 bg-white px-2 py-3 text-xs font-bold text-gray-700 transition sm:flex-row sm:gap-2 sm:text-sm">
+          <i class="fa-solid fa-bullhorn text-base"></i>
+          <span>सूचना (Notices)</span>
+          <span id="countNotices" class="rounded-full bg-gold/25 px-2 py-0.5 text-[11px] font-bold">0</span>
+        </button>
+
+        <button type="button" data-tab="news" class="tab-btn flex flex-col items-center justify-center gap-1 rounded-xl border border-gray-300 bg-white px-2 py-3 text-xs font-bold text-gray-700 transition sm:flex-row sm:gap-2 sm:text-sm">
+          <i class="fa-regular fa-newspaper text-base"></i>
+          <span>बातम्या (News)</span>
+          <span id="countNews" class="rounded-full bg-gold/25 px-2 py-0.5 text-[11px] font-bold">0</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: GALLERY -->
+      <section id="panel-gallery" class="tab-panel grid gap-6 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <div class="rounded-2xl border border-gold/40 bg-white p-5 shadow-md">
+            <h2 class="mb-4 flex items-center gap-2 border-b pb-3 text-lg font-bold text-maroon">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              नवीन फोटो अपलोड करा
+            </h2>
+
+            <form id="galleryForm" class="space-y-4">
+              <div>
+                <label class="mb-1 block text-sm font-semibold">फोटो निवडा *</label>
+                <input
+                  type="file"
+                  id="galFile"
+                  accept="image/*"
+                  required
+                  class="block w-full cursor-pointer rounded-xl border border-dashed border-maroon/50 bg-maroon/5 p-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-maroon file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-gold-light hover:bg-maroon/10"
+                >
+                <p id="galSizeInfo" class="mt-1 hidden text-xs font-medium text-emerald-700"></p>
+                <div id="galPreviewWrap" class="mt-3 hidden overflow-hidden rounded-xl border bg-gray-100">
+                  <img id="galPreview" src="" alt="फोटो प्रिव्ह्यू" class="max-h-56 w-full object-contain">
+                </div>
+              </div>
+
+              <div>
+                <label for="galTitle" class="mb-1 block text-sm font-semibold">फोटोचे शीर्षक *</label>
+                <input type="text" id="galTitle" required placeholder="उदा. अहिल्यादेवी होळकर जयंती सोहळा" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-maroon focus:outline-none">
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="galCategory" class="mb-1 block text-sm font-semibold">विभाग (Category)</label>
+                  <select id="galCategory" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-maroon focus:outline-none">
+                    <option value="उपक्रम">उपक्रम</option>
+                    <option value="अहिल्यादेवी जयंती">अहिल्यादेवी जयंती</option>
+                    <option value="क्रीडा स्पर्धा">क्रीडा स्पर्धा</option>
+                    <option value="आरोग्य शिबिर">आरोग्य शिबिर</option>
+                    <option value="बैठका व मेळावे">बैठका व मेळावे</option>
+                    <option value="शैक्षणिक">शैक्षणिक</option>
+                    <option value="सत्कार समारंभ">सत्कार समारंभ</option>
+                    <option value="इतर">इतर</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="galDate" class="mb-1 block text-sm font-semibold">तारीख</label>
+                  <input type="date" id="galDate" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-maroon focus:outline-none">
+                </div>
+              </div>
+
+              <div>
+                <label for="galDesc" class="mb-1 block text-sm font-semibold">थोडक्यात माहिती (ऐच्छिक)</label>
+                <textarea id="galDesc" rows="3" placeholder="कार्यक्रमाबद्दल माहिती, ठिकाण इ." class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-maroon focus:outline-none"></textarea>
+              </div>
+
+              <button
+                type="submit"
+                id="galSubmitBtn"
+                class="flex w-full items-center justify-center gap-2 rounded-xl bg-maroon py-3 text-sm font-bold text-gold-light shadow transition hover:bg-maroon-dark disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <i class="fa-solid fa-upload"></i>
+                <span>GitHub वर अपलोड व पब्लिश करा</span>
+              </button>
+              <p class="text-[11px] text-gray-500">टीप: अपलोड केल्यानंतर फोटो मुख्य वेबसाइटवर दिसायला साधारण १-२ मिनिटे लागतात.</p>
+            </form>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-md">
+            <h2 class="mb-4 flex items-center gap-2 border-b pb-3 text-lg font-bold text-maroon">
+              <i class="fa-solid fa-photo-film"></i>
+              अपलोड केलेले फोटो
+            </h2>
+            <div id="galleryList" class="space-y-3">
+              <p class="py-8 text-center text-sm text-gray-500">डेटा लोड होत आहे...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: NOTICES -->
+      <section id="panel-notices" class="tab-panel hidden gap-6 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <div class="rounded-2xl border border-gold/40 bg-white p-5 shadow-md">
+            <h2 class="mb-4 flex items-center gap-2 border-b pb-3 text-lg font-bold text-maroon">
+              <i class="fa-solid fa-pen-to-square"></i>
+              नवीन सूचना पब्लिश करा
+            </h2>
+
+            <form id="noticeForm" class="space-y-4">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="notTag" class="mb-1 block text-sm font-semibold">टॅग / प्रकार</label>
+                  <select id="notTag" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-maroon focus:outline-none">
+                    <option value="महत्त्वाची सूचना">महत्त्वाची सूचना</option>
+                    <option value="सभासद नोंदणी">सभासद नोंदणी</option>
+                    <option value="तात्काळ">तात्काळ</option>
+                    <option value="बैठक सूचना">बैठक सूचना</option>
+                    <option value="कार्यक्रम">कार्यक्रम</option>
+                    <option value="योजना / शिष्यवृत्ती">योजना / शिष्यवृत्ती</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="notDate" class="mb-1 block text-sm font-semibold">तारीख</label>
+                  <input type="date" id="notDate" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-maroon focus:outline-none">
+                </div>
+              </div>
+
+              <div>
+                <label for="notTitle" class="mb-1 block text-sm font-semibold">सूचनेचे शीर्षक *</label>
+                <input type="text" id="notTitle" required placeholder="उदा. वार्षिक सर्वसाधारण सभेची सूचना" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-maroon focus:outline-none">
+              </div>
+
+              <div>
+                <label for="notDesc" class="mb-1 block text-sm font-semibold">संपूर्ण मजकूर *</label>
+                <textarea id="notDesc" rows="5" required placeholder="सूचनेची संपूर्ण माहिती येथे लिहा..." class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-maroon focus:outline-none"></textarea>
+              </div>
+
+              <button
+                type="submit"
+                id="notSubmitBtn"
+                class="flex w-full items-center justify-center gap-2 rounded-xl bg-maroon py-3 text-sm font-bold text-gold-light shadow transition hover:bg-maroon-dark disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>सूचना पब्लिश करा</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-md">
+            <h2 class="mb-4 flex items-center gap-2 border-b pb-3 text-lg font-bold text-maroon">
+              <i class="fa-solid fa-list-check"></i>
+              पब्लिश केलेल्या सूचना
+            </h2>
+            <div id="noticesList" class="space-y-3">
+              <p class="py-8 text-center text-sm text-gray-500">डेटा लोड होत आहे...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: NEWS -->
+      <section id="panel-news" class="tab-panel hidden gap-6 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <div class="rounded-2xl border border-gold/40 bg-white p-5 shadow-md">
+            <h2 class="mb-4 flex items-center gap-2 border-b pb-3 text-lg font-bold text-maroon">
+              <i class="fa-solid fa-newspaper"></i>
+              नवीन बातमी पब्लिश करा
+            </h2>
+
+            <form id="newsForm" class="space-y-4">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="newsCat" class="mb-1 block text-sm font-semibold">विभाग</label>
+                  <select id="newsCat" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-maroon focus:outline-none">
+                    <option value="ताज्या बातम्या">ताज्या बातम्या</option>
+                    <option value="सामाजिक">सामाजिक</option>
+                    <option value="शैक्षणिक">शैक्षणिक</option>
+                    <option value="क्रीडा">क्रीडा</option>
+                    <option value="आरोग्य">आरोग्य</option>
+                    <option value="शासकीय योजना">शासकीय योजना</option>
+                    <option value="संघटना">संघटना</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="newsDate" class="mb-1 block text-sm font-semibold">तारीख</label>
+                  <input type="date" id="newsDate" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-maroon focus:outline-none">
+                </div>
+              </div>
+
+              <div>
+                <label for="newsTitle" class="mb-1 block text-sm font-semibold">बातमीचे शीर्षक *</label>
+                <input type="text" id="newsTitle" required placeholder="उदा. गुणवंतांचा भव्य सत्कार समारंभ संपन्न" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-maroon focus:outline-none">
+              </div>
+
+              <div>
+                <label for="newsSummary" class="mb-1 block text-sm font-semibold">बातमीचा तपशील *</label>
+                <textarea id="newsSummary" rows="4" required placeholder="बातमीची संपूर्ण माहिती येथे लिहा..." class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-maroon focus:outline-none"></textarea>
+              </div>
+
+              <div>
+                <label for="newsLink" class="mb-1 block text-sm font-semibold">बाहेरील लिंक (ऐच्छिक)</label>
+                <input type="url" id="newsLink" placeholder="https://youtube.com/... किंवा बातमीची लिंक" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-maroon focus:outline-none">
+              </div>
+
+              <div>
+                <label class="mb-1 block text-sm font-semibold">बातमीचा फोटो (ऐच्छिक)</label>
+                <input
+                  type="file"
+                  id="newsFile"
+                  accept="image/*"
+                  class="block w-full cursor-pointer rounded-xl border border-dashed border-maroon/50 bg-maroon/5 p-2.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-maroon file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-gold-light"
+                >
+                <p id="newsSizeInfo" class="mt-1 hidden text-xs font-medium text-emerald-700"></p>
+                <div id="newsPreviewWrap" class="mt-2 hidden overflow-hidden rounded-xl border bg-gray-100">
+                  <img id="newsPreview" src="" alt="बातमी फोटो प्रिव्ह्यू" class="max-h-48 w-full object-contain">
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                id="newsSubmitBtn"
+                class="flex w-full items-center justify-center gap-2 rounded-xl bg-maroon py-3 text-sm font-bold text-gold-light shadow transition hover:bg-maroon-dark disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <i class="fa-solid fa-bullhorn"></i>
+                <span>बातमी पब्लिश करा</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-md">
+            <h2 class="mb-4 flex items-center gap-2 border-b pb-3 text-lg font-bold text-maroon">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+              पब्लिश केलेल्या बातम्या
+            </h2>
+            <div id="newsList" class="space-y-3">
+              <p class="py-8 text-center text-sm text-gray-500">डेटा लोड होत आहे...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzmB29qwlQ4mxXGtbKYpZ1TXCedAHvl8jBeIzROPFcatY-FZKUNcT2xfZfmo7Kp-k2Esg/exec";
+    const SITE_URL = "https://pachalpanchkroshidhangarsamaj.online";
+    const SESSION_KEY = "ppds_admin_session_pw";
+
+    let currentPassword = "";
+    let galCompressed = null;
+    let newsCompressed = null;
+    let toastTimer = null;
+
+    // Helpers
+    function esc(str) {
+      return String(str || "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function safeUrl(url) {
+      const s = String(url || "").trim();
+      if (!s) return "";
+      if (/^https?:\/\//i.test(s)) return s;
+      return "";
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function isoToDisplayDate(iso) {
+      if (!iso) return "";
+      const parts = iso.split("-");
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function showToast(msg, type = "success") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "fixed top-4 right-4 z-50 max-w-sm rounded-xl border px-4 py-3 text-sm font-medium shadow-xl transition-all duration-300";
+      if (type === "error") {
+        el.classList.add("border-red-300", "bg-red-50", "text-red-800");
+      } else if (type === "info") {
+        el.classList.add("border-blue-300", "bg-blue-50", "text-blue-800");
+      } else {
+        el.classList.add("border-emerald-300", "bg-emerald-50", "text-emerald-800");
+      }
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 4500);
+    }
+
+    function setBtnLoading(btn, isLoading, loadingText, defaultHtml) {
+      btn.disabled = isLoading;
+      btn.innerHTML = isLoading
+        ? `<i class="fa-solid fa-spinner fa-spin"></i><span>${loadingText}</span>`
+        : defaultHtml;
+    }
+
+    async function postAPI(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error("सर्व्हरकडून अवैध प्रतिसाद आला.");
+      }
+    }
+
+    function compressImage(file, maxSize = 1400, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith("image/")) {
+          reject(new Error("कृपया फक्त इमेज फाईल निवडा."));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("फोटो वाचण्यात अडचण आली."));
+        reader.onload = ev => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("हा फोटो प्रकार प्रोसेस करता आला नाही."));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSize || height > maxSize) {
+              if (width > height) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              } else {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const outMime = "image/jpeg";
+            const dataUrl = canvas.toDataURL(outMime, quality);
+            const origKB = Math.round(file.size / 1024);
+            const finalKB = Math.round((dataUrl.length * 0.75) / 1024);
+            resolve({ dataUrl, mime: outMime, origKB, finalKB });
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function handleAuthError(message) {
+      if (message && message.includes("चुकीचा पासवर्ड")) {
+        logout();
+        showToast("पासवर्ड बदलला आहे किंवा चुकीचा आहे. कृपया पुन्हा लॉगिन करा.", "error");
+        return true;
+      }
+      return false;
+    }
+
+    function logout() {
+      currentPassword = "";
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById("dashboard").classList.add("hidden");
+      document.getElementById("dashboard").classList.remove("flex");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      document.getElementById("adminPassword").value = "";
+    }
+
+    function enterDashboard() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("dashboard").classList.remove("hidden");
+      document.getElementById("dashboard").classList.add("flex");
+      document.getElementById("galDate").value = getTodayISO();
+      document.getElementById("notDate").value = getTodayISO();
+      document.getElementById("newsDate").value = getTodayISO();
+      loadAllData();
+    }
+
+    // Login Flow
+    document.getElementById("togglePwdBtn").addEventListener("click", () => {
+      const inp = document.getElementById("adminPassword");
+      const icon = document.querySelector("#togglePwdBtn i");
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      icon.className = show ? "fa-regular fa-eye-slash" : "fa-regular fa-eye";
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const pwd = document.getElementById("adminPassword").value.trim();
+      const errEl = document.getElementById("loginError");
+      const btn = document.getElementById("loginBtn");
+      errEl.classList.add("hidden");
+
+      setBtnLoading(btn, true, "तपासत आहे...", '<i class="fa-solid fa-right-to-bracket"></i><span>लॉगिन करा</span>');
+      try {
+        const res = await postAPI({ action: "login", password: pwd });
+        if (res.status === "success") {
+          currentPassword = pwd;
+          sessionStorage.setItem(SESSION_KEY, pwd);
+          showToast("लॉगिन यशस्वी झाले!", "success");
+          enterDashboard();
+        } else {
+          errEl.textContent = res.message || "चुकीचा पासवर्ड!";
+          errEl.classList.remove("hidden");
+        }
+      } catch (err) {
+        errEl.textContent = "कनेक्शन त्रुटी: " + err.message;
+        errEl.classList.remove("hidden");
+      } finally {
+        setBtnLoading(btn, false, "", '<i class="fa-solid fa-right-to-bracket"></i><span>लॉगिन करा</span>');
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", logout);
+
+    // Tabs (toggles both hidden and grid cleanly)
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".tab-panel").forEach(p => {
+          p.classList.add("hidden");
+          p.classList.remove("grid");
+        });
+        const activePanel = document.getElementById("panel-" + target);
+        activePanel.classList.remove("hidden");
+        activePanel.classList.add("grid");
+      });
+    });
+
+    // Image Inputs
+    document.getElementById("galFile").addEventListener("change", async e => {
+      const file = e.target.files[0];
+      const info = document.getElementById("galSizeInfo");
+      const wrap = document.getElementById("galPreviewWrap");
+      galCompressed = null;
+      if (!file) {
+        info.classList.add("hidden");
+        wrap.classList.add("hidden");
+        return;
+      }
+      info.textContent = "फोटो तयार होत आहे...";
+      info.classList.remove("hidden");
+      try {
+        galCompressed = await compressImage(file, 1400, 0.82);
+        document.getElementById("galPreview").src = galCompressed.dataUrl;
+        wrap.classList.remove("hidden");
+        info.textContent = `तयार! (${galCompressed.origKB} KB → ${galCompressed.finalKB} KB)`;
+      } catch (err) {
+        info.textContent = err.message;
+        wrap.classList.add("hidden");
+        e.target.value = "";
+      }
+    });
+
+    document.getElementById("newsFile").addEventListener("change", async e => {
+      const file = e.target.files[0];
+      const info = document.getElementById("newsSizeInfo");
+      const wrap = document.getElementById("newsPreviewWrap");
+      newsCompressed = null;
+      if (!file) {
+        info.classList.add("hidden");
+        wrap.classList.add("hidden");
+        return;
+      }
+      info.textContent = "फोटो तयार होत आहे...";
+      info.classList.remove("hidden");
+      try {
+        newsCompressed = await compressImage(file, 1400, 0.82);
+        document.getElementById("newsPreview").src = newsCompressed.dataUrl;
+        wrap.classList.remove("hidden");
+        info.textContent = `तयार! (${newsCompressed.origKB} KB → ${newsCompressed.finalKB} KB)`;
+      } catch (err) {
+        info.textContent = err.message;
+        wrap.classList.add("hidden");
+        e.target.value = "";
+      }
+    });
+
+    // Load Data
+    async function loadAllData() {
+      const refreshBtn = document.getElementById("refreshAllBtn");
+      const origIcon = refreshBtn.querySelector("i");
+      if (origIcon) origIcon.classList.add("fa-spin");
+      try {
+        const res = await fetch(`${API_URL}?t=${Date.now()}`, { redirect: "follow" });
+        const data = await res.json();
+        if (data.status !== "success") throw new Error(data.message || "डेटा लोड झाला नाही.");
+
+        renderGalleryList(data.gallery || []);
+        renderNoticesList(data.notices || []);
+        renderNewsList(data.news || []);
+      } catch (err) {
+        showToast("डेटा लोड करताना त्रुटी: " + err.message, "error");
+      } finally {
+        if (origIcon) origIcon.classList.remove("fa-spin");
+      }
+    }
+
+    document.getElementById("refreshAllBtn").addEventListener("click", loadAllData);
+
+    function imgFallback(el) {
+      el.onerror = null;
+      el.src = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120"><rect width="160" height="120" fill="#f3f4f6"/><text x="50%" y="48%" dominant-baseline="middle" text-anchor="middle" fill="#6b7280" font-size="11" font-family="sans-serif">Loading on</text><text x="50%" y="62%" dominant-baseline="middle" text-anchor="middle" fill="#6b7280" font-size="11" font-family="sans-serif">GitHub...</text></svg>'
+      );
+    }
+
+    function renderGalleryList(items) {
+      document.getElementById("countGallery").textContent = items.length;
+      const box = document.getElementById("galleryList");
+      if (!items.length) {
+        box.innerHTML = '<p class="rounded-xl bg-gray-50 py-10 text-center text-sm text-gray-500">अजून एकही फोटो अपलोड केलेला नाही.</p>';
+        return;
+      }
+      box.innerHTML = items.map(item => {
+        const photoUrl = safeUrl(item.photoUrl);
+        const shareUrl = `${SITE_URL}/gallery.html?photo=${encodeURIComponent(item.id)}`;
+        return `
+          <div class="flex gap-3 rounded-xl border border-gray-200 bg-gray-50/70 p-3 transition hover:border-gold">
+            <img src="${esc(photoUrl)}" alt="${esc(item.title)}" onerror="imgFallback(this)" class="h-20 w-24 shrink-0 rounded-lg bg-gray-200 object-cover">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="rounded-full bg-maroon/10 px-2 py-0.5 text-[11px] font-bold text-maroon">${esc(item.category)}</span>
+                <span class="text-[11px] text-gray-500">${esc(item.date)}</span>
+              </div>
+              <h3 class="mt-1 truncate text-sm font-bold text-gray-900">${esc(item.title)}</h3>
+              ${item.description ? `<p class="mt-0.5 line-clamp-2 text-xs text-gray-600">${esc(item.description)}</p>` : ""}
+              <div class="mt-2 flex flex-wrap gap-2">
+                <button type="button" data-copy="${esc(photoUrl)}" class="rounded-lg border border-gray-300 bg-white px-2 py-1 text-[11px] font-semibold text-gray-700 hover:bg-gray-100">
+                  <i class="fa-regular fa-copy mr-1"></i>फोटो लिंक
+                </button>
+                <button type="button" data-copy="${esc(shareUrl)}" class="rounded-lg border border-emerald-300 bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100">
+                  <i class="fa-solid fa-share-nodes mr-1"></i>शेअर लिंक
+                </button>
+                <button type="button" data-delete-type="deletePhoto" data-id="${esc(item.id)}" class="rounded-lg bg-red-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-red-700">
+                  <i class="fa-regular fa-trash-can mr-1"></i>डिलीट
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderNoticesList(items) {
+      document.getElementById("countNotices").textContent = items.length;
+      const box = document.getElementById("noticesList");
+      if (!items.length) {
+        box.innerHTML = '<p class="rounded-xl bg-gray-50 py-10 text-center text-sm text-gray-500">अजून एकही सूचना पब्लिश केलेली नाही.</p>';
+        return;
+      }
+      box.innerHTML = items.map(item => `
+        <div class="rounded-xl border border-gray-200 bg-gray-50/70 p-4 transition hover:border-gold">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">${esc(item.tag)}</span>
+              <span class="text-xs text-gray-500">${esc(item.date)}</span>
+            </div>
+            <button type="button" data-delete-type="deleteNotice" data-id="${esc(item.id)}" class="shrink-0 rounded-lg bg-red-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-red-700">
+              <i class="fa-regular fa-trash-can mr-1"></i>डिलीट
+            </button>
+          </div>
+          <h3 class="mt-2 text-sm font-bold text-gray-900">${esc(item.title)}</h3>
+          <p class="mt-1 whitespace-pre-line text-xs leading-relaxed text-gray-700">${esc(item.description)}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderNewsList(items) {
+      document.getElementById("countNews").textContent = items.length;
+      const box = document.getElementById("newsList");
+      if (!items.length) {
+        box.innerHTML = '<p class="rounded-xl bg-gray-50 py-10 text-center text-sm text-gray-500">अजून एकही बातमी पब्लिश केलेली नाही.</p>';
+        return;
+      }
+      box.innerHTML = items.map(item => {
+        const photoUrl = safeUrl(item.photoUrl);
+        const extLink = safeUrl(item.link);
+        return `
+          <div class="rounded-xl border border-gray-200 bg-gray-50/70 p-4 transition hover:border-gold">
+            <div class="flex gap-3">
+              ${photoUrl ? `<img src="${esc(photoUrl)}" alt="${esc(item.title)}" onerror="imgFallback(this)" class="h-20 w-24 shrink-0 rounded-lg bg-gray-200 object-cover">` : ""}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="rounded-full bg-maroon/10 px-2 py-0.5 text-[11px] font-bold text-maroon">${esc(item.category)}</span>
+                    <span class="text-[11px] text-gray-500">${esc(item.date)}</span>
+                  </div>
+                  <button type="button" data-delete-type="deleteNews" data-id="${esc(item.id)}" class="shrink-0 rounded-lg bg-red-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-red-700">
+                    <i class="fa-regular fa-trash-can mr-1"></i>डिलीट
+                  </button>
+                </div>
+                <h3 class="mt-1 text-sm font-bold text-gray-900">${esc(item.title)}</h3>
+                <p class="mt-1 whitespace-pre-line text-xs leading-relaxed text-gray-700">${esc(item.summary)}</p>
+                ${extLink ? `<a href="${esc(extLink)}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-maroon hover:underline"><i class="fa-solid fa-arrow-up-right-from-square"></i>मूळ लिंक पहा</a>` : ""}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Event delegation for Copy & Delete buttons
+    document.getElementById("dashboard").addEventListener("click", async e => {
+      const copyBtn = e.target.closest("[data-copy]");
+      if (copyBtn) {
+        const text = copyBtn.dataset.copy;
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("लिंक कॉपी झाली!", "info");
+        } catch (err) {
+          window.prompt("ही लिंक कॉपी करा:", text);
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-delete-type]");
+      if (delBtn) {
+        const action = delBtn.dataset.deleteType;
+        const id = delBtn.dataset.id;
+        const label = action === "deletePhoto" ? "हा फोटो" : (action === "deleteNotice" ? "ही सूचना" : "ही बातमी");
+        if (!confirm(`तुम्हाला नक्की ${label} डिलीट करायची आहे का?`)) return;
+
+        delBtn.disabled = true;
+        delBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+        try {
+          const res = await postAPI({ action, id, password: currentPassword });
+          if (res.status === "success") {
+            showToast(res.message, "success");
+            loadAllData();
+          } else {
+            if (!handleAuthError(res.message)) showToast(res.message || "डिलीट करता आले नाही.", "error");
+            delBtn.disabled = false;
+            delBtn.innerHTML = '<i class="fa-regular fa-trash-can mr-1"></i>डिलीट';
+          }
+        } catch (err) {
+          showToast("त्रुटी: " + err.message, "error");
+          delBtn.disabled = false;
+          delBtn.innerHTML = '<i class="fa-regular fa-trash-can mr-1"></i>डिलीट';
+        }
+      }
+    });
+
+    // Submit Gallery
+    document.getElementById("galleryForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!galCompressed) {
+        showToast("कृपया आधी फोटो निवडा.", "error");
+        return;
+      }
+      const btn = document.getElementById("galSubmitBtn");
+      const defaultHtml = '<i class="fa-solid fa-upload"></i><span>GitHub वर अपलोड व पब्लिश करा</span>';
+      setBtnLoading(btn, true, "अपलोड होत आहे...", defaultHtml);
+
+      try {
+        const res = await postAPI({
+          action: "addPhoto",
+          password: currentPassword,
+          date: isoToDisplayDate(document.getElementById("galDate").value),
+          title: document.getElementById("galTitle").value.trim(),
+          category: document.getElementById("galCategory").value,
+          description: document.getElementById("galDesc").value.trim(),
+          photoBase64: galCompressed.dataUrl,
+          photoMime: galCompressed.mime
+        });
+        if (res.status === "success") {
+          showToast(res.message, "success");
+          e.target.reset();
+          document.getElementById("galDate").value = getTodayISO();
+          document.getElementById("galPreviewWrap").classList.add("hidden");
+          document.getElementById("galSizeInfo").classList.add("hidden");
+          galCompressed = null;
+          loadAllData();
+        } else {
+          if (!handleAuthError(res.message)) showToast(res.message || "अपलोड अपयशी.", "error");
+        }
+      } catch (err) {
+        showToast("त्रुटी: " + err.message, "error");
+      } finally {
+        setBtnLoading(btn, false, "", defaultHtml);
+      }
+    });
+
+    // Submit Notice
+    document.getElementById("noticeForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const btn = document.getElementById("notSubmitBtn");
+      const defaultHtml = '<i class="fa-solid fa-paper-plane"></i><span>सूचना पब्लिश करा</span>';
+      setBtnLoading(btn, true, "पब्लिश होत आहे...", defaultHtml);
+
+      try {
+        const res = await postAPI({
+          action: "addNotice",
+          password: currentPassword,
+          date: isoToDisplayDate(document.getElementById("notDate").value),
+          tag: document.getElementById("notTag").value,
+          title: document.getElementById("notTitle").value.trim(),
+          description: document.getElementById("notDesc").value.trim()
+        });
+        if (res.status === "success") {
+          showToast(res.message, "success");
+          e.target.reset();
+          document.getElementById("notDate").value = getTodayISO();
+          loadAllData();
+        } else {
+          if (!handleAuthError(res.message)) showToast(res.message || "सूचना जोडता आली नाही.", "error");
+        }
+      } catch (err) {
+        showToast("त्रुटी: " + err.message, "error");
+      } finally {
+        setBtnLoading(btn, false, "", defaultHtml);
+      }
+    });
+
+    // Submit News
+    document.getElementById("newsForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const btn = document.getElementById("newsSubmitBtn");
+      const defaultHtml = '<i class="fa-solid fa-bullhorn"></i><span>बातमी पब्लिश करा</span>';
+      setBtnLoading(btn, true, "पब्लिश होत आहे...", defaultHtml);
+
+      try {
+        const payload = {
+          action: "addNews",
+          password: currentPassword,
+          date: isoToDisplayDate(document.getElementById("newsDate").value),
+          category: document.getElementById("newsCat").value,
+          title: document.getElementById("newsTitle").value.trim(),
+          summary: document.getElementById("newsSummary").value.trim(),
+          link: document.getElementById("newsLink").value.trim()
+        };
+        if (newsCompressed) {
+          payload.photoBase64 = newsCompressed.dataUrl;
+          payload.photoMime = newsCompressed.mime;
+        }
+
+        const res = await postAPI(payload);
+        if (res.status === "success") {
+          showToast(res.message, "success");
+          e.target.reset();
+          document.getElementById("newsDate").value = getTodayISO();
+          document.getElementById("newsPreviewWrap").classList.add("hidden");
+          document.getElementById("newsSizeInfo").classList.add("hidden");
+          newsCompressed = null;
+          loadAllData();
+        } else {
+          if (!handleAuthError(res.message)) showToast(res.message || "बातमी पब्लिश झाली नाही.", "error");
+        }
+      } catch (err) {
+        showToast("त्रुटी: " + err.message, "error");
+      } finally {
+        setBtnLoading(btn, false, "", defaultHtml);
+      }
+    });
+
+    // Restore session if present in current tab
+    const savedPw = sessionStorage.getItem(SESSION_KEY);
+    if (savedPw) {
+      currentPassword = savedPw;
+      enterDashboard();
+    }
+  </script>
+</body>
+</html>
