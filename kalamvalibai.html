@@ -44,6 +44,59 @@
       border-color: #d4af37;
       box-shadow: 0 4px 12px rgba(123, 17, 19, 0.25);
     }
+
+    /* A4 Letterhead Styling */
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      background: #FFFDF7;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+      border: 2px solid #6B0F0F;
+      overflow: hidden;
+      color: #2D1212;
+    }
+    .a4-page [contenteditable="true"]:focus {
+      outline: 1px dashed #CA8A04;
+      background: rgba(254, 243, 199, 0.45);
+      border-radius: 4px;
+    }
+
+    /* Print मध्ये फक्त A4 लेटरहेड दिसण्यासाठी */
+    @media print {
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print, #toast, #loginScreen, header, #panel-gallery, #panel-notices, #panel-news {
+        display: none !important;
+      }
+      #dashboard, main, #panel-letterhead, .a4-scroll-wrap {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: none !important;
+        width: 100% !important;
+        overflow: visible !important;
+      }
+      .a4-page {
+        margin: 0 !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        box-shadow: none !important;
+        border: 2px solid #6B0F0F !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      @page {
+        size: A4;
+        margin: 0;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen text-gray-800">
@@ -69,6 +122,23 @@
       </div>
 
       <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="adminUsername" class="mb-1.5 block text-sm font-semibold text-gray-700">अॅडमिन युझरनेम (Username)</label>
+          <div class="relative">
+            <input
+              type="text"
+              id="adminUsername"
+              required
+              autocomplete="username"
+              placeholder="युझरनेम प्रविष्ट करा"
+              class="w-full rounded-xl border border-gray-300 py-3 pl-4 pr-10 text-base focus:border-maroon focus:outline-none focus:ring-2 focus:ring-maroon/20"
+            >
+            <span class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400">
+              <i class="fa-regular fa-user"></i>
+            </span>
+          </div>
+        </div>
+
         <div>
           <label for="adminPassword" class="mb-1.5 block text-sm font-semibold text-gray-700">अॅडमिन पासवर्ड</label>
           <div class="relative">
@@ -104,7 +174,7 @@
       </form>
 
       <div class="mt-6 border-t pt-4 text-center text-xs text-gray-500">
-        फक्त अधिकृत प्रशासकांसाठी. लॉगिन पासवर्ड Google Apps Script मध्ये तपासला जातो.
+        फक्त अधिकृत प्रशासकांसाठी. लॉगिन तपशील Google Apps Script मध्ये तपासले जातात.
       </div>
     </div>
   </div>
@@ -112,7 +182,7 @@
   <!-- DASHBOARD -->
   <div id="dashboard" class="hidden min-h-screen flex-col">
     <!-- Top Header -->
-    <header class="sticky top-0 z-30 border-b-2 border-gold bg-maroon-dark text-white shadow-lg">
+    <header class="no-print sticky top-0 z-30 border-b-2 border-gold bg-maroon-dark text-white shadow-lg">
       <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div class="flex items-center gap-3">
           <div class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-gold bg-maroon text-gold">
@@ -125,7 +195,10 @@
             <i class="fa-solid fa-gear hidden"></i>
           </div>
           <div>
-            <h1 class="text-base font-bold leading-tight sm:text-lg">PPDS Admin Panel</h1>
+            <h1 class="text-base font-bold leading-tight sm:text-lg">
+              PPDS Admin Panel
+              <span id="loggedUserBadge" class="ml-1.5 hidden rounded-full bg-gold/20 px-2 py-0.5 text-[11px] font-semibold text-gold-light"></span>
+            </h1>
             <p class="text-[11px] text-gold-light/90">पाचल पंचक्रोशी धनगर समाज • 0001983/2026 • २० गावे</p>
           </div>
         </div>
@@ -162,7 +235,7 @@
 
     <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
       <!-- Navigation Tabs -->
-      <div class="mb-6 grid grid-cols-3 gap-2 sm:gap-4">
+      <div class="no-print mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-4">
         <button type="button" data-tab="gallery" class="tab-btn active flex flex-col items-center justify-center gap-1 rounded-xl border border-gray-300 bg-white px-2 py-3 text-xs font-bold text-gray-700 transition sm:flex-row sm:gap-2 sm:text-sm">
           <i class="fa-regular fa-images text-base"></i>
           <span>गॅलरी फोटो</span>
@@ -179,6 +252,11 @@
           <i class="fa-regular fa-newspaper text-base"></i>
           <span>बातम्या (News)</span>
           <span id="countNews" class="rounded-full bg-gold/25 px-2 py-0.5 text-[11px] font-bold">0</span>
+        </button>
+
+        <button type="button" data-tab="letterhead" class="tab-btn flex flex-col items-center justify-center gap-1 rounded-xl border border-gray-300 bg-white px-2 py-3 text-xs font-bold text-gray-700 transition sm:flex-row sm:gap-2 sm:text-sm">
+          <i class="fa-solid fa-file-signature text-base"></i>
+          <span>लेटरहेड</span>
         </button>
       </div>
 
@@ -408,6 +486,130 @@
           </div>
         </div>
       </section>
+
+      <!-- TAB 4: LETTERHEAD -->
+      <section id="panel-letterhead" class="tab-panel hidden">
+        <!-- कंट्रोल बार -->
+        <div class="no-print mx-auto mb-4 flex max-w-[210mm] flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[#FACC15] bg-[#4A0707] px-4 py-3 text-white shadow-lg">
+          <div class="text-xs font-bold text-[#FACC15] sm:text-sm">
+            <i class="fa-solid fa-file-signature mr-2"></i>अधिकृत लेटरहेड (थेट क्लिक करून मजकूर टाईप करा)
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="resetLetterhead()" class="flex items-center gap-1.5 rounded-full border border-[#FACC15]/50 bg-white/10 px-4 py-2 text-xs font-bold text-white transition hover:bg-white/20">
+              <i class="fa-solid fa-rotate-left"></i>नवीन पत्र
+            </button>
+            <button type="button" onclick="window.print()" class="flex items-center gap-2 rounded-full bg-[#FACC15] px-5 py-2 text-xs font-extrabold text-[#4A0707] shadow transition hover:bg-yellow-300 sm:text-sm">
+              <i class="fa-solid fa-print"></i>Print / Save PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- A4 Letterhead Wrapper (मोबाईलवर स्क्रोलसाठी) -->
+        <div class="a4-scroll-wrap overflow-x-auto pb-6">
+          <div class="a4-page">
+            <!-- 1. वरचा Curved / Wave Header -->
+            <div class="relative h-[140px] w-full shrink-0 overflow-hidden">
+              <svg class="absolute inset-0 z-0 h-full w-full" viewBox="0 0 794 140" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,0 L794,0 L794,96 C620,132 390,132 210,110 C115,98 50,106 0,118 Z" fill="#6B0F0F"/>
+                <path d="M0,118 C50,106 115,98 210,110 C390,132 620,132 794,96 L794,105 C620,141 390,141 210,119 C115,107 50,115 0,127 Z" fill="#FACC15"/>
+              </svg>
+
+              <!-- डाव्या कोपऱ्यात गोल लोगो -->
+              <img src="pachal.logo.png" crossorigin="anonymous" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/shankarpatkare9/pachalpanchkroshidhangarsamaj/main/pachal.logo.png'" alt="Logo" class="absolute top-4 left-7 z-20 h-[92px] w-[92px] rounded-full border-[3px] border-[#FACC15] bg-[#6B0F0F] object-cover shadow-lg">
+
+              <!-- हेडर टेक्स्ट -->
+              <div class="relative z-10 pt-4 pl-32 pr-6 text-center">
+                <p class="text-xs font-bold tracking-wide text-[#FACC15]">॥ श्री संत बाळूमामा प्रसन्न ॥ &nbsp;•&nbsp; ॥ जय मल्हार ॥</p>
+                <h1 class="mt-0.5 text-[32px] font-extrabold leading-tight text-[#FACC15]">पाचल पंचक्रोशी धनगर समाज</h1>
+                <div class="mt-1.5 inline-block rounded-full bg-[#FACC15] px-5 py-0.5 text-xs font-extrabold text-[#4A0707] shadow">
+                  रजि. संस्था 0001983/2026 &nbsp;|&nbsp; स्थापना - २०२३
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. मध्यभागी गोल वॉटरमार्क -->
+            <img src="pachal.logo.png" crossorigin="anonymous" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/shankarpatkare9/pachalpanchkroshidhangarsamaj/main/pachal.logo.png'" alt="" class="pointer-events-none absolute inset-0 z-0 m-auto h-[310px] w-[310px] select-none rounded-full object-cover opacity-[0.07] mix-blend-multiply">
+
+            <!-- 3. पत्राचा मुख्य मजकूर -->
+            <div class="relative z-10 flex flex-1 flex-col px-12 pt-5 pb-4 text-[15px] leading-relaxed">
+              <!-- जावक क्र. आणि दिनांक -->
+              <div class="mb-6 flex items-center justify-between border-b-2 border-[#FACC15]/60 pb-2 text-sm font-bold text-[#6B0F0F]">
+                <div>जावक क्र.: <span id="lhOutward" contenteditable="true" class="px-1 font-semibold text-gray-900">PPDS/2026/______</span></div>
+                <div>दिनांक: <span id="lhDate" contenteditable="true" class="px-1 font-semibold text-gray-900">__ / __ / 2026</span></div>
+              </div>
+
+              <!-- प्रति -->
+              <div class="mb-4">
+                <p class="font-bold text-[#6B0F0F]">प्रति,</p>
+                <div id="lhTo" contenteditable="true" class="pl-6 font-semibold text-gray-900">
+                  माननीय ___________________________,<br>
+                  ____________________________________
+                </div>
+              </div>
+
+              <!-- विषय -->
+              <div class="mb-5 rounded-r-lg border-l-4 border-[#6B0F0F] bg-amber-50/80 px-4 py-2.5">
+                <span class="font-extrabold text-[#6B0F0F]">विषय :- </span>
+                <span id="lhSubject" contenteditable="true" class="font-bold text-gray-900">येथे तुमचा पत्राचा विषय टाईप करा...</span>
+              </div>
+
+              <!-- सविस्तर मजकूर -->
+              <div class="mb-4">
+                <p class="mb-2 font-bold text-[#6B0F0F]">महोदय,</p>
+                <div id="lhBody" contenteditable="true" class="min-h-[260px] space-y-3 text-justify text-gray-900">
+                  <p>येथे तुमचा सविस्तर मजकूर टाईप करा. हा भाग तुम्ही थेट क्लिक करून संपादित (Edit) करू शकता आणि वरच्या "Print / Save PDF" बटनाने थेट PDF किंवा प्रिंट काढू शकता.</p>
+                </div>
+              </div>
+
+              <!-- शेवट व सह्या -->
+              <div class="mt-auto pt-6">
+                <p class="mb-14 text-center text-sm font-bold text-[#6B0F0F]">❖ हर हर चांगभल ❖</p>
+
+                <!-- अध्यक्ष, सचिव, खजिनदार सह्यांची जागा -->
+                <div class="grid grid-cols-3 gap-6 px-2 pb-2 text-center">
+                  <div>
+                    <div class="border-t-2 border-[#6B0F0F]/70 pt-2">
+                      <p class="text-base font-extrabold text-[#6B0F0F]">अध्यक्ष</p>
+                      <p contenteditable="true" class="mt-0.5 text-xs font-semibold text-gray-700">(नाव येथे टाका)</p>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="border-t-2 border-[#6B0F0F]/70 pt-2">
+                      <p class="text-base font-extrabold text-[#6B0F0F]">सचिव</p>
+                      <p contenteditable="true" class="mt-0.5 text-xs font-semibold text-gray-700">(नाव येथे टाका)</p>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="border-t-2 border-[#6B0F0F]/70 pt-2">
+                      <p class="text-base font-extrabold text-[#6B0F0F]">खजिनदार</p>
+                      <p contenteditable="true" class="mt-0.5 text-xs font-semibold text-gray-700">(नाव येथे टाका)</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. खालचा उलटा Curved / Wave Footer -->
+            <div class="relative flex h-[82px] w-full shrink-0 items-end overflow-hidden">
+              <svg class="absolute inset-0 z-0 h-full w-full" viewBox="0 0 794 82" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,20 C210,0 460,0 620,16 C700,24 755,20 794,10 L794,82 L0,82 Z" fill="#FACC15"/>
+                <path d="M0,26 C210,6 460,6 620,22 C700,30 755,26 794,16 L794,82 L0,82 Z" fill="#4A0707"/>
+              </svg>
+
+              <div class="relative z-10 w-full space-y-1 px-4 pb-3 text-center">
+                <p class="text-sm font-bold leading-tight text-amber-100">
+                  विद्यानगर- पाचल , ता. राजापूर जि. रत्नागिरी
+                </p>
+                <div class="flex items-center justify-center gap-3 text-xs font-semibold text-[#FACC15]">
+                  <span><i class="fa-solid fa-globe mr-1.5"></i>Pachalpanchkroshidhangarsamaj.online</span>
+                  <span>|</span>
+                  <span><i class="fa-solid fa-phone mr-1.5"></i>9421124210</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -415,7 +617,9 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbzmB29qwlQ4mxXGtbKYpZ1TXCedAHvl8jBeIzROPFcatY-FZKUNcT2xfZfmo7Kp-k2Esg/exec";
     const SITE_URL = "https://pachalpanchkroshidhangarsamaj.online";
     const SESSION_KEY = "ppds_admin_session_pw";
+    const SESSION_USER_KEY = "ppds_admin_session_user";
 
+    let currentUsername = "";
     let currentPassword = "";
     let galCompressed = null;
     let newsCompressed = null;
@@ -448,6 +652,20 @@
       const parts = iso.split("-");
       if (parts.length !== 3) return iso;
       return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function setLetterheadTodayDate() {
+      const el = document.getElementById("lhDate");
+      if (el) el.textContent = isoToDisplayDate(getTodayISO());
+    }
+
+    function resetLetterhead() {
+      if (!confirm("नवीन पत्र तयार करायचे आहे का? सध्याचा मजकूर पुसला जाईल.")) return;
+      document.getElementById("lhOutward").textContent = "PPDS/2026/______";
+      setLetterheadTodayDate();
+      document.getElementById("lhTo").innerHTML = "माननीय ___________________________,<br>____________________________________";
+      document.getElementById("lhSubject").textContent = "येथे तुमचा पत्राचा विषय टाईप करा...";
+      document.getElementById("lhBody").innerHTML = "<p>येथे तुमचा सविस्तर मजकूर टाईप करा...</p>";
     }
 
     function showToast(msg, type = "success") {
@@ -540,11 +758,14 @@
     }
 
     function logout() {
+      currentUsername = "";
       currentPassword = "";
       sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_USER_KEY);
       document.getElementById("dashboard").classList.add("hidden");
       document.getElementById("dashboard").classList.remove("flex");
       document.getElementById("loginScreen").classList.remove("hidden");
+      document.getElementById("adminUsername").value = "";
       document.getElementById("adminPassword").value = "";
     }
 
@@ -552,9 +773,19 @@
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("dashboard").classList.remove("hidden");
       document.getElementById("dashboard").classList.add("flex");
+
+      const userBadge = document.getElementById("loggedUserBadge");
+      if (currentUsername) {
+        userBadge.textContent = currentUsername;
+        userBadge.classList.remove("hidden");
+      } else {
+        userBadge.classList.add("hidden");
+      }
+
       document.getElementById("galDate").value = getTodayISO();
       document.getElementById("notDate").value = getTodayISO();
       document.getElementById("newsDate").value = getTodayISO();
+      setLetterheadTodayDate();
       loadAllData();
     }
 
@@ -569,6 +800,7 @@
 
     document.getElementById("loginForm").addEventListener("submit", async e => {
       e.preventDefault();
+      const uname = document.getElementById("adminUsername").value.trim();
       const pwd = document.getElementById("adminPassword").value.trim();
       const errEl = document.getElementById("loginError");
       const btn = document.getElementById("loginBtn");
@@ -576,14 +808,16 @@
 
       setBtnLoading(btn, true, "तपासत आहे...", '<i class="fa-solid fa-right-to-bracket"></i><span>लॉगिन करा</span>');
       try {
-        const res = await postAPI({ action: "login", password: pwd });
+        const res = await postAPI({ action: "login", username: uname, password: pwd });
         if (res.status === "success") {
+          currentUsername = uname;
           currentPassword = pwd;
+          sessionStorage.setItem(SESSION_USER_KEY, uname);
           sessionStorage.setItem(SESSION_KEY, pwd);
-          showToast("लॉगिन यशस्वी झाले!", "success");
+          showToast(`स्वागत ${uname}! लॉगिन यशस्वी झाले.`, "success");
           enterDashboard();
         } else {
-          errEl.textContent = res.message || "चुकीचा पासवर्ड!";
+          errEl.textContent = res.message || "चुकीचे युझरनेम किंवा पासवर्ड!";
           errEl.classList.remove("hidden");
         }
       } catch (err) {
@@ -596,7 +830,7 @@
 
     document.getElementById("logoutBtn").addEventListener("click", logout);
 
-    // Tabs (toggles both hidden and grid cleanly)
+    // Tabs
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const target = btn.dataset.tab;
@@ -608,7 +842,9 @@
         });
         const activePanel = document.getElementById("panel-" + target);
         activePanel.classList.remove("hidden");
-        activePanel.classList.add("grid");
+        if (target !== "letterhead") {
+          activePanel.classList.add("grid");
+        }
       });
     });
 
@@ -809,7 +1045,7 @@
         delBtn.disabled = true;
         delBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
         try {
-          const res = await postAPI({ action, id, password: currentPassword });
+          const res = await postAPI({ action, id, username: currentUsername, password: currentPassword });
           if (res.status === "success") {
             showToast(res.message, "success");
             loadAllData();
@@ -840,6 +1076,7 @@
       try {
         const res = await postAPI({
           action: "addPhoto",
+          username: currentUsername,
           password: currentPassword,
           date: isoToDisplayDate(document.getElementById("galDate").value),
           title: document.getElementById("galTitle").value.trim(),
@@ -876,6 +1113,7 @@
       try {
         const res = await postAPI({
           action: "addNotice",
+          username: currentUsername,
           password: currentPassword,
           date: isoToDisplayDate(document.getElementById("notDate").value),
           tag: document.getElementById("notTag").value,
@@ -907,6 +1145,7 @@
       try {
         const payload = {
           action: "addNews",
+          username: currentUsername,
           password: currentPassword,
           date: isoToDisplayDate(document.getElementById("newsDate").value),
           category: document.getElementById("newsCat").value,
@@ -940,8 +1179,10 @@
 
     // Restore session if present in current tab
     const savedPw = sessionStorage.getItem(SESSION_KEY);
+    const savedUser = sessionStorage.getItem(SESSION_USER_KEY);
     if (savedPw) {
       currentPassword = savedPw;
+      currentUsername = savedUser || "";
       enterDashboard();
     }
   </script>
