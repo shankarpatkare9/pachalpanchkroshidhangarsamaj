@@ -3,7 +3,14 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://pachalpanchkroshidhangarsamaj.online/news</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://pachalpanchkroshidhangarsamaj.online/news-posts/NEWS-1798452910097.html</loc>
+    <lastmod>2026-12-28</lastmod>
+    <image:image>
+      <image:loc>https://pachalpanchkroshidhangarsamaj.online/photos/ppds-news-20261228-154508-8696.jpg</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://pachalpanchkroshidhangarsamaj.online/news-posts/NEWS-1798350982793.html</loc>
