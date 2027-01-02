@@ -671,8 +671,18 @@ function showPendingBox(data) {
   section.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
+function drawRoundRectPath(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
+
 async function downloadIDCard() {
-  const card = document.getElementById("digitalIdCard");
   const btn = document.getElementById("downloadCardBtn");
   const oldHtml = btn.innerHTML;
   btn.innerHTML = "तयार होत आहे...";
@@ -680,17 +690,187 @@ async function downloadIDCard() {
 
   try {
     await document.fonts.ready;
-    const canvas = await html2canvas(card, {
-      scale: 2,
-      scrollY: 0,
-      useCORS: true,
-      allowTaint: true,
-      foreignObjectRendering: false,
-      backgroundColor: "#FFFDF7"
+    const m = currentCardMember || {};
+    const memberId = m.memberId || m.id || "-";
+    const name = m.name || "-";
+    const villageText = m.wadi ? `${m.village} (${m.wadi})` : (m.village || "-");
+    const typeText = m.memberType || m.type || "-";
+    const dateText = `दिनांक: ${m.date || "-"}`;
+
+    const W = 900, H = 1260;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+    bgGrad.addColorStop(0, "#FFFDF7");
+    bgGrad.addColorStop(1, "#FBF0D9");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = "#6B0F0F";
+    ctx.lineWidth = 10;
+    ctx.strokeRect(5, 5, W - 10, H - 10);
+
+    ctx.fillStyle = "#FACC15";
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 245);
+    ctx.quadraticCurveTo(W * 0.5, 315, 0, 265);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#6B0F0F";
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, 228);
+    ctx.quadraticCurveTo(W * 0.5, 298, 0, 248);
+    ctx.closePath();
+    ctx.fill();
+
+    const loadImg = (src) => new Promise((resolve) => {
+      if (!src) return resolve(null);
+      const im = new Image();
+      im.crossOrigin = "anonymous";
+      im.referrerPolicy = "no-referrer";
+      im.onload = () => resolve(im);
+      im.onerror = () => resolve(null);
+      im.src = src;
     });
+
+    const logoSrc = "https://raw.githubusercontent.com/shankarpatkare9/pachalpanchkroshidhangarsamaj/main/pachal.logo.png";
+    const logoImg = await loadImg(logoSrc);
+    const photoSrc = m.localPhoto || formatDrivePhoto(m.photoUrl);
+    const photoImg = await loadImg(photoSrc);
+
+    if (logoImg) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(115, 118, 62, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(logoImg, 53, 56, 124, 124);
+      ctx.restore();
+      ctx.strokeStyle = "#FACC15";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(115, 118, 62, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#FACC15";
+    ctx.font = "700 22px 'Noto Sans Devanagari', sans-serif";
+    ctx.fillText("॥ श्री संत बाळूमामा प्रसन्न ॥  •  ॥ जय मल्हार ॥", 535, 68);
+
+    ctx.font = "800 44px 'Noto Sans Devanagari', sans-serif";
+    ctx.fillText("पाचल पंचक्रोशी धनगर समाज", 535, 125);
+
+    ctx.fillStyle = "#FACC15";
+    drawRoundRectPath(ctx, 305, 148, 460, 42, 21);
+    ctx.fill();
+    ctx.fillStyle = "#4A0707";
+    ctx.font = "800 21px 'Noto Sans Devanagari', sans-serif";
+    ctx.fillText("रजि. संस्था 0001983/2026  |  स्थापना-2023", 535, 177);
+
+    ctx.fillStyle = "#6B0F0F";
+    ctx.strokeStyle = "#FACC15";
+    ctx.lineWidth = 4;
+    drawRoundRectPath(ctx, 275, 330, 350, 66, 33);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 32px 'Noto Sans Devanagari', sans-serif";
+    ctx.fillText("सभासद ओळखपत्र", 450, 375);
+
+    if (logoImg) {
+      ctx.save();
+      ctx.globalAlpha = 0.08;
+      ctx.beginPath();
+      ctx.arc(730, 740, 145, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(logoImg, 585, 595, 290, 290);
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.fillStyle = "#FFFFFF";
+    drawRoundRectPath(ctx, 75, 510, 230, 285, 24);
+    ctx.fill();
+    ctx.clip();
+    if (photoImg) {
+      ctx.drawImage(photoImg, 75, 510, 230, 285);
+    } else {
+      ctx.fillStyle = "#6B0F0F";
+      ctx.font = "700 26px 'Noto Sans Devanagari', sans-serif";
+      ctx.fillText("फोटो", 190, 660);
+    }
+    ctx.restore();
+    ctx.strokeStyle = "#6B0F0F";
+    ctx.lineWidth = 6;
+    drawRoundRectPath(ctx, 75, 510, 230, 285, 24);
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    let y = 515;
+    const drawField = (label, value, valueColor, valueSize, isBadge = false) => {
+      ctx.fillStyle = "#57534E";
+      ctx.font = "700 22px 'Noto Sans Devanagari', sans-serif";
+      ctx.fillText(label, 355, y);
+      y += 42;
+      if (isBadge) {
+        ctx.font = `800 ${valueSize}px 'Noto Sans Devanagari', sans-serif`;
+        const w = Math.max(220, ctx.measureText(value).width + 44);
+        ctx.fillStyle = "#6B0F0F";
+        drawRoundRectPath(ctx, 355, y - 34, w, 54, 12);
+        ctx.fill();
+        ctx.fillStyle = "#FACC15";
+        ctx.fillText(value, 377, y + 3);
+        y += 62;
+      } else {
+        ctx.fillStyle = valueColor;
+        ctx.font = `800 ${valueSize}px 'Noto Sans Devanagari', sans-serif`;
+        ctx.fillText(value, 355, y);
+        y += 68;
+      }
+    };
+
+    drawField("सभासद क्रमांक", memberId, "#6B0F0F", 38);
+    drawField("पूर्ण नाव", name, "#1C1917", 36);
+    drawField("गाव / वाडी", villageText, "#292524", 32);
+    drawField("सभासद प्रकार", typeText, "#FACC15", 28, true);
+
+    ctx.fillStyle = "#FACC15";
+    ctx.beginPath();
+    ctx.moveTo(0, 1085);
+    ctx.quadraticCurveTo(W * 0.5, 1030, W, 1075);
+    ctx.lineTo(W, H); ctx.lineTo(0, H);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#4A0707";
+    ctx.beginPath();
+    ctx.moveTo(0, 1104);
+    ctx.quadraticCurveTo(W * 0.5, 1049, W, 1094);
+    ctx.lineTo(W, H); ctx.lineTo(0, H);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#FEF3C7";
+    ctx.font = "700 25px 'Noto Sans Devanagari', sans-serif";
+    ctx.fillText("विद्यानगर–पाचल, ता. राजापूर, जि. रत्नागिरी", W / 2, 1146);
+
+    ctx.fillStyle = "#FACC15";
+    ctx.font = "600 22px 'Noto Sans Devanagari', sans-serif";
+    ctx.fillText("🌐 Pachalpanchkroshidhangarsamaj.online   |   📞 9421124210", W / 2, 1188);
+
+    ctx.fillStyle = "#FDE68A";
+    ctx.font = "600 20px 'Noto Sans Devanagari', sans-serif";
+    ctx.fillText(dateText, W / 2, 1226);
+
     const link = document.createElement("a");
-    const safeId = (currentCardMember && (currentCardMember.memberId || currentCardMember.id)) || "PPDS_ID";
-    link.download = `${safeId}.png`;
+    link.download = `${memberId}.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
   } catch (err) {
