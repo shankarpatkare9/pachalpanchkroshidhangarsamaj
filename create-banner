@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Banner Maker | पाचल पंचक्रोशी धनगर समाज</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800;900&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  body { font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif; background: #160505; color: #fff; }
+  .theme-maroon { background: radial-gradient(circle at 50% 20%, #991b1b 0%, #5c0a0a 55%, #2e0404 100%); border-color: #EAB308; color: #ffffff; }
+  .theme-saffron { background: radial-gradient(circle at 50% 20%, #ea580c 0%, #9a3412 58%, #431407 100%); border-color: #FACC15; color: #ffffff; }
+  .theme-blue { background: radial-gradient(circle at 50% 20%, #1d4ed8 0%, #1e3a8a 58%, #0f172a 100%); border-color: #FACC15; color: #ffffff; }
+  .theme-green { background: radial-gradient(circle at 50% 20%, #15803d 0%, #14532d 58%, #052e16 100%); border-color: #FACC15; color: #ffffff; }
+  .theme-condolence { background: linear-gradient(180deg, #ffffff 0%, #f3f4f6 55%, #e5e7eb 100%); border-color: #374151; color: #111827; }
+</style>
+</head>
+<body class="min-h-screen p-3 sm:p-5">
+
+<div class="max-w-7xl mx-auto">
+  <!-- Top Bar -->
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-yellow-500/30">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-extrabold text-yellow-400">❖ Admin Banner Maker (६ टेम्प्लेट्स)</h1>
+      <p class="text-xs sm:text-sm text-amber-100/80">पाचल पंचक्रोशी धनगर समाज (रजि. संस्था 0001983/2026)</p>
+    </div>
+    <a href="/committee" class="px-4 py-2 rounded-xl bg-red-900/80 border border-yellow-500/50 text-yellow-300 text-xs sm:text-sm font-bold hover:bg-red-800">
+      <i class="fas fa-arrow-left mr-1"></i> कमिटी पेजवर जा
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Left Panel: Controls -->
+    <div class="lg:col-span-5 bg-[#290707] border border-yellow-500/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
+
+      <!-- 6 Template Tabs -->
+      <div>
+        <label class="block text-xs font-bold text-amber-200 mb-2">१. टेम्प्लेट निवडा (Template)</label>
+        <div class="grid grid-cols-3 gap-2" id="tpl-buttons">
+          <button onclick="selectTemplate('newyear')" data-tpl="newyear" class="tpl-btn py-2 px-2 rounded-xl text-xs font-extrabold transition">नवीन वर्ष</button>
+          <button onclick="selectTemplate('birthday')" data-tpl="birthday" class="tpl-btn py-2 px-2 rounded-xl text-xs font-extrabold transition">वाढदिवस</button>
+          <button onclick="selectTemplate('festival')" data-tpl="festival" class="tpl-btn py-2 px-2 rounded-xl text-xs font-extrabold transition">सण-उत्सव</button>
+          <button onclick="selectTemplate('congrats')" data-tpl="congrats" class="tpl-btn py-2 px-2 rounded-xl text-xs font-extrabold transition">अभिनंदन</button>
+          <button onclick="selectTemplate('condolence')" data-tpl="condolence" class="tpl-btn py-2 px-2 rounded-xl text-xs font-extrabold transition">श्रद्धांजली</button>
+          <button onclick="selectTemplate('event')" data-tpl="event" class="tpl-btn py-2 px-2 rounded-xl text-xs font-extrabold transition">सूचना/कार्यक्रम</button>
+        </div>
+      </div>
+
+      <!-- Theme Color Selector -->
+      <div>
+        <label class="block text-xs font-bold text-amber-200 mb-2">२. बॅनर रंग थीम (Color Theme)</label>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setTheme('maroon')" title="मॅरून" class="w-8 h-8 rounded-full bg-[#7f1d1d] border-2 border-yellow-400 shadow"></button>
+          <button onclick="setTheme('saffron')" title="भगवा" class="w-8 h-8 rounded-full bg-[#ea580c] border-2 border-yellow-300 shadow"></button>
+          <button onclick="setTheme('blue')" title="निळा" class="w-8 h-8 rounded-full bg-[#1e3a8a] border-2 border-yellow-300 shadow"></button>
+          <button onclick="setTheme('green')" title="हिरवा" class="w-8 h-8 rounded-full bg-[#14532d] border-2 border-yellow-300 shadow"></button>
+          <button onclick="setTheme('condolence')" title="पांढरा-काळा (श्रद्धांजली)" class="w-8 h-8 rounded-full bg-gray-100 border-2 border-gray-700 shadow"></button>
+          <label class="ml-auto flex items-center gap-1.5 text-xs text-amber-200 bg-red-950 px-2.5 py-1.5 rounded-lg border border-yellow-500/30 cursor-pointer">
+            <span>कस्टम रंग:</span>
+            <input type="color" id="in-custom-color" value="#5c0a0a" oninput="setCustomColor(this.value)" class="w-5 h-5 bg-transparent border-0 cursor-pointer">
+          </label>
+        </div>
+      </div>
+
+      <!-- Size Selector -->
+      <div>
+        <label class="block text-xs font-bold text-amber-200 mb-1.5">३. बॅनर साइज (Size)</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="setSize('square')" id="btn-square" class="py-2 rounded-xl bg-yellow-400 text-[#4A0707] font-extrabold text-xs">
+            <i class="fas fa-square mr-1"></i> Post (1:1)
+          </button>
+          <button onclick="setSize('status')" id="btn-status" class="py-2 rounded-xl bg-red-950 border border-yellow-500/40 text-amber-100 font-bold text-xs">
+            <i class="fas fa-mobile-alt mr-1"></i> Status (9:16)
+          </button>
+        </div>
+      </div>
+
+      <!-- Photo Upload Section -->
+      <div id="photo-controls" class="bg-red-950/60 p-3 rounded-xl border border-yellow-500/30 space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold text-amber-200"><i class="fas fa-image mr-1"></i> व्यक्तीचा / सणाचा फोटो अपलोड करा</label>
+          <button onclick="clearUploadedPhoto()" class="text-[11px] text-red-300 hover:text-white underline">फोटो काढा</button>
+        </div>
+        <input id="in-photo" type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="w-full text-xs text-amber-100 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-yellow-400 file:text-[#4A0707] file:font-bold cursor-pointer">
+        <label class="flex items-center gap-2 text-xs text-amber-100 cursor-pointer pt-1">
+          <input id="in-bw" type="checkbox" onchange="updateBanner()" class="w-4 h-4 accent-yellow-400">
+          <span>फोटो Black & White करा (श्रद्धांजलीसाठी उपयुक्त)</span>
+        </label>
+      </div>
+
+      <!-- Text Inputs -->
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-amber-200 mb-1">वरची ओळ / वर्ष / बॅज (Badge)</label>
+          <input id="in-badge" type="text" oninput="updateBanner()" class="w-full px-3 py-2 rounded-xl bg-red-950 border border-yellow-500/40 text-white text-sm focus:outline-none focus:border-yellow-400">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-amber-200 mb-1">मुख्य शीर्षक (Main Heading)</label>
+          <input id="in-title" type="text" oninput="updateBanner()" class="w-full px-3 py-2 rounded-xl bg-red-950 border border-yellow-500/40 text-white text-sm focus:outline-none focus:border-yellow-400">
+        </div>
+
+        <div id="person-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-amber-200 mb-1">व्यक्तीचे नाव / विषय</label>
+            <input id="in-name" type="text" oninput="updateBanner()" class="w-full px-3 py-2 rounded-xl bg-red-950 border border-yellow-500/40 text-white text-sm focus:outline-none focus:border-yellow-400">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-amber-200 mb-1">पद / तारीख / ठिकाण</label>
+            <input id="in-sub" type="text" oninput="updateBanner()" class="w-full px-3 py-2 rounded-xl bg-red-950 border border-yellow-500/40 text-white text-sm focus:outline-none focus:border-yellow-400">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-amber-200 mb-1">संदेश / तपशील (Message)</label>
+          <textarea id="in-msg" rows="3" oninput="updateBanner()" class="w-full px-3 py-2 rounded-xl bg-red-950 border border-yellow-500/40 text-white text-sm focus:outline-none focus:border-yellow-400"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-amber-200 mb-1">शुभेच्छुक / निमंत्रक / शोकाकुल (Footer)</label>
+          <input id="in-footer" type="text" oninput="updateBanner()" class="w-full px-3 py-2 rounded-xl bg-red-950 border border-yellow-500/40 text-white text-sm focus:outline-none focus:border-yellow-400">
+        </div>
+      </div>
+
+      <!-- Toggle 19 Committee Photos -->
+      <div class="flex items-center justify-between bg-red-950/70 p-3 rounded-xl border border-yellow-500/30">
+        <span class="text-xs sm:text-sm font-bold text-amber-100">१९ कार्यकारिणी सदस्यांचे फोटो दाखवा</span>
+        <input id="in-show-comm" type="checkbox" checked onchange="updateBanner()" class="w-5 h-5 accent-yellow-400 cursor-pointer">
+      </div>
+
+      <!-- Download Button -->
+      <button onclick="downloadBanner()" id="dl-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-yellow-300 via-yellow-400 to-amber-500 text-[#4A0707] font-extrabold text-base shadow-lg hover:brightness-105 transition flex items-center justify-center gap-2">
+        <i class="fas fa-download"></i> बॅनर डाउनलोड करा (HD PNG)
+      </button>
+      <p id="dl-status" class="text-center text-xs text-amber-200/80 hidden">बॅनर तयार होत आहे, कृपया २ सेकंद थांबा...</p>
+    </div>
+
+    <!-- Right Panel: Live Preview -->
+    <div class="lg:col-span-7 flex flex-col items-center overflow-x-auto pb-4">
+      <div id="banner-canvas" class="theme-maroon border-4 relative w-[540px] min-h-[540px] flex flex-col justify-between p-5 text-center shadow-2xl overflow-hidden shrink-0">
+
+        <!-- Inner Decorative Border -->
+        <div id="inner-border" class="absolute inset-2 border border-yellow-400/40 pointer-events-none"></div>
+
+        <!-- Top Org Header -->
+        <div class="relative z-10">
+          <p id="out-slogan" class="text-yellow-300 text-xs font-bold tracking-widest mb-1">❖ हर हर चांगभल ❖</p>
+          <div class="flex items-center justify-center gap-3">
+            <img src="https://raw.githubusercontent.com/shankarpatkare9/pachalpanchkroshidhangarsamaj/main/pachal.logo.png" crossorigin="anonymous" alt="Logo" class="w-12 h-12 rounded-full border-2 border-yellow-400 object-cover bg-[#4A0707] shrink-0">
+            <div class="text-left">
+              <h2 id="org-title" class="text-lg font-extrabold text-yellow-400 leading-tight">पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)</h2>
+              <p id="org-sub" class="text-[11px] text-amber-100/90">स्थापना - २०२३ | नोंदणी क्र. 0001983/2026 | पाचल, ता. राजापूर, जि. रत्नागिरी</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Content -->
+        <div class="relative z-10 my-3 py-1 flex flex-col items-center">
+          <!-- Badge / Year -->
+          <div id="out-badge" class="text-4xl font-black text-yellow-300 tracking-wide drop-shadow leading-tight"></div>
+
+          <!-- Main Heading -->
+          <h1 id="out-title" class="text-2xl sm:text-3xl font-extrabold mt-1.5 drop-shadow leading-snug"></h1>
+
+          <!-- Uploaded Photo Box -->
+          <div id="out-photo-wrap" class="hidden my-3">
+            <div id="out-photo-frame" class="w-36 h-36 rounded-full border-4 border-yellow-400 overflow-hidden shadow-xl mx-auto bg-black/20">
+              <img id="out-photo" src="" alt="Photo" class="w-full h-full object-cover object-top">
+            </div>
+          </div>
+
+          <!-- Person Name & Sub -->
+          <div id="out-person-box" class="hidden mt-1">
+            <h3 id="out-name" class="text-xl font-extrabold text-yellow-300 leading-tight"></h3>
+            <p id="out-sub" class="text-xs font-bold opacity-90 mt-0.5"></p>
+          </div>
+
+          <!-- Divider -->
+          <div id="out-divider" class="w-28 h-1 bg-gradient-to-r from-transparent via-yellow-400 to-transparent mx-auto my-2.5"></div>
+
+          <!-- Message -->
+          <p id="out-msg" class="text-sm font-medium leading-relaxed max-w-md mx-auto px-2 whitespace-pre-line"></p>
+        </div>
+
+        <!-- 19 Committee Members Strip -->
+        <div id="comm-strip" class="relative z-10 bg-black/25 border border-yellow-500/30 rounded-xl p-2 mb-3">
+          <div id="comm-grid" class="flex flex-wrap justify-center gap-x-1.5 gap-y-2"></div>
+        </div>
+
+        <!-- Bottom Footer -->
+        <div id="footer-box" class="relative z-10 pt-2 border-t border-yellow-400/50">
+          <p id="out-footer" class="text-xs font-extrabold text-yellow-300"></p>
+          <p id="out-site" class="text-[10px] opacity-80 mt-0.5 font-sans">www.pachalpanchkroshidhangarsamaj.online | संपर्क: +91 94211 24210</p>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const PHOTO_BASE = 'https://raw.githubusercontent.com/shankarpatkare9/pachalpanchkroshidhangarsamaj/main/photos.committee/';
+const MEMBERS = [
+  ["संजय झोरे", "अध्यक्ष", "sanjay.zore.1.jpeg"],
+  ["नावजी माने", "उपाध्यक्ष", "navji.mane.2.jpeg"],
+  ["मनोहर कोकरे", "सचिव", "manohar.kokare.3.jpeg"],
+  ["विश्वनाथ कोकरे", "उपसचिव", "vishwanath.kokare.4.jpeg"],
+  ["जयेश माने", "खजिनदार", "jayesh.mane.5.jpeg"],
+  ["दत्ताराम शेळके", "उपखजिनदार", "dattaram.shelke.6.jpeg"],
+  ["तुषार शिंदे", "कार्याध्यक्ष", "tushar.shinde.7.jpeg"],
+  ["सुरेश शिंदे", "उप कार्याध्यक्ष", "suresh.shinde.8.jpeg"],
+  ["शंकर पटकारे", "भवन अध्यक्ष", "shankar.patkare.9.jpeg"],
+  ["गणेश गोरे", "क्रीडा अध्यक्ष", "ganesh.gore.10.jpeg"],
+  ["पांडुरंग गोरे", "सामाजिक अध्यक्ष", "pandurang.gore.11.jpeg"],
+  ["अपेक्षा गोरे", "महिला अध्यक्ष", "apeksha.gore.12.jpeg"],
+  ["रामचंद्र माने", "सल्लागार", "ramchandra.mane.13.jpeg"],
+  ["प्रकाश झोरे", "ज्येष्ठ सल्लागार", "prakash.zore.14.jpeg"],
+  ["गंगाराम शिंदे", "लेखा परीक्षक", "gangaram.shinde.15.jpeg"],
+  ["जनार्दन झोरे", "समन्वयक", "janardan.zore.16.jpeg"],
+  ["सुनील झोरे", "सदस्य", "sunil.zore.17.jpeg"],
+  ["संजय जांगळे", "सदस्य", "sanjay.jangale.18.jpeg"],
+  ["गंगाजी गोरे", "सदस्य", "gangaji.gore.19.jpeg"]
+];
+
+const TEMPLATES = {
+  newyear: {
+    theme: 'maroon',
+    slogan: '❖ हर हर चांगभल ❖',
+    badge: '२०२७',
+    title: 'नूतन वर्षाच्या हार्दिक शुभेच्छा!',
+    name: '',
+    sub: '',
+    msg: 'हे नवीन वर्ष आपल्या व आपल्या परिवाराच्या जीवनात सुख, समृद्धी, उत्तम आरोग्य आणि भरभराट घेऊन येवो, हीच श्री बाळूमामा चरणी प्रार्थना!',
+    footer: 'शुभेच्छुक: पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) व समस्त कार्यकारिणी मंडळ',
+    showComm: true,
+    bw: false,
+    filePrefix: 'navin-varsh'
+  },
+  birthday: {
+    theme: 'saffron',
+    slogan: '❖ हर हर चांगभल ❖',
+    badge: 'वाढदिवसाच्या हार्दिक शुभेच्छा!',
+    title: 'मा. श्री. ________ यांना अभिष्टचिंतन!',
+    name: 'मा. श्री. पूर्ण नाव',
+    sub: 'पद / गाव (उदा. सदस्य, पाचल पंचक्रोशी)',
+    msg: 'आपणास उदंड आयुष्य, उत्तम आरोग्य आणि पुढील सामाजिक व वैयक्तिक वाटचालीस मनापासून खूप खूप शुभेच्छा!',
+    footer: 'शुभेच्छुक: पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) कार्यकारिणी मंडळ',
+    showComm: false,
+    bw: false,
+    filePrefix: 'vadhdivas'
+  },
+  festival: {
+    theme: 'maroon',
+    slogan: '❖ हर हर चांगभल ❖',
+    badge: 'पावन सण-उत्सव',
+    title: 'दिवाळी / गुढीपाडव्याच्या हार्दिक शुभेच्छा!',
+    name: '',
+    sub: '',
+    msg: 'हा सण आपल्या सर्वांच्या आयुष्यात आनंद, शांती, ऐक्य आणि समृद्धी घेऊन येवो. सर्व समाज बांधवांना सणाच्या मंगलमय शुभेच्छा!',
+    footer: 'शुभेच्छुक: पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) व समस्त कार्यकारिणी मंडळ',
+    showComm: true,
+    bw: false,
+    filePrefix: 'san-utsav'
+  },
+  congrats: {
+    theme: 'blue',
+    slogan: '❖ हर हर चांगभल ❖',
+    badge: 'हार्दिक अभिनंदन!',
+    title: 'विशेष यशाबद्दल मनःपूर्वक गौरव!',
+    name: 'श्री. / सौ. पूर्ण नाव',
+    sub: 'यश / पुरस्कार / निवड तपशील',
+    msg: 'आपण मिळवलेल्या या उल्लेखनीय यशाबद्दल पाचल पंचक्रोशी धनगर समाज संस्थेच्या वतीने आपले मनःपूर्वक अभिनंदन आणि पुढील वाटचालीस शुभेच्छा!',
+    footer: 'अभिनंदनकर्ते: पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)',
+    showComm: false,
+    bw: false,
+    filePrefix: 'abhinandan'
+  },
+  condolence: {
+    theme: 'condolence',
+    slogan: '॥ ॐ शांती ॥',
+    badge: 'भावपूर्ण श्रद्धांजली',
+    title: 'दुःखद निधन',
+    name: 'कै. श्री. / श्रीमती पूर्ण नाव',
+    sub: 'जन्म: __/__/____  |  निधन: __/__/____',
+    msg: 'त्यांच्या आत्म्यास चिरशांती लाभो आणि त्यांच्या कुटुंबियांना हे दुःख सहन करण्याची ईश्वर शक्ती देवो, हीच प्रार्थना.',
+    footer: 'शोकसंतप्त: पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) परिवार',
+    showComm: false,
+    bw: true,
+    filePrefix: 'shraddhanjali'
+  },
+  event: {
+    theme: 'green',
+    slogan: '❖ हर हर चांगभल ❖',
+    badge: 'महत्त्वाची सूचना / निमंत्रण',
+    title: 'समाज बांधवांची विशेष बैठक / कार्यक्रम',
+    name: 'दिनांक: __ / __ / २०२७ | वेळ: सायं. __ वाजता',
+    sub: 'ठिकाण: पाचल विद्यानगर, ता. राजापूर, जि. रत्नागिरी',
+    msg: 'पाचल पंचक्रोशी धनगर समाज संस्थेच्या वतीने आयोजित कार्यक्रमास सर्व समाज बांधव व भगिनींनी मोठ्या संख्येने उपस्थित राहावे, ही नम्र विनंती.',
+    footer: 'निमंत्रक: अध्यक्ष व सर्व कार्यकारिणी सदस्य, पाचल पंचक्रोशी धनगर समाज',
+    showComm: true,
+    bw: false,
+    filePrefix: 'suchana'
+  }
+};
+
+let currentTpl = 'newyear';
+let currentTheme = 'maroon';
+let uploadedPhotoData = '';
+
+function renderCommittee() {
+  document.getElementById('comm-grid').innerHTML = MEMBERS.map(m => `
+    <div class="w-[66px] flex flex-col items-center">
+      <div class="w-10 h-10 rounded-full border border-yellow-400 overflow-hidden bg-red-950 flex items-center justify-center">
+        <img src="${PHOTO_BASE}${encodeURIComponent(m[2])}" crossorigin="anonymous" alt="${m[0]}" class="w-full h-full object-cover object-top" onerror="this.style.display='none'">
+      </div>
+      <span class="text-[8.5px] font-bold leading-tight mt-0.5 truncate w-full comm-name">${m[0]}</span>
+      <span class="text-[7px] opacity-80 leading-tight truncate w-full">${m[1]}</span>
+    </div>
+  `).join('');
+}
+
+function selectTemplate(key) {
+  currentTpl = key;
+  const t = TEMPLATES[key];
+
+  // Update active button style
+  document.querySelectorAll('.tpl-btn').forEach(btn => {
+    if (btn.dataset.tpl === key) {
+      btn.className = 'tpl-btn py-2 px-2 rounded-xl text-xs font-extrabold bg-yellow-400 text-[#4A0707] shadow';
+    } else {
+      btn.className = 'tpl-btn py-2 px-2 rounded-xl text-xs font-bold bg-red-950 border border-yellow-500/30 text-amber-100 hover:bg-red-900';
+    }
+  });
+
+  document.getElementById('in-badge').value = t.badge;
+  document.getElementById('in-title').value = t.title;
+  document.getElementById('in-name').value = t.name;
+  document.getElementById('in-sub').value = t.sub;
+  document.getElementById('in-msg').value = t.msg;
+  document.getElementById('in-footer').value = t.footer;
+  document.getElementById('in-show-comm').checked = t.showComm;
+  document.getElementById('in-bw').checked = t.bw;
+  document.getElementById('out-slogan').textContent = t.slogan;
+
+  setTheme(t.theme);
+  updateBanner();
+}
+
+function setTheme(themeName) {
+  currentTheme = themeName;
+  const canvas = document.getElementById('banner-canvas');
+  canvas.style.background = '';
+  canvas.className = canvas.className.replace(/theme-\w+/g, '').trim() + ' theme-' + themeName;
+
+  const isLight = themeName === 'condolence';
+  document.getElementById('inner-border').className = isLight
+    ? 'absolute inset-2 border border-gray-400/70 pointer-events-none'
+    : 'absolute inset-2 border border-yellow-400/40 pointer-events-none';
+  document.getElementById('out-slogan').className = isLight
+    ? 'text-gray-700 text-xs font-bold tracking-widest mb-1'
+    : 'text-yellow-300 text-xs font-bold tracking-widest mb-1';
+  document.getElementById('org-title').className = isLight
+    ? 'text-lg font-extrabold text-gray-900 leading-tight'
+    : 'text-lg font-extrabold text-yellow-400 leading-tight';
+  document.getElementById('org-sub').className = isLight
+    ? 'text-[11px] text-gray-600'
+    : 'text-[11px] text-amber-100/90';
+  document.getElementById('out-badge').className = isLight
+    ? 'text-3xl font-black text-gray-800 tracking-wide leading-tight'
+    : 'text-4xl font-black text-yellow-300 tracking-wide drop-shadow leading-tight';
+  document.getElementById('out-name').className = isLight
+    ? 'text-xl font-extrabold text-gray-900 leading-tight'
+    : 'text-xl font-extrabold text-yellow-300 leading-tight';
+  document.getElementById('out-photo-frame').className = isLight
+    ? 'w-36 h-36 rounded-full border-4 border-gray-700 overflow-hidden shadow-xl mx-auto bg-gray-200'
+    : 'w-36 h-36 rounded-full border-4 border-yellow-400 overflow-hidden shadow-xl mx-auto bg-black/20';
+  document.getElementById('out-divider').className = isLight
+    ? 'w-28 h-1 bg-gradient-to-r from-transparent via-gray-500 to-transparent mx-auto my-2.5'
+    : 'w-28 h-1 bg-gradient-to-r from-transparent via-yellow-400 to-transparent mx-auto my-2.5';
+  document.getElementById('footer-box').className = isLight
+    ? 'relative z-10 pt-2 border-t border-gray-400'
+    : 'relative z-10 pt-2 border-t border-yellow-400/50';
+  document.getElementById('out-footer').className = isLight
+    ? 'text-xs font-extrabold text-gray-900'
+    : 'text-xs font-extrabold text-yellow-300';
+  document.getElementById('comm-strip').className = isLight
+    ? 'relative z-10 bg-gray-200/80 border border-gray-400 rounded-xl p-2 mb-3 text-gray-900'
+    : 'relative z-10 bg-black/25 border border-yellow-500/30 rounded-xl p-2 mb-3 text-yellow-200';
+}
+
+function setCustomColor(hex) {
+  setTheme('maroon');
+  const canvas = document.getElementById('banner-canvas');
+  canvas.style.background = `radial-gradient(circle at 50% 20%, ${hex} 0%, #111111 100%)`;
+}
+
+function handlePhotoUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    uploadedPhotoData = e.target.result;
+    document.getElementById('out-photo').src = uploadedPhotoData;
+    updateBanner();
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearUploadedPhoto() {
+  uploadedPhotoData = '';
+  document.getElementById('in-photo').value = '';
+  document.getElementById('out-photo').src = '';
+  updateBanner();
+}
+
+function updateBanner() {
+  const badge = document.getElementById('in-badge').value.trim();
+  const title = document.getElementById('in-title').value.trim();
+  const name = document.getElementById('in-name').value.trim();
+  const sub = document.getElementById('in-sub').value.trim();
+  const msg = document.getElementById('in-msg').value;
+  const footer = document.getElementById('in-footer').value.trim();
+  const showComm = document.getElementById('in-show-comm').checked;
+  const isBW = document.getElementById('in-bw').checked;
+
+  document.getElementById('out-badge').textContent = badge;
+  document.getElementById('out-badge').style.display = badge ? 'block' : 'none';
+  document.getElementById('out-title').textContent = title;
+  document.getElementById('out-msg').textContent = msg;
+  document.getElementById('out-footer').textContent = footer;
+
+  const personBox = document.getElementById('out-person-box');
+  document.getElementById('out-name').textContent = name;
+  document.getElementById('out-sub').textContent = sub;
+  personBox.style.display = (name || sub) ? 'block' : 'none';
+
+  const photoWrap = document.getElementById('out-photo-wrap');
+  const photoEl = document.getElementById('out-photo');
+  if (uploadedPhotoData) {
+    photoWrap.classList.remove('hidden');
+    photoEl.style.filter = isBW ? 'grayscale(100%)' : 'none';
+  } else {
+    photoWrap.classList.add('hidden');
+  }
+
+  document.getElementById('comm-strip').style.display = showComm ? 'block' : 'none';
+}
+
+function setSize(mode) {
+  const box = document.getElementById('banner-canvas');
+  const bSq = document.getElementById('btn-square');
+  const bSt = document.getElementById('btn-status');
+  if (mode === 'status') {
+    box.style.minHeight = '960px';
+    bSt.className = 'py-2 rounded-xl bg-yellow-400 text-[#4A0707] font-extrabold text-xs';
+    bSq.className = 'py-2 rounded-xl bg-red-950 border border-yellow-500/40 text-amber-100 font-bold text-xs';
+  } else {
+    box.style.minHeight = '540px';
+    bSq.className = 'py-2 rounded-xl bg-yellow-400 text-[#4A0707] font-extrabold text-xs';
+    bSt.className = 'py-2 rounded-xl bg-red-950 border border-yellow-500/40 text-amber-100 font-bold text-xs';
+  }
+}
+
+async function downloadBanner() {
+  const btn = document.getElementById('dl-btn');
+  const status = document.getElementById('dl-status');
+  btn.disabled = true;
+  status.classList.remove('hidden');
+  try {
+    const canvas = await html2canvas(document.getElementById('banner-canvas'), {
+      scale: 2,
+      useCORS: true,
+      allowTaint: false,
+      backgroundColor: currentTheme === 'condolence' ? '#ffffff' : '#2e0404'
+    });
+    const link = document.createElement('a');
+    link.download = `pachal-${TEMPLATES[currentTpl].filePrefix}-banner.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch (e) {
+    alert('बॅनर डाउनलोड करताना अडचण आली. कृपया पुन्हा प्रयत्न करा.');
+  } finally {
+    btn.disabled = false;
+    status.classList.add('hidden');
+  }
+}
+
+renderCommittee();
+selectTemplate('newyear');
+</script>
+</body>
+</html>
