@@ -135,38 +135,42 @@ body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;
 
 <script>
 const order=['mr','en','hi'];
+const PHOTO_BASE='https://raw.githubusercontent.com/shankarpatkare9/pachalpanchkroshidhangarsamaj/main/photos.committee/';
 const T={
 mr:{langLabel:"भाषा: मराठी",nextLangHint:"English ↻",navTitle:"पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)",navSub:"अधिकृत वेबसाइट | स्थापना - २०२३ | नोंदणी क्र. 0001983/2026",mHome:"मुख्य पान (Home)",mAbout:"परिचय व उद्दिष्टे",mComm:"कार्यकारिणी कमिटी",mMem:"सभासद सहभाग",mEv:"प्रमुख उपक्रम",mGal:"फोटो गॅलरी",mNot:"महत्त्वाच्या सूचना",mCon:"संपर्क (Contact Us)",cTitle:"❖ कार्यकारिणी कमिटी ❖",cSub:"पाचल पंचक्रोशी धनगर समाज संस्था - कार्यकारी मंडळ (१९ पदाधिकारी)",fAddress:"पत्ता: पाचल विद्यानगर, ता. राजापूर, जि. रत्नागिरी, महाराष्ट्र | संपर्क: +91 94211 24210",fCopy:"© २०२६ पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) — अधिकृत वेबसाइट | नोंदणी क्रमांक - 0001983/2026. सर्व हक्क राखीव."},
 en:{langLabel:"Language: English",nextLangHint:"हिंदी ↻",navTitle:"Pachal Panchkroshi Dhangar Samaj (Regd.)",navSub:"Official Website | Est. - 2023 | Reg. No. 0001983/2026",mHome:"Home",mAbout:"About Us",mComm:"Committee",mMem:"Members",mEv:"Events",mGal:"Gallery",mNot:"Notice",mCon:"Contact Us",cTitle:"❖ Executive Committee ❖",cSub:"Pachal Panchkroshi Dhangar Samaj Sanstha - Executive Board (19 Office Bearers)",fAddress:"Address: Pachal Vidyanagar, Tal. Rajapur, Dist. Ratnagiri, Maharashtra | Contact: +91 94211 24210",fCopy:"© 2026 Pachal Panchkroshi Dhangar Samaj (Regd. Sanstha) — Official Website | Reg. No. 0001983/2026. All Rights Reserved."},
 hi:{langLabel:"भाषा: हिंदी",nextLangHint:"मराठी ↻",navTitle:"पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)",navSub:"आधिकारिक वेबसाइट | स्थापना - २०२३ | पंजीकरण क्र. 0001983/2026",mHome:"मुख्य पृष्ठ (Home)",mAbout:"परिचय व उद्देश्य",mComm:"कार्यकारिणी समिति",mMem:"सदस्य सहभागिता",mEv:"प्रमुख कार्यक्रम",mGal:"फोटो गैलरी",mNot:"महत्वपूर्ण सूचनाएं",mCon:"संपर्क (Contact Us)",cTitle:"❖ कार्यकारिणी समिति ❖",cSub:"पाचल पंचक्रोशी धनगर समाज संस्था - कार्यकारी मंडल (१९ पदाधिकारी)",fAddress:"पता: पाचल विद्यानगर, तहसील राजापुर, जिला रत्नागिरी, महाराष्ट्र | संपर्क: +91 94211 24210",fCopy:"© २०२६ पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) — आधिकारिक वेबसाइट | पंजीकरण क्रमांक - 0001983/2026. सर्वाधिकार सुरक्षित।"}
 };
 const C=[
-["१","1","संजय कोंडिबा झोरे","Sanjay Kondiba Zore","अध्यक्ष","अध्यक्ष","President","1.jpg"],
-["२","2","नावजी एकनाथ माने","Navaji Eknath Mane","उपाध्यक्ष","उपाध्यक्ष","Vice President","2.jpg"],
-["३","3","मनोहर रामचंद्र कोकरे","Manohar Ramchandra Kokare","सचिव","सचिव","Secretary","3.jpg"],
-["४","4","विश्वनाथ लक्ष्मण कोकरे","Vishwanath Laxman Kokare","उपसचिव","उपसचिव","Joint Secretary","4.jpg"],
-["५","5","जयेश आर. माने","Jayesh R. Mane","खजिनदार","कोषाध्यक्ष","Treasurer","5.jpg"],
-["६","6","दत्ताराम विठ्ठल शेळके","Dattaram Vitthal Shelke","उपखजिनदार","उप कोषाध्यक्ष","Joint Treasurer","6.jpg"],
-["७","7","तुषार राया शिंदे","Tushar Raya Shinde","कार्याध्यक्ष","कार्याध्यक्ष","Working President","7.jpg"],
-["८","8","सुरेश पांडुरंग शिंदे","Suresh Pandurang Shinde","उप कार्याध्यक्ष","उप कार्याध्यक्ष","Deputy Working President","8.jpg"],
-["९","9","शंकर धाकू पटकारे","Shankar Dhaku Patkare","भवन समिती अध्यक्ष","भवन समिति अध्यक्ष","Bhavan Committee Chairman","9.jpg"],
-["१०","10","गणेश गंगाराम गोरे","Ganesh Gangaram Gore","क्रीडा समिती अध्यक्ष","खेल समिति अध्यक्ष","Sports Committee Chairman","10.jpg"],
-["११","11","पांडुरंग बमू गोरे","Pandurang Bamu Gore","सामाजिक समिती अध्यक्ष","सामाजिक समिति अध्यक्ष","Social Committee Chairman","11.jpg"],
-["१२","12","अपेक्षा पांडुरंग गोरे","Apeksha Pandurang Gore","महिला समिती अध्यक्ष","महिला समिति अध्यक्ष","Women's Committee Chairperson","12.jpg"],
-["१३","13","रामचंद्र शाहू माने","Ramchandra Shahu Mane","सल्लागार","सलाहकार","Advisor","13.jpg"],
-["१४","14","प्रकाश कोंडिबा झोरे","Prakash Kondiba Zore","ज्येष्ठ सल्लागार","वरिष्ठ सलाहकार","Senior Advisor","14.jpg"],
-["१५","15","गंगाराम पांडुरंग शिंदे","Gangaram Pandurang Shinde","लेखा परीक्षक","लेखा परीक्षक","Auditor","15.jpg"],
-["१६","16","जनार्दन नवनाथ झोरे","Janardan Navnath Zore","समन्वयक","समन्वयक","Coordinator","16.jpg"],
-["१७","17","सुनील काळू झोरे","Sunil Kalu Zore","सदस्य","सदस्य","Member","17.jpg"],
-["१८","18","संजय तुकाराम जांगळे","Sanjay Tukaram Jangle","सदस्य","सदस्य","Member","18.jpg"],
-["१९","19","गंगाजी बाबू गोरे","Gangaji Babu Gore","सदस्य","सदस्य","Member","19.jpg"]
+["१","1","संजय कोंडिबा झोरे","Sanjay Kondiba Zore","अध्यक्ष","अध्यक्ष","President","sanjay.zore.1.jpeg"],
+["२","2","नावजी एकनाथ माने","Navaji Eknath Mane","उपाध्यक्ष","उपाध्यक्ष","Vice President","navji.mane.2.jpeg"],
+["३","3","मनोहर रामचंद्र कोकरे","Manohar Ramchandra Kokare","सचिव","सचिव","Secretary","manohar.kokare.3.jpeg"],
+["४","4","विश्वनाथ लक्ष्मण कोकरे","Vishwanath Laxman Kokare","उपसचिव","उपसचिव","Joint Secretary","vishwanath.kokare.4.jpeg"],
+["५","5","जयेश आर. माने","Jayesh R. Mane","खजिनदार","कोषाध्यक्ष","Treasurer","jayesh.mane.5.jpeg"],
+["६","6","दत्ताराम विठ्ठल शेळके","Dattaram Vitthal Shelke","उपखजिनदार","उप कोषाध्यक्ष","Joint Treasurer","dattaram.shelke.6.jpeg"],
+["७","7","तुषार राया शिंदे","Tushar Raya Shinde","कार्याध्यक्ष","कार्याध्यक्ष","Working President","tushar.shinde.7.jpeg"],
+["८","8","सुरेश पांडुरंग शिंदे","Suresh Pandurang Shinde","उप कार्याध्यक्ष","उप कार्याध्यक्ष","Deputy Working President","suresh.shinde.8.jpeg"],
+["९","9","शंकर धाकू पटकारे","Shankar Dhaku Patkare","भवन समिती अध्यक्ष","भवन समिति अध्यक्ष","Bhavan Committee Chairman","shankar.patkare.9.jpeg"],
+["१०","10","गणेश गंगाराम गोरे","Ganesh Gangaram Gore","क्रीडा समिती अध्यक्ष","खेल समिति अध्यक्ष","Sports Committee Chairman","ganesh.gore.10.jpeg"],
+["११","11","पांडुरंग बमू गोरे","Pandurang Bamu Gore","सामाजिक समिती अध्यक्ष","सामाजिक समिति अध्यक्ष","Social Committee Chairman","pandurang.gore.11.jpeg"],
+["१२","12","अपेक्षा पांडुरंग गोरे","Apeksha Pandurang Gore","महिला समिती अध्यक्ष","महिला समिति अध्यक्ष","Women's Committee Chairperson","apeksha.gore.12.jpeg"],
+["१३","13","रामचंद्र शाहू माने","Ramchandra Shahu Mane","सल्लागार","सलाहकार","Advisor","ramchandra.mane.13.jpeg"],
+["१४","14","प्रकाश कोंडिबा झोरे","Prakash Kondiba Zore","ज्येष्ठ सल्लागार","वरिष्ठ सलाहकार","Senior Advisor","prakash.zore.14.jpeg"],
+["१५","15","गंगाराम पांडुरंग शिंदे","Gangaram Pandurang Shinde","लेखा परीक्षक","लेखा परीक्षक","Auditor","gangaram.shinde.15.jpeg"],
+["१६","16","जनार्दन नवनाथ झोरे","Janardan Navnath Zore","समन्वयक","समन्वयक","Coordinator","janardan.zore.16.jpeg"],
+["१७","17","सुनील काळू झोरे","Sunil Kalu Zore","सदस्य","सदस्य","Member","sunil.zore.17.jpeg"],
+["१८","18","संजय तुकाराम जांगळे","Sanjay Tukaram Jangle","सदस्य","सदस्य","Member","sanjay.jangale.18.jpeg"],
+["१९","19","गंगाजी बाबू गोरे","Gangaji Babu Gore","सदस्य","सदस्य","Member","gangaji.gore.19.jpeg"]
 ];
 let cur=localStorage.getItem('ppds_lang')||'mr';
 function applyLang(l){
 cur=l;localStorage.setItem('ppds_lang',l);document.documentElement.lang=l;
 const d=T[l];document.querySelectorAll('[data-k]').forEach(e=>{if(d[e.dataset.k])e.textContent=d[e.dataset.k]});
 const ni=l==='en'?1:0,ri=l==='mr'?4:l==='hi'?5:6;
-document.getElementById('c-grid').innerHTML=C.map(m=>`<div class="c-frame rounded-2xl overflow-hidden flex flex-col justify-between"><div class="pt-5 pb-4 px-3 flex flex-col items-center relative"><span class="absolute top-2 left-2.5 z-10 text-xs font-bold text-maroon bg-amber-100 px-2 py-0.5 rounded-full border border-amber-300">${l==='en'?m[1]:m[0]}</span><div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-b from-amber-100 to-amber-200 border-2 border-goldDark flex items-center justify-center text-maroon overflow-hidden shadow-inner"><i class="fas fa-user text-3xl sm:text-4xl"></i>${m[7]?`<img src="/committee/${encodeURIComponent(m[7])}" alt="${m[2+ni]}" loading="lazy" onerror="this.onerror=null;this.remove()" class="absolute inset-0 w-full h-full object-cover object-top">`:''}</div></div><div class="nameplate px-2.5 py-3 text-center"><h3 class="text-gold font-bold text-sm sm:text-base leading-snug">${m[2+ni]}</h3><p class="text-amber-100 text-xs sm:text-sm font-medium mt-1">${m[ri]}</p></div></div>`).join('');
+document.getElementById('c-grid').innerHTML=C.map(m=>{
+const file=m[7];
+return `<div class="c-frame rounded-2xl overflow-hidden flex flex-col justify-between"><div class="pt-5 pb-4 px-3 flex flex-col items-center relative"><span class="absolute top-2 left-2.5 z-10 text-xs font-bold text-maroon bg-amber-100 px-2 py-0.5 rounded-full border border-amber-300">${l==='en'?m[1]:m[0]}</span><div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-b from-amber-100 to-amber-200 border-2 border-goldDark flex items-center justify-center text-maroon overflow-hidden shadow-inner"><i class="fas fa-user text-3xl sm:text-4xl"></i>${file?`<img src="${PHOTO_BASE}${encodeURIComponent(file)}" alt="${m[2+ni]}" loading="lazy" onerror="this.remove()" class="absolute inset-0 w-full h-full object-cover object-top">`:''}</div></div><div class="nameplate px-2.5 py-3 text-center"><h3 class="text-gold font-bold text-sm sm:text-base leading-snug">${m[2+ni]}</h3><p class="text-amber-100 text-xs sm:text-sm font-medium mt-1">${m[ri]}</p></div></div>`;
+}).join('');
 }
 function cycleLang(){const next=order[(order.indexOf(cur)+1)%order.length];applyLang(next)}
 function toggleMenu(){const m=document.getElementById('dropdown-menu'),i=document.getElementById('menu-icon');m.classList.toggle('hidden');i.className=m.classList.contains('hidden')?'fas fa-bars':'fas fa-times'}
