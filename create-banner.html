@@ -25,7 +25,7 @@
   <!-- Top Bar -->
   <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-yellow-500/30">
     <div>
-      <h1 class="text-xl sm:text-2xl font-extrabold text-yellow-400">❖ Admin Banner Maker (६ टेम्प्लेट्स)</h1>
+      <h1 class="text-xl sm:text-2xl font-extrabold text-yellow-400">❖ Dynamic Admin Banner Maker</h1>
       <p class="text-xs sm:text-sm text-amber-100/80">पाचल पंचक्रोशी धनगर समाज (रजि. संस्था 0001983/2026)</p>
     </div>
     <a href="/committee" class="px-4 py-2 rounded-xl bg-red-900/80 border border-yellow-500/50 text-yellow-300 text-xs sm:text-sm font-bold hover:bg-red-800">
@@ -38,10 +38,10 @@
     <!-- Left Panel: Controls -->
     <div class="lg:col-span-5 bg-[#290707] border border-yellow-500/40 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
 
-      <!-- 6 Template Tabs -->
+      <!-- 1. 6 Template Tabs -->
       <div>
         <label class="block text-xs font-bold text-amber-200 mb-2">१. टेम्प्लेट निवडा (Template)</label>
-        <div class="grid grid-cols-3 gap-2" id="tpl-buttons">
+        <div class="grid grid-cols-3 gap-2">
           <button onclick="selectTemplate('newyear')" data-tpl="newyear" class="tpl-btn py-2 px-2 rounded-xl text-xs font-extrabold transition">नवीन वर्ष</button>
           <button onclick="selectTemplate('birthday')" data-tpl="birthday" class="tpl-btn py-2 px-2 rounded-xl text-xs font-extrabold transition">वाढदिवस</button>
           <button onclick="selectTemplate('festival')" data-tpl="festival" class="tpl-btn py-2 px-2 rounded-xl text-xs font-extrabold transition">सण-उत्सव</button>
@@ -51,23 +51,23 @@
         </div>
       </div>
 
-      <!-- Theme Color Selector -->
+      <!-- 2. Theme Color Selector -->
       <div>
-        <label class="block text-xs font-bold text-amber-200 mb-2">२. बॅनर रंग थीम (Color Theme)</label>
+        <label class="block text-xs font-bold text-amber-200 mb-2">२. रंग थीम (Color Theme)</label>
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="setTheme('maroon')" title="मॅरून" class="w-8 h-8 rounded-full bg-[#7f1d1d] border-2 border-yellow-400 shadow"></button>
           <button onclick="setTheme('saffron')" title="भगवा" class="w-8 h-8 rounded-full bg-[#ea580c] border-2 border-yellow-300 shadow"></button>
           <button onclick="setTheme('blue')" title="निळा" class="w-8 h-8 rounded-full bg-[#1e3a8a] border-2 border-yellow-300 shadow"></button>
           <button onclick="setTheme('green')" title="हिरवा" class="w-8 h-8 rounded-full bg-[#14532d] border-2 border-yellow-300 shadow"></button>
-          <button onclick="setTheme('condolence')" title="पांढरा-काळा (श्रद्धांजली)" class="w-8 h-8 rounded-full bg-gray-100 border-2 border-gray-700 shadow"></button>
+          <button onclick="setTheme('condolence')" title="पांढरा-काळा" class="w-8 h-8 rounded-full bg-gray-100 border-2 border-gray-700 shadow"></button>
           <label class="ml-auto flex items-center gap-1.5 text-xs text-amber-200 bg-red-950 px-2.5 py-1.5 rounded-lg border border-yellow-500/30 cursor-pointer">
-            <span>कस्टम रंग:</span>
+            <span>कस्टम:</span>
             <input type="color" id="in-custom-color" value="#5c0a0a" oninput="setCustomColor(this.value)" class="w-5 h-5 bg-transparent border-0 cursor-pointer">
           </label>
         </div>
       </div>
 
-      <!-- Size Selector -->
+      <!-- 3. Size Selector -->
       <div>
         <label class="block text-xs font-bold text-amber-200 mb-1.5">३. बॅनर साइज (Size)</label>
         <div class="grid grid-cols-2 gap-2">
@@ -80,32 +80,65 @@
         </div>
       </div>
 
-      <!-- Photo Upload Section -->
-      <div id="photo-controls" class="bg-red-950/60 p-3 rounded-xl border border-yellow-500/30 space-y-2">
+      <!-- 4. Dynamic Main Photo Upload -->
+      <div class="bg-red-950/70 p-3 rounded-xl border border-yellow-500/30 space-y-2.5">
         <div class="flex items-center justify-between">
-          <label class="text-xs font-bold text-amber-200"><i class="fas fa-image mr-1"></i> व्यक्तीचा / सणाचा फोटो अपलोड करा</label>
-          <button onclick="clearUploadedPhoto()" class="text-[11px] text-red-300 hover:text-white underline">फोटो काढा</button>
+          <label class="text-xs font-bold text-yellow-300"><i class="fas fa-user-circle mr-1"></i> ४. मुख्य फोटो (व्यक्ती / सण / देव)</label>
+          <button onclick="clearMainPhoto()" class="text-[11px] text-red-300 hover:text-white underline">फोटो काढा</button>
         </div>
-        <input id="in-photo" type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="w-full text-xs text-amber-100 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-yellow-400 file:text-[#4A0707] file:font-bold cursor-pointer">
-        <label class="flex items-center gap-2 text-xs text-amber-100 cursor-pointer pt-1">
+        <input id="in-photo" type="file" accept="image/*" onchange="handleMainPhoto(event)" class="w-full text-xs text-amber-100 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-yellow-400 file:text-[#4A0707] file:font-bold cursor-pointer">
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <div>
+            <label class="block text-[11px] text-amber-200 mb-1">फोटो आकार (Shape)</label>
+            <select id="in-photo-shape" onchange="updateBanner()" class="w-full px-2 py-1.5 rounded-lg bg-[#290707] border border-yellow-500/40 text-xs text-white">
+              <option value="rounded-full">गोल (Circle)</option>
+              <option value="rounded-2xl">चौकोनी (Rounded)</option>
+              <option value="rounded-none">सरळ चौकोनी (Square)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-amber-200 mb-1">फोटो साइज: <span id="lbl-photo-size">150</span>px</label>
+            <input id="in-photo-size" type="range" min="90" max="260" value="150" oninput="updateBanner()" class="w-full accent-yellow-400">
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-amber-100 cursor-pointer">
           <input id="in-bw" type="checkbox" onchange="updateBanner()" class="w-4 h-4 accent-yellow-400">
-          <span>फोटो Black & White करा (श्रद्धांजलीसाठी उपयुक्त)</span>
+          <span>फोटो Black & White करा (श्रद्धांजलीसाठी)</span>
         </label>
       </div>
 
-      <!-- Text Inputs -->
+      <!-- 5. Dynamic Background Photo Upload -->
+      <div class="bg-red-950/70 p-3 rounded-xl border border-yellow-500/30 space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold text-yellow-300"><i class="fas fa-image mr-1"></i> ५. बॅकग्राउंड फोटो (ऐच्छिक)</label>
+          <button onclick="clearBgPhoto()" class="text-[11px] text-red-300 hover:text-white underline">बॅकग्राउंड काढा</button>
+        </div>
+        <input id="in-bg-photo" type="file" accept="image/*" onchange="handleBgPhoto(event)" class="w-full text-xs text-amber-100 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-300 file:text-[#4A0707] file:font-bold cursor-pointer">
+        <div>
+          <label class="block text-[11px] text-amber-200 mb-1">बॅकग्राउंड डार्कनेस (अक्षरे स्पष्ट दिसण्यासाठी): <span id="lbl-bg-dim">55</span>%</label>
+          <input id="in-bg-dim" type="range" min="0" max="85" value="55" oninput="updateBanner()" class="w-full accent-yellow-400">
+        </div>
+      </div>
+
+      <!-- 6. Text Inputs -->
       <div class="space-y-3">
         <div>
-          <label class="block text-xs font-bold text-amber-200 mb-1">वरची ओळ / वर्ष / बॅज (Badge)</label>
+          <label class="block text-xs font-bold text-amber-200 mb-1">वरची ओळ / वर्ष / बॅज</label>
           <input id="in-badge" type="text" oninput="updateBanner()" class="w-full px-3 py-2 rounded-xl bg-red-950 border border-yellow-500/40 text-white text-sm focus:outline-none focus:border-yellow-400">
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-amber-200 mb-1">मुख्य शीर्षक (Main Heading)</label>
+          <div class="flex justify-between items-center mb-1">
+            <label class="text-xs font-bold text-amber-200">मुख्य शीर्षक (Main Heading)</label>
+            <span class="text-[11px] text-amber-200">साइज: <span id="lbl-title-size">28</span>px</span>
+          </div>
           <input id="in-title" type="text" oninput="updateBanner()" class="w-full px-3 py-2 rounded-xl bg-red-950 border border-yellow-500/40 text-white text-sm focus:outline-none focus:border-yellow-400">
+          <input id="in-title-size" type="range" min="18" max="42" value="28" oninput="updateBanner()" class="w-full accent-yellow-400 mt-1.5">
         </div>
 
-        <div id="person-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div>
             <label class="block text-xs font-bold text-amber-200 mb-1">व्यक्तीचे नाव / विषय</label>
             <input id="in-name" type="text" oninput="updateBanner()" class="w-full px-3 py-2 rounded-xl bg-red-950 border border-yellow-500/40 text-white text-sm focus:outline-none focus:border-yellow-400">
@@ -144,8 +177,12 @@
     <div class="lg:col-span-7 flex flex-col items-center overflow-x-auto pb-4">
       <div id="banner-canvas" class="theme-maroon border-4 relative w-[540px] min-h-[540px] flex flex-col justify-between p-5 text-center shadow-2xl overflow-hidden shrink-0">
 
+        <!-- Dynamic Background Image + Overlay -->
+        <img id="bg-img-layer" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover z-0 pointer-events-none">
+        <div id="bg-dim-layer" class="hidden absolute inset-0 z-0 pointer-events-none" style="background: rgba(0,0,0,0.55);"></div>
+
         <!-- Inner Decorative Border -->
-        <div id="inner-border" class="absolute inset-2 border border-yellow-400/40 pointer-events-none"></div>
+        <div id="inner-border" class="absolute inset-2 border border-yellow-400/40 pointer-events-none z-10"></div>
 
         <!-- Top Org Header -->
         <div class="relative z-10">
@@ -165,11 +202,11 @@
           <div id="out-badge" class="text-4xl font-black text-yellow-300 tracking-wide drop-shadow leading-tight"></div>
 
           <!-- Main Heading -->
-          <h1 id="out-title" class="text-2xl sm:text-3xl font-extrabold mt-1.5 drop-shadow leading-snug"></h1>
+          <h1 id="out-title" class="font-extrabold mt-1.5 drop-shadow leading-snug" style="font-size: 28px;"></h1>
 
-          <!-- Uploaded Photo Box -->
+          <!-- Uploaded Main Photo Box -->
           <div id="out-photo-wrap" class="hidden my-3">
-            <div id="out-photo-frame" class="w-36 h-36 rounded-full border-4 border-yellow-400 overflow-hidden shadow-xl mx-auto bg-black/20">
+            <div id="out-photo-frame" class="rounded-full border-4 border-yellow-400 overflow-hidden shadow-xl mx-auto bg-black/20" style="width: 150px; height: 150px;">
               <img id="out-photo" src="" alt="Photo" class="w-full h-full object-cover object-top">
             </div>
           </div>
@@ -188,7 +225,7 @@
         </div>
 
         <!-- 19 Committee Members Strip -->
-        <div id="comm-strip" class="relative z-10 bg-black/25 border border-yellow-500/30 rounded-xl p-2 mb-3">
+        <div id="comm-strip" class="relative z-10 bg-black/30 border border-yellow-500/30 rounded-xl p-2 mb-3">
           <div id="comm-grid" class="flex flex-wrap justify-center gap-x-1.5 gap-y-2"></div>
         </div>
 
@@ -246,7 +283,7 @@ const TEMPLATES = {
     theme: 'saffron',
     slogan: '❖ हर हर चांगभल ❖',
     badge: 'वाढदिवसाच्या हार्दिक शुभेच्छा!',
-    title: 'मा. श्री. ________ यांना अभिष्टचिंतन!',
+    title: 'अभिष्टचिंतन!',
     name: 'मा. श्री. पूर्ण नाव',
     sub: 'पद / गाव (उदा. सदस्य, पाचल पंचक्रोशी)',
     msg: 'आपणास उदंड आयुष्य, उत्तम आरोग्य आणि पुढील सामाजिक व वैयक्तिक वाटचालीस मनापासून खूप खूप शुभेच्छा!',
@@ -311,7 +348,8 @@ const TEMPLATES = {
 
 let currentTpl = 'newyear';
 let currentTheme = 'maroon';
-let uploadedPhotoData = '';
+let mainPhotoData = '';
+let bgPhotoData = '';
 
 function renderCommittee() {
   document.getElementById('comm-grid').innerHTML = MEMBERS.map(m => `
@@ -319,7 +357,7 @@ function renderCommittee() {
       <div class="w-10 h-10 rounded-full border border-yellow-400 overflow-hidden bg-red-950 flex items-center justify-center">
         <img src="${PHOTO_BASE}${encodeURIComponent(m[2])}" crossorigin="anonymous" alt="${m[0]}" class="w-full h-full object-cover object-top" onerror="this.style.display='none'">
       </div>
-      <span class="text-[8.5px] font-bold leading-tight mt-0.5 truncate w-full comm-name">${m[0]}</span>
+      <span class="text-[8.5px] font-bold leading-tight mt-0.5 truncate w-full">${m[0]}</span>
       <span class="text-[7px] opacity-80 leading-tight truncate w-full">${m[1]}</span>
     </div>
   `).join('');
@@ -329,7 +367,6 @@ function selectTemplate(key) {
   currentTpl = key;
   const t = TEMPLATES[key];
 
-  // Update active button style
   document.querySelectorAll('.tpl-btn').forEach(btn => {
     if (btn.dataset.tpl === key) {
       btn.className = 'tpl-btn py-2 px-2 rounded-xl text-xs font-extrabold bg-yellow-400 text-[#4A0707] shadow';
@@ -360,8 +397,8 @@ function setTheme(themeName) {
 
   const isLight = themeName === 'condolence';
   document.getElementById('inner-border').className = isLight
-    ? 'absolute inset-2 border border-gray-400/70 pointer-events-none'
-    : 'absolute inset-2 border border-yellow-400/40 pointer-events-none';
+    ? 'absolute inset-2 border border-gray-400/70 pointer-events-none z-10'
+    : 'absolute inset-2 border border-yellow-400/40 pointer-events-none z-10';
   document.getElementById('out-slogan').className = isLight
     ? 'text-gray-700 text-xs font-bold tracking-widest mb-1'
     : 'text-yellow-300 text-xs font-bold tracking-widest mb-1';
@@ -377,9 +414,6 @@ function setTheme(themeName) {
   document.getElementById('out-name').className = isLight
     ? 'text-xl font-extrabold text-gray-900 leading-tight'
     : 'text-xl font-extrabold text-yellow-300 leading-tight';
-  document.getElementById('out-photo-frame').className = isLight
-    ? 'w-36 h-36 rounded-full border-4 border-gray-700 overflow-hidden shadow-xl mx-auto bg-gray-200'
-    : 'w-36 h-36 rounded-full border-4 border-yellow-400 overflow-hidden shadow-xl mx-auto bg-black/20';
   document.getElementById('out-divider').className = isLight
     ? 'w-28 h-1 bg-gradient-to-r from-transparent via-gray-500 to-transparent mx-auto my-2.5'
     : 'w-28 h-1 bg-gradient-to-r from-transparent via-yellow-400 to-transparent mx-auto my-2.5';
@@ -390,8 +424,9 @@ function setTheme(themeName) {
     ? 'text-xs font-extrabold text-gray-900'
     : 'text-xs font-extrabold text-yellow-300';
   document.getElementById('comm-strip').className = isLight
-    ? 'relative z-10 bg-gray-200/80 border border-gray-400 rounded-xl p-2 mb-3 text-gray-900'
-    : 'relative z-10 bg-black/25 border border-yellow-500/30 rounded-xl p-2 mb-3 text-yellow-200';
+    ? 'relative z-10 bg-gray-200/85 border border-gray-400 rounded-xl p-2 mb-3 text-gray-900'
+    : 'relative z-10 bg-black/30 border border-yellow-500/30 rounded-xl p-2 mb-3 text-yellow-200';
+  updateBanner();
 }
 
 function setCustomColor(hex) {
@@ -400,38 +435,69 @@ function setCustomColor(hex) {
   canvas.style.background = `radial-gradient(circle at 50% 20%, ${hex} 0%, #111111 100%)`;
 }
 
-function handlePhotoUpload(event) {
+function handleMainPhoto(event) {
   const file = event.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = e => {
-    uploadedPhotoData = e.target.result;
-    document.getElementById('out-photo').src = uploadedPhotoData;
+    mainPhotoData = e.target.result;
+    document.getElementById('out-photo').src = mainPhotoData;
     updateBanner();
   };
   reader.readAsDataURL(file);
 }
 
-function clearUploadedPhoto() {
-  uploadedPhotoData = '';
+function clearMainPhoto() {
+  mainPhotoData = '';
   document.getElementById('in-photo').value = '';
   document.getElementById('out-photo').src = '';
+  updateBanner();
+}
+
+function handleBgPhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    bgPhotoData = e.target.result;
+    document.getElementById('bg-img-layer').src = bgPhotoData;
+    updateBanner();
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearBgPhoto() {
+  bgPhotoData = '';
+  document.getElementById('in-bg-photo').value = '';
+  document.getElementById('bg-img-layer').src = '';
   updateBanner();
 }
 
 function updateBanner() {
   const badge = document.getElementById('in-badge').value.trim();
   const title = document.getElementById('in-title').value.trim();
+  const titleSize = document.getElementById('in-title-size').value;
   const name = document.getElementById('in-name').value.trim();
   const sub = document.getElementById('in-sub').value.trim();
   const msg = document.getElementById('in-msg').value;
   const footer = document.getElementById('in-footer').value.trim();
   const showComm = document.getElementById('in-show-comm').checked;
   const isBW = document.getElementById('in-bw').checked;
+  const photoShape = document.getElementById('in-photo-shape').value;
+  const photoSize = document.getElementById('in-photo-size').value;
+  const bgDim = document.getElementById('in-bg-dim').value;
+
+  document.getElementById('lbl-photo-size').textContent = photoSize;
+  document.getElementById('lbl-title-size').textContent = titleSize;
+  document.getElementById('lbl-bg-dim').textContent = bgDim;
 
   document.getElementById('out-badge').textContent = badge;
   document.getElementById('out-badge').style.display = badge ? 'block' : 'none';
-  document.getElementById('out-title').textContent = title;
+
+  const titleEl = document.getElementById('out-title');
+  titleEl.textContent = title;
+  titleEl.style.fontSize = titleSize + 'px';
+
   document.getElementById('out-msg').textContent = msg;
   document.getElementById('out-footer').textContent = footer;
 
@@ -440,13 +506,34 @@ function updateBanner() {
   document.getElementById('out-sub').textContent = sub;
   personBox.style.display = (name || sub) ? 'block' : 'none';
 
+  // Main Photo Rendering
   const photoWrap = document.getElementById('out-photo-wrap');
+  const photoFrame = document.getElementById('out-photo-frame');
   const photoEl = document.getElementById('out-photo');
-  if (uploadedPhotoData) {
+  const borderClass = currentTheme === 'condolence' ? 'border-gray-700 bg-gray-200' : 'border-yellow-400 bg-black/20';
+
+  if (mainPhotoData) {
     photoWrap.classList.remove('hidden');
+    photoFrame.className = `${photoShape} border-4 ${borderClass} overflow-hidden shadow-xl mx-auto`;
+    photoFrame.style.width = photoSize + 'px';
+    photoFrame.style.height = photoSize + 'px';
     photoEl.style.filter = isBW ? 'grayscale(100%)' : 'none';
   } else {
     photoWrap.classList.add('hidden');
+  }
+
+  // Background Photo Rendering
+  const bgImg = document.getElementById('bg-img-layer');
+  const bgOverlay = document.getElementById('bg-dim-layer');
+  if (bgPhotoData) {
+    bgImg.classList.remove('hidden');
+    bgOverlay.classList.remove('hidden');
+    bgOverlay.style.background = currentTheme === 'condolence'
+      ? `rgba(255,255,255,${bgDim / 100})`
+      : `rgba(0,0,0,${bgDim / 100})`;
+  } else {
+    bgImg.classList.add('hidden');
+    bgOverlay.classList.add('hidden');
   }
 
   document.getElementById('comm-strip').style.display = showComm ? 'block' : 'none';
