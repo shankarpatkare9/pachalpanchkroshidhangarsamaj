@@ -149,7 +149,7 @@ body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;
 <main class="py-12 bg-white">
 <div class="max-w-3xl mx-auto px-4 sm:px-6 space-y-10">
 
-<!-- नवीन: WhatsApp व्हेरिफिकेशन बॉक्स (नोंदणी केल्यावर दिसेल) -->
+<!-- WhatsApp व्हेरिफिकेशन बॉक्स (Pending किंवा नवीन नोंदणी झाल्यावर दिसेल) -->
 <section id="pendingVerifySection" class="hidden bg-amber-50 rounded-3xl p-6 sm:p-8 gold-card text-center">
   <div class="w-16 h-16 rounded-full bg-green-600 text-white flex items-center justify-center text-3xl mx-auto mb-4 shadow-lg">
     <i class="fab fa-whatsapp"></i>
@@ -267,6 +267,7 @@ body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;
 </div>
 </div>
 
+<!-- Download आणि WhatsApp बटणे -->
 <div class="flex flex-wrap justify-center gap-3 mt-6">
 <button id="downloadCardBtn" type="button" onclick="downloadIDCard()" class="px-6 py-3 rounded-full bg-maroon text-gold font-extrabold hover:bg-maroonLight shadow-lg transition flex items-center gap-2 text-sm sm:text-base">
 <i class="fas fa-download"></i><span>Download ID Card</span>
@@ -275,9 +276,46 @@ body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;
 <i class="fab fa-whatsapp text-lg"></i><span>WhatsApp वर शेअर करा</span>
 </button>
 </div>
+
+<!-- फक्त Verified सभासदासाठी Download ID Card च्या खाली Edit Photo बटण -->
+<div id="editPhotoBtnWrap" class="hidden mt-4 text-center">
+  <button id="toggleEditPhotoBtn" type="button" onclick="toggleInlineEditPhoto()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border-2 border-maroon bg-white text-maroon font-extrabold text-sm hover:bg-maroon hover:text-gold shadow transition">
+    <i class="fas fa-camera"></i><span>फोटो बदला (Edit Photo)</span>
+  </button>
+</div>
+
+<!-- Edit Photo वर क्लिक केल्यावर उघडणारा बॉक्स -->
+<div id="inlineEditPhotoBox" class="hidden mt-5 max-w-md mx-auto bg-white rounded-2xl p-5 border-2 border-amber-300 shadow-md">
+  <h3 class="text-base font-extrabold text-maroon text-center mb-3">
+    <i class="fas fa-image mr-1.5"></i>नवीन फोटो अपलोड करा
+  </h3>
+  <form id="editPhotoForm" class="space-y-3">
+    <div id="editMobileFieldWrap">
+      <label class="block text-xs font-bold text-maroon mb-1">नोंदणीकृत १० अंकी मोबाईल नं. <span class="text-red-600">*</span></label>
+      <input type="tel" id="editMobile" required maxlength="10" pattern="[0-9]{10}" placeholder="१० अंकी मोबाईल नंबर" class="w-full rounded-xl border-2 border-amber-300 bg-white px-3 py-2 text-sm focus:outline-none focus:border-maroon">
+    </div>
+    <div>
+      <label class="block text-xs font-bold text-maroon mb-1">नवीन पासपोर्ट साईज फोटो निवडा <span class="text-red-600">*</span></label>
+      <input type="file" id="editPhotoInput" accept="image/*" required class="w-full text-xs text-gray-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-maroon file:text-gold hover:file:bg-maroonLight border-2 border-amber-300 bg-white rounded-xl p-1.5">
+      <div id="editPhotoPreviewWrap" class="hidden mt-2 flex items-center gap-3">
+        <img id="editPhotoPreview" src="" alt="New Photo Preview" class="w-14 h-14 rounded-xl object-cover border-2 border-maroon shadow">
+        <span class="text-xs text-green-700 font-bold">नवीन फोटो निवडला आहे ✓</span>
+      </div>
+    </div>
+    <div id="editPhotoMsg" class="hidden rounded-xl px-3 py-2 text-xs font-bold"></div>
+    <div class="flex gap-2">
+      <button type="submit" id="editPhotoBtn" class="flex-1 py-2.5 rounded-full bg-maroon text-gold font-extrabold text-sm shadow hover:bg-maroonLight transition">
+        <i class="fas fa-sync-alt mr-1.5"></i>फोटो अपडेट करा
+      </button>
+      <button type="button" onclick="toggleInlineEditPhoto(false)" class="px-4 py-2.5 rounded-full border border-gray-300 text-gray-700 font-bold text-xs hover:bg-gray-100">
+        बंद करा
+      </button>
+    </div>
+  </form>
+</div>
 </section>
 
-<!-- नवीन सभासद नोंदणी फॉर्म -->
+<!-- नवीन सभासद नोंदणी फॉर्म (मोबाईल नंबर सर्वात वर) -->
 <section class="bg-cream/40 rounded-3xl p-6 sm:p-10 gold-card">
 <div class="text-center mb-8">
 <span data-k="fTag" class="text-saffron font-bold uppercase text-xs sm:text-sm tracking-wider">ऑनलाइन अर्ज</span>
@@ -286,476 +324,40 @@ body{font-family:'Noto Sans Devanagari','Poppins',sans-serif;background:#FFFDF7;
 </div>
 
 <form id="memberForm" class="space-y-5">
-<div>
-<label class="block text-sm font-bold text-maroon mb-1.5">पूर्ण नाव <span class="text-red-600">*</span></label>
-<input type="text" id="fullName" required placeholder="उदा. शंकर धाकू पटकारे" class="w-full rounded-xl border-2 border-amber-300 bg-white px-4 py-3 text-sm focus:outline-none focus:border-maroon">
-</div>
 
-<div class="grid sm:grid-cols-2 gap-5">
-<div>
-<label class="block text-sm font-bold text-maroon mb-1.5">गाव (पाचल पंचक्रोशी) <span class="text-red-600">*</span></label>
-<select id="village" required class="w-full rounded-xl border-2 border-amber-300 bg-white px-4 py-3 text-sm focus:outline-none focus:border-maroon">
-<option value="">-- गाव निवडा --</option>
-<option value="पाचल">पाचल</option>
-<option value="तळवडे">तळवडे</option>
-<option value="ताम्हाणे">ताम्हाणे</option>
-<option value="आजीवली">आजीवली</option>
-<option value="मिळंद">मिळंद</option>
-<option value="काजिर्डा">काजिर्डा</option>
-<option value="कोळंब">कोळंब</option>
-<option value="वाळवड">वाळवड</option>
-<option value="मुर">मुर</option>
-<option value="करक">करक</option>
-<option value="पांगरी">पांगरी</option>
-<option value="कारवली">कारवली</option>
-<option value="येरडव">येरडव</option>
-<option value="झर्ये">झर्ये</option>
-<option value="कोंडगे">कोंडगे</option>
-<option value="कुरुंग">कुरुंग</option>
-<option value="रिंगणे">रिंगणे</option>
-<option value="परुळे">परुळे</option>
-<option value="ओझर">ओझर</option>
-<option value="कोळवण">कोळवण</option>
-</select>
-</div>
-<div>
-<label class="block text-sm font-bold text-maroon mb-1.5">वाडी</label>
-<input type="text" id="wadi" placeholder="उदा. धनगरवाडी" class="w-full rounded-xl border-2 border-amber-300 bg-white px-4 py-3 text-sm focus:outline-none focus:border-maroon">
-</div>
-</div>
-
-<div class="grid sm:grid-cols-2 gap-5">
-<div>
-<label class="block text-sm font-bold text-maroon mb-1.5">मोबाईल नं. (WhatsApp) <span class="text-red-600">*</span></label>
-<input type="tel" id="mobile" required maxlength="10" pattern="[0-9]{10}" placeholder="१० अंकी मोबाईल नंबर" class="w-full rounded-xl border-2 border-amber-300 bg-white px-4 py-3 text-sm focus:outline-none focus:border-maroon">
-</div>
-<div>
-<label class="block text-sm font-bold text-maroon mb-1.5">ईमेल (पर्यायी)</label>
-<input type="email" id="email" placeholder="example@gmail.com" class="w-full rounded-xl border-2 border-amber-300 bg-white px-4 py-3 text-sm focus:outline-none focus:border-maroon">
-</div>
-</div>
-
-<div>
-<label class="block text-sm font-bold text-maroon mb-1.5">सभासद प्रकार <span class="text-red-600">*</span></label>
-<select id="memberType" required class="w-full rounded-xl border-2 border-amber-300 bg-white px-4 py-3 text-sm focus:outline-none focus:border-maroon">
-<option value="साधारण / वार्षिक सभासद">साधारण / वार्षिक सभासद</option>
-<option value="आजीव सभासद">आजीव सभासद</option>
-<option value="सन्माननीय सभासद">सन्माननीय सभासद</option>
-</select>
-</div>
-
-<div>
-<label class="block text-sm font-bold text-maroon mb-1.5">पासपोर्ट साईज फोटो अपलोड करा (पर्यायी)</label>
-<input type="file" id="photoInput" accept="image/*" class="w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-maroon file:text-gold hover:file:bg-maroonLight border-2 border-amber-300 bg-white rounded-xl p-1.5">
-<p class="text-[11px] text-gray-600 mt-1">फोटो स्पष्ट व चेहरा दिसेल असा निवडा (कमाल २ MB).</p>
-<div id="photoPreviewWrap" class="hidden mt-3 flex items-center gap-3">
-<img id="photoPreview" src="" alt="Preview" class="w-16 h-16 rounded-xl object-cover border-2 border-maroon shadow">
-<span class="text-xs text-green-700 font-bold">फोटो निवडला आहे ✓</span>
-</div>
+<!-- पायरी १: मोबाईल नंबर सर्वात वर -->
+<div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-amber-300 shadow-sm">
+  <label class="block text-sm font-bold text-maroon mb-1.5">
+    १. तुमचा १० अंकी मोबाईल नं. (WhatsApp) टाका <span class="text-red-600">*</span>
+  </label>
+  <div class="flex flex-col sm:flex-row gap-2.5">
+    <input type="tel" id="mobile" required maxlength="10" pattern="[0-9]{10}" placeholder="उदा. 9876543210" class="flex-1 rounded-xl border-2 border-amber-300 bg-white px-4 py-3 text-base font-bold tracking-wide focus:outline-none focus:border-maroon">
+    <button type="button" id="checkMobileBtn" onclick="checkMobileFirst()" class="px-6 py-3 rounded-xl bg-maroon text-gold font-extrabold text-sm sm:text-base hover:bg-maroonLight shadow transition shrink-0">
+      <i class="fas fa-search mr-1.5"></i>तपासा व पुढे जा
+    </button>
+    <button type="button" id="changeMobileBtn" onclick="resetMobileStep()" class="hidden px-4 py-3 rounded-xl border-2 border-maroon text-maroon font-bold text-xs sm:text-sm hover:bg-maroon/10 transition shrink-0">
+      <i class="fas fa-edit mr-1"></i>नंबर बदला
+    </button>
+  </div>
+  <p class="text-[11px] text-gray-600 mt-1.5">तुमची नोंदणी आधीच झालेली असल्यास खालचा फॉर्म न भरताच तुमचे ID Card किंवा WhatsApp कोड लगेच दिसेल.</p>
 </div>
 
 <div id="formMessage" class="hidden rounded-xl px-4 py-3 text-sm font-bold"></div>
 
-<button type="submit" id="submitBtn" class="w-full py-3.5 rounded-full bg-gradient-to-r from-yellow-300 via-gold to-amber-500 text-maroonDark font-extrabold text-base sm:text-lg shadow-lg hover:brightness-105 transition">
-<i class="fab fa-whatsapp mr-2 text-lg"></i>नोंदणी करा व WhatsApp व्हेरिफिकेशन कोड मिळवा
-</button>
-</form>
-</section>
+<!-- पायरी २: नंबर नवीन असल्यासच खालील माहिती उघडेल -->
+<div id="restFormFields" class="hidden space-y-5 pt-2">
+  <div>
+    <label class="block text-sm font-bold text-maroon mb-1.5">पूर्ण नाव <span class="text-red-600">*</span></label>
+    <input type="text" id="fullName" required placeholder="उदा. शंकर धाकू पटकारे" class="w-full rounded-xl border-2 border-amber-300 bg-white px-4 py-3 text-sm focus:outline-none focus:border-maroon">
+  </div>
 
-<!-- नवीन: जुन्या/अधिकृत सभासदांसाठी फोटो बदलण्याचा सेक्शन -->
-<section id="editPhotoSection" class="bg-cream/40 rounded-3xl p-6 sm:p-10 gold-card">
-<div class="text-center mb-6">
-<span class="text-saffron font-bold uppercase text-xs sm:text-sm tracking-wider">अधिकृत सभासदांसाठी</span>
-<h2 class="text-xl sm:text-2xl font-extrabold text-maroon mt-1"><i class="fas fa-camera mr-2"></i>तुमचा ओळखपत्र फोटो बदला</h2>
-<p class="text-xs sm:text-sm text-gray-600 mt-1">तुमचा सभासद क्रमांक आणि नोंदणीकृत मोबाईल नंबर टाकून कधीही नवीन फोटो अपडेट करा.</p>
-<div class="w-20 h-1 bg-gradient-to-r from-maroon via-saffron to-gold mx-auto mt-3 rounded-full"></div>
-</div>
-
-<form id="editPhotoForm" class="space-y-4">
-<div class="grid sm:grid-cols-2 gap-4">
-<div>
-<label class="block text-sm font-bold text-maroon mb-1.5">सभासद क्रमांक <span class="text-red-600">*</span></label>
-<input type="text" id="editMemberId" required placeholder="उदा. PPDS-01271" class="w-full rounded-xl border-2 border-amber-300 bg-white px-4 py-3 text-sm uppercase focus:outline-none focus:border-maroon">
-</div>
-<div>
-<label class="block text-sm font-bold text-maroon mb-1.5">नोंदणीकृत १० अंकी मोबाईल नं. <span class="text-red-600">*</span></label>
-<input type="tel" id="editMobile" required maxlength="10" pattern="[0-9]{10}" placeholder="१० अंकी मोबाईल नंबर" class="w-full rounded-xl border-2 border-amber-300 bg-white px-4 py-3 text-sm focus:outline-none focus:border-maroon">
-</div>
-</div>
-
-<div>
-<label class="block text-sm font-bold text-maroon mb-1.5">नवीन पासपोर्ट साईज फोटो निवडा <span class="text-red-600">*</span></label>
-<input type="file" id="editPhotoInput" accept="image/*" required class="w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-maroon file:text-gold hover:file:bg-maroonLight border-2 border-amber-300 bg-white rounded-xl p-1.5">
-<p class="text-[11px] text-gray-600 mt-1">कमाल २ MB आकाराचा स्पष्ट फोटो निवडा.</p>
-<div id="editPhotoPreviewWrap" class="hidden mt-3 flex items-center gap-3">
-<img id="editPhotoPreview" src="" alt="New Photo Preview" class="w-16 h-16 rounded-xl object-cover border-2 border-maroon shadow">
-<span class="text-xs text-green-700 font-bold">नवीन फोटो निवडला आहे ✓</span>
-</div>
-</div>
-
-<div id="editPhotoMsg" class="hidden rounded-xl px-4 py-3 text-sm font-bold"></div>
-
-<button type="submit" id="editPhotoBtn" class="w-full py-3 rounded-full bg-maroon text-gold font-extrabold text-sm sm:text-base shadow-lg hover:bg-maroonLight transition">
-<i class="fas fa-sync-alt mr-2"></i>फोटो अपडेट करा
-</button>
-</form>
-</section>
-
-</div>
-</main>
-
-<footer class="banner-bg text-white pt-12 pb-8 border-t-4 border-gold">
-<div class="max-w-7xl mx-auto px-4 sm:px-6 text-center">
-<p data-k="fAddress" class="text-amber-100 text-sm sm:text-base mb-3">पत्ता: पाचल विद्यानगर, ता. राजापूर, जि. रत्नागिरी, महाराष्ट्र | संपर्क: +91 94211 24210</p>
-<div class="flex justify-center space-x-5 mb-5 text-xl">
-<a href="https://wa.me/919421124210" target="_blank" aria-label="WhatsApp" class="text-green-400 hover:scale-110 transition"><i class="fab fa-whatsapp"></i></a>
-<a href="https://www.facebook.com/profile.php?id=61597750615791" target="_blank" aria-label="Facebook" class="text-blue-400 hover:scale-110 transition"><i class="fab fa-facebook"></i></a>
-<a href="https://www.instagram.com/pachalpanchkroshidhangarsamaj" target="_blank" aria-label="Instagram" class="text-pink-400 hover:scale-110 transition"><i class="fab fa-instagram"></i></a>
-<a href="https://www.youtube.com/@PachalPanchkroshDhangarSamaj" target="_blank" aria-label="YouTube" class="text-red-500 hover:scale-110 transition"><i class="fab fa-youtube"></i></a>
-<a href="mailto:pachalpanchkroshidhangarsamaj@gmail.com" aria-label="Email" class="text-gold hover:scale-110 transition"><i class="fas fa-envelope"></i></a>
-</div>
-<p class="text-2xl font-extrabold text-gold mb-2">❖ हर हर चांगभल ❖</p>
-<p data-k="fCopy" class="text-xs sm:text-sm text-amber-200">© २०२६ पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) — अधिकृत वेबसाइट (Official Website) | नोंदणी क्रमांक - 0001983/2026. सर्व हक्क राखीव.</p>
-</div>
-</footer>
-
-<a href="https://wa.me/919421124210" target="_blank" aria-label="WhatsApp" class="fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full bg-green-600 text-white flex items-center justify-center text-3xl shadow-2xl hover:bg-green-500 transition"><i class="fab fa-whatsapp"></i></a>
-
-<script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5QZiA9TtbTehy4WN2tpiGI6Bl6bT77Tx4vVmil_l9Q_PUZnCLmtTgncAWEM5i9Juyww/exec";
-const WEBSITE_MEMBERS_URL = "https://pachalpanchkroshidhangarsamaj.online/members";
-
-let currentCardMember = null;
-let selectedPhotoBase64 = "";
-let selectedPhotoMime = "image/jpeg";
-let editPhotoBase64 = "";
-let editPhotoMime = "image/jpeg";
-
-// रजिस्ट्रेशन फोटो प्रिव्ह्यू
-document.getElementById("photoInput").addEventListener("change", function(e) {
-  const file = e.target.files[0];
-  if (!file) {
-    selectedPhotoBase64 = "";
-    document.getElementById("photoPreviewWrap").classList.add("hidden");
-    return;
-  }
-  if (file.size > 2 * 1024 * 1024) {
-    showMessage("कृपया २ MB पेक्षा लहान आकाराचा फोटो निवडा.", "error");
-    e.target.value = "";
-    selectedPhotoBase64 = "";
-    return;
-  }
-  selectedPhotoMime = file.type || "image/jpeg";
-  const reader = new FileReader();
-  reader.onload = function(ev) {
-    selectedPhotoBase64 = ev.target.result;
-    document.getElementById("photoPreview").src = selectedPhotoBase64;
-    document.getElementById("photoPreviewWrap").classList.remove("hidden");
-  };
-  reader.readAsDataURL(file);
-});
-
-// फोटो बदलण्यासाठी प्रिव्ह्यू
-document.getElementById("editPhotoInput").addEventListener("change", function(e) {
-  const file = e.target.files[0];
-  if (!file) {
-    editPhotoBase64 = "";
-    document.getElementById("editPhotoPreviewWrap").classList.add("hidden");
-    return;
-  }
-  if (file.size > 2 * 1024 * 1024) {
-    showEditMessage("कृपया २ MB पेक्षा लहान आकाराचा फोटो निवडा.", "error");
-    e.target.value = "";
-    editPhotoBase64 = "";
-    return;
-  }
-  editPhotoMime = file.type || "image/jpeg";
-  const reader = new FileReader();
-  reader.onload = function(ev) {
-    editPhotoBase64 = ev.target.result;
-    document.getElementById("editPhotoPreview").src = editPhotoBase64;
-    document.getElementById("editPhotoPreviewWrap").classList.remove("hidden");
-  };
-  reader.readAsDataURL(file);
-});
-
-function showMessage(text, type) {
-  const box = document.getElementById("formMessage");
-  box.className = "rounded-xl px-4 py-3 text-sm font-bold border";
-  if (type === "success") {
-    box.classList.add("bg-green-100", "text-green-800", "border-green-400");
-  } else if (type === "warning") {
-    box.classList.add("bg-amber-100", "text-amber-900", "border-amber-400");
-  } else {
-    box.classList.add("bg-red-100", "text-red-800", "border-red-400");
-  }
-  box.textContent = text;
-  box.classList.remove("hidden");
-}
-
-function showEditMessage(text, type) {
-  const box = document.getElementById("editPhotoMsg");
-  box.className = "rounded-xl px-4 py-3 text-sm font-bold border";
-  if (type === "success") {
-    box.classList.add("bg-green-100", "text-green-800", "border-green-400");
-  } else {
-    box.classList.add("bg-red-100", "text-red-800", "border-red-400");
-  }
-  box.textContent = text;
-  box.classList.remove("hidden");
-}
-
-function formatDrivePhoto(url) {
-  if (!url) return "";
-  const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
-  if (match && match[1]) {
-    return `https://lh3.googleusercontent.com/d/${match[1]}=w400`;
-  }
-  return url;
-}
-
-function showIDCard(member, badgeText = "नोंदणी यशस्वी! जय मल्हार!") {
-  currentCardMember = member;
-  document.getElementById("pendingVerifySection").classList.add("hidden");
-  document.getElementById("idCardBadge").textContent = badgeText;
-  document.getElementById("cardMemberId").textContent = member.memberId || member.id || "-";
-  document.getElementById("cardName").textContent = member.name || "-";
-  const vText = member.wadi ? `${member.village} (${member.wadi})` : (member.village || "-");
-  document.getElementById("cardVillage").textContent = vText;
-  document.getElementById("cardType").textContent = member.memberType || member.type || "-";
-  document.getElementById("cardDate").textContent = `दिनांक: ${member.date || "-"}`;
-
-  const img = document.getElementById("cardPhoto");
-  const ph = document.getElementById("cardPhotoPlaceholder");
-  const photoSrc = member.localPhoto || formatDrivePhoto(member.photoUrl);
-
-  if (photoSrc) {
-    img.src = photoSrc;
-    img.classList.remove("hidden");
-    ph.classList.add("hidden");
-  } else {
-    img.classList.add("hidden");
-    ph.classList.remove("hidden");
-  }
-
-  const section = document.getElementById("idCardSection");
-  section.classList.remove("hidden");
-  section.scrollIntoView({ behavior: "smooth", block: "center" });
-}
-
-function showPendingBox(data) {
-  document.getElementById("idCardSection").classList.add("hidden");
-  document.getElementById("pendingCodeDisplay").textContent = data.verifyCode || "----";
-  document.getElementById("pendingUserInfo").textContent = `${data.name || ""} • ${data.village || ""}`;
-  document.getElementById("pendingWaBtn").href = data.userToAdminWaLink || "#";
-
-  const section = document.getElementById("pendingVerifySection");
-  section.classList.remove("hidden");
-  section.scrollIntoView({ behavior: "smooth", block: "center" });
-}
-
-async function downloadIDCard() {
-  const card = document.getElementById("digitalIdCard");
-  const btn = document.getElementById("downloadCardBtn");
-  const oldHtml = btn.innerHTML;
-  btn.innerHTML = "तयार होत आहे...";
-  btn.disabled = true;
-
-  try {
-    await document.fonts.ready;
-    const canvas = await html2canvas(card, {
-      scale: 3,
-      useCORS: true,
-      allowTaint: true,
-      backgroundColor: "#FFFDF7"
-    });
-    const link = document.createElement("a");
-    const safeId = (currentCardMember && (currentCardMember.memberId || currentCardMember.id)) || "PPDS_ID";
-    link.download = `${safeId}.png`;
-    link.href = canvas.toDataURL("image/png");
-    link.click();
-  } catch (err) {
-    alert("ओळखपत्र डाउनलोड करताना तांत्रिक अडचण आली. कृपया पुन्हा प्रयत्न करा.");
-  } finally {
-    btn.innerHTML = oldHtml;
-    btn.disabled = false;
-  }
-}
-
-function shareOnWhatsApp() {
-  if (!currentCardMember) return;
-  const mId = currentCardMember.memberId || currentCardMember.id || "";
-  const wadiText = currentCardMember.wadi ? ` (${currentCardMember.wadi})` : "";
-  const shareText =
-    `मी *पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)* चा अधिकृत सभासद झालो आहे! आपण सुद्धा आजच सभासद व्हा!\n` +
-    `सभासद क्रमांक: *${mId}*\n` +
-    `गाव: ${currentCardMember.village}${wadiText}\n` +
-    `वेबसाइट: ${WEBSITE_MEMBERS_URL}`;
-
-  window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, "_blank");
-}
-
-// नवीन सभासद नोंदणी सबमिट
-document.getElementById("memberForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
-  const btn = document.getElementById("submitBtn");
-  const oldHtml = btn.innerHTML;
-  btn.disabled = true;
-  btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>नोंदणी सुरू आहे... कृपया थांबा';
-  document.getElementById("formMessage").classList.add("hidden");
-
-  const payload = {
-    action: "register",
-    name: document.getElementById("fullName").value.trim(),
-    village: document.getElementById("village").value,
-    wadi: document.getElementById("wadi").value.trim(),
-    mobile: document.getElementById("mobile").value.trim(),
-    email: document.getElementById("email").value.trim(),
-    memberType: document.getElementById("memberType").value,
-    photoBase64: selectedPhotoBase64,
-    photoMime: selectedPhotoMime
-  };
-
-  try {
-    const res = await fetch(SCRIPT_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-
-    if (data.status === "success") {
-      if (data.verificationStatus === "Pending" && data.userToAdminWaLink) {
-        showMessage(data.message || "नोंदणी झाली आहे! आता वर दिलेल्या बटनावर क्लिक करून WhatsApp वर कोड पाठवा.", "success");
-        showPendingBox(data);
-      } else {
-        showMessage(data.message || "तुमची सभासद नोंदणी यशस्वीरीत्या पूर्ण झाली आहे!", "success");
-        showIDCard({
-          memberId: data.memberId,
-          date: data.date,
-          name: data.name,
-          village: data.village,
-          wadi: data.wadi,
-          memberType: data.memberType,
-          photoUrl: data.photoUrl,
-          localPhoto: selectedPhotoBase64
-        }, "नोंदणी यशस्वी! जय मल्हार!");
-        loadStatsOnly();
-      }
-      document.getElementById("memberForm").reset();
-      selectedPhotoBase64 = "";
-      document.getElementById("photoPreviewWrap").classList.add("hidden");
-    } else if (data.status === "duplicate") {
-      showMessage(data.message || "या मोबाईल क्रमांकाची नोंदणी आधीच झालेली आहे.", "warning");
-      if (data.verificationStatus !== "Pending" && data.memberId) {
-        showIDCard({
-          memberId: data.memberId,
-          date: data.date,
-          name: data.name,
-          village: data.village,
-          wadi: data.wadi,
-          memberType: data.memberType,
-          photoUrl: data.photoUrl
-        }, "नोंदणी आधीच उपलब्ध आहे");
-      }
-    } else {
-      showMessage(data.message || "नोंदणी करताना त्रुटी आली.", "error");
-    }
-  } catch (err) {
-    showMessage("सर्व्हरशी संपर्क होऊ शकला नाही. कृपया पुन्हा प्रयत्न करा.", "error");
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = oldHtml;
-  }
-});
-
-// फोटो अपडेट सबमिट
-document.getElementById("editPhotoForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
-  const btn = document.getElementById("editPhotoBtn");
-  const oldHtml = btn.innerHTML;
-  const memberId = document.getElementById("editMemberId").value.trim().toUpperCase();
-  const mobile = document.getElementById("editMobile").value.trim();
-
-  if (!editPhotoBase64) {
-    showEditMessage("कृपया नवीन फोटो निवडा.", "error");
-    return;
-  }
-
-  btn.disabled = true;
-  btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>फोटो अपडेट होत आहे...';
-  document.getElementById("editPhotoMsg").classList.add("hidden");
-
-  try {
-    const res = await fetch(SCRIPT_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({
-        action: "edit_photo",
-        memberId: memberId,
-        mobile: mobile,
-        photoBase64: editPhotoBase64,
-        photoMime: editPhotoMime
-      })
-    });
-    const data = await res.json();
-
-    if (data.status === "success") {
-      showEditMessage(data.message || "✅ तुमचा फोटो यशस्वीरित्या अपडेट झाला आहे!", "success");
-      if (currentCardMember && String(currentCardMember.memberId || currentCardMember.id).toUpperCase() === memberId) {
-        currentCardMember.localPhoto = editPhotoBase64;
-        currentCardMember.photoUrl = data.photoUrl;
-        showIDCard(currentCardMember, "फोटो अपडेट झाला! जय मल्हार!");
-      }
-      document.getElementById("editPhotoForm").reset();
-      editPhotoBase64 = "";
-      document.getElementById("editPhotoPreviewWrap").classList.add("hidden");
-    } else {
-      showEditMessage(data.message || "फोटो अपडेट करता आला नाही.", "error");
-    }
-  } catch (err) {
-    showEditMessage("सर्व्हरशी संपर्क होऊ शकला नाही. कृपया पुन्हा प्रयत्न करा.", "error");
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = oldHtml;
-  }
-});
-
-async function loadStatsOnly() {
-  try {
-    const res = await fetch(`${SCRIPT_URL}?t=${Date.now()}`);
-    const data = await res.json();
-    if (data.status !== "success") return;
-
-    const list = data.members || [];
-    document.getElementById("statTotal").textContent = list.length;
-    document.getElementById("statLife").textContent = list.filter(m => m.type.includes("आजीव")).length;
-    document.getElementById("statRegular").textContent = list.filter(m => m.type.includes("साधारण") || m.type.includes("वार्षिक")).length;
-    document.getElementById("statHonorary").textContent = list.filter(m => m.type.includes("सन्माननीय")).length;
-
-    const requestedId = new URLSearchParams(window.location.search).get("id");
-    if (requestedId) {
-      const found = list.find(m => m.id.toLowerCase() === requestedId.toLowerCase());
-      if (found) showIDCard(found, "तुमचे अधिकृत डिजिटल ओळखपत्र");
-    }
-  } catch (err) {
-    // Keep 0 on error
-  }
-}
-
-const order=['mr','en','hi'];
-const T={
-mr:{langLabel:"भाषा: मराठी",nextLangHint:"English ↻",navTitle:"पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)",navSub:"अधिकृत वेबसाइट | स्थापना - २०२३ | नोंदणी क्र. 0001983/2026",mHome:"मुख्य पान (Home)",mAbout:"परिचय व उद्दिष्टे",mComm:"कार्यकारिणी कमिटी",mMem:"सभासद सहभाग",mEv:"प्रमुख उपक्रम",mGal:"फोटो गॅलरी",mNot:"महत्त्वाच्या सूचना",mCon:"संपर्क (Contact Us)",pageTag:"🚩 जय मल्हार • ऑनलाइन सभासद पोर्टल 🚩",pageTitle:"सभासद नोंदणी व डिजिटल ओळखपत्र",pageSub:"पाचल पंचक्रोशी धनगर समाजाचे अधिकृत सभासद व्हा आणि WhatsApp व्हेरिफिकेशन पूर्ण होताच तुमचे डिजिटल सभासद ओळखपत्र (Digital ID Card) मिळवा.",sTotal:"एकूण सभासद",sLife:"आजीव सभासद",sRegular:"साधारण/वार्षिक सभासद",sHonorary:"सन्मानीय सभासद",fTag:"ऑनलाइन अर्ज",fTitle:"नवीन सभासद नोंदणी फॉर्म",fAddress:"पत्ता: पाचल विद्यानगर, ता. राजापूर, जि. रत्नागिरी, महाराष्ट्र | संपर्क: +91 94211 24210",fCopy:"© २०२६ पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) — अधिकृत वेबसाइट (Official Website) | नोंदणी क्रमांक - 0001983/2026. सर्व हक्क राखीव."},
-en:{langLabel:"Language: English",nextLangHint:"हिंदी ↻",navTitle:"Pachal Panchkroshi Dhangar Samaj (Regd.)",navSub:"Official Website | Est. - 2023 | Reg. No. 0001983/2026",mHome:"Home",mAbout:"About Us",mComm:"Committee",mMem:"Members",mEv:"Events",mGal:"Gallery",mNot:"Notice",mCon:"Contact Us",pageTag:"🚩 Jai Malhar • Online Member Portal 🚩",pageTitle:"Member Registration & Digital ID Card",pageSub:"Become an official member of Pachal Panchkroshi Dhangar Samaj and receive your Digital ID Card upon WhatsApp verification.",sTotal:"Total Members",sLife:"Life Members",sRegular:"Regular / Annual Members",sHonorary:"Honorary Members",fTag:"Online Form",fTitle:"New Member Registration Form",fAddress:"Address: Pachal Vidyanagar, Tal. Rajapur, Dist. Ratnagiri, Maharashtra | Contact: +91 94211 24210",fCopy:"© 2026 Pachal Panchkroshi Dhangar Samaj (Regd. Sanstha) — Official Website | Reg. No. 0001983/2026. All Rights Reserved."},
-hi:{langLabel:"भाषा: हिंदी",nextLangHint:"मराठी ↻",navTitle:"पाचल पंचक्रोशी धनगर समाज (रजि. संस्था)",navSub:"आधिकारिक वेबसाइट | स्थापना - २०२३ | पंजीकरण क्र. 0001983/2026",mHome:"मुख्य पृष्ठ (Home)",mAbout:"परिचय व उद्देश्य",mComm:"कार्यकारिणी समिति",mMem:"सदस्य सहभागिता",mEv:"प्रमुख कार्यक्रम",mGal:"फोटो गैलरी",mNot:"महत्वपूर्ण सूचनाएं",mCon:"संपर्क (Contact Us)",pageTag:"🚩 जय मल्हार • ऑनलाइन सदस्य पोर्टल 🚩",pageTitle:"सदस्य पंजीकरण व डिजिटल पहचान पत्र",pageSub:"पाचल पंचक्रोशी धनगर समाज के आधिकारिक सदस्य बनें और WhatsApp वेरिफिकेशन पूर्ण होते ही अपना डिजिटल पहचान पत्र प्राप्त करें।",sTotal:"कुल सदस्य",sLife:"आजीवन सदस्य",sRegular:"साधारण / वार्षिक सदस्य",sHonorary:"सम्माननीय सदस्य",fTag:"ऑनलाइन आवेदन",fTitle:"नया सदस्य पंजीकरण फॉर्म",fAddress:"पता: पाचल विद्यानगर, तहसील राजापुर, जिला रत्नागिरी, महाराष्ट्र | संपर्क: +91 94211 24210",fCopy:"© २०२६ पाचल पंचक्रोशी धनगर समाज (रजि. संस्था) — आधिकारिक वेबसाइट (Official Website) | पंजीकरण क्रमांक - 0001983/2026. सर्वाधिकार सुरक्षित।"}
-};
-let cur=localStorage.getItem('ppds_lang')||'mr';
-function applyLang(l){cur=l;localStorage.setItem('ppds_lang',l);document.documentElement.lang=l;const d=T[l];document.querySelectorAll('[data-k]').forEach(e=>{if(d[e.dataset.k])e.textContent=d[e.dataset.k]})}
-function cycleLang(){const next=order[(order.indexOf(cur)+1)%order.length];applyLang(next)}
-function toggleMenu(){const m=document.getElementById('dropdown-menu'),i=document.getElementById('menu-icon');m.classList.toggle('hidden');i.classList.toggle('fa-bars');i.classList.toggle('fa-times')}
-document.addEventListener('click',e=>{const m=document.getElementById('dropdown-menu'),b=document.getElementById('menu-toggle');if(!m.contains(e.target)&&!b.contains(e.target)&&!m.classList.contains('hidden'))toggleMenu()});
-applyLang(cur);
-loadStatsOnly();
-</script>
-</body>
-</html>
+  <div class="grid sm:grid-cols-2 gap-5">
+    <div>
+      <label class="block text-sm font-bold text-maroon mb-1.5">गाव (पाचल पंचक्रोशी) <span class="text-red-600">*</span></label>
+      <select id="village" required class="w-full rounded-xl border-2 border-amber-300 bg-white px-4 py-3 text-sm focus:outline-none focus:border-maroon">
+        <option value="">-- गाव निवडा --</option>
+        <option value="पाचल">पाचल</option>
+        <option value="तळवडे">तळवडे</option>
+        <option value="ताम्हाणे">ताम्हाणे</option>
+        <option value="आजीवली">आजीवली</option>
+        <option
