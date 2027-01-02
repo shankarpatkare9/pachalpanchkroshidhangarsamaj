@@ -72,7 +72,7 @@
         margin: 0 !important;
         padding: 0 !important;
       }
-      .no-print, #toast, #loginScreen, header, #panel-gallery, #panel-notices, #panel-news {
+      .no-print, #toast, #loginScreen, header, #panel-gallery, #panel-notices, #panel-news, #panel-members {
         display: none !important;
       }
       #dashboard, main, #panel-letterhead, .a4-scroll-wrap {
@@ -244,7 +244,7 @@
 
     <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
       <!-- Navigation Tabs -->
-      <div class="no-print mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-4">
+      <div class="no-print mb-6 grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
         <button type="button" data-tab="gallery" class="tab-btn active flex flex-col items-center justify-center gap-1 rounded-xl border border-gray-300 bg-white px-2 py-3 text-xs font-bold text-gray-700 transition sm:flex-row sm:gap-2 sm:text-sm">
           <i class="fa-regular fa-images text-base"></i>
           <span>गॅलरी फोटो</span>
@@ -263,7 +263,13 @@
           <span id="countNews" class="rounded-full bg-gold/25 px-2 py-0.5 text-[11px] font-bold">0</span>
         </button>
 
-        <button type="button" data-tab="letterhead" class="tab-btn flex flex-col items-center justify-center gap-1 rounded-xl border border-gray-300 bg-white px-2 py-3 text-xs font-bold text-gray-700 transition sm:flex-row sm:gap-2 sm:text-sm">
+        <button type="button" data-tab="members" class="tab-btn flex flex-col items-center justify-center gap-1 rounded-xl border border-gray-300 bg-white px-2 py-3 text-xs font-bold text-gray-700 transition sm:flex-row sm:gap-2 sm:text-sm">
+          <i class="fa-solid fa-users text-base"></i>
+          <span>सभासद</span>
+          <span id="countMembers" class="rounded-full bg-gold/25 px-2 py-0.5 text-[11px] font-bold">0</span>
+        </button>
+
+        <button type="button" data-tab="letterhead" class="tab-btn col-span-2 flex flex-col items-center justify-center gap-1 rounded-xl border border-gray-300 bg-white px-2 py-3 text-xs font-bold text-gray-700 transition sm:col-span-1 sm:flex-row sm:gap-2 sm:text-sm">
           <i class="fa-solid fa-file-signature text-base"></i>
           <span>लेटरहेड</span>
         </button>
@@ -496,7 +502,134 @@
         </div>
       </section>
 
-      <!-- TAB 4: LETTERHEAD -->
+      <!-- TAB 4: MEMBERS (व्हेरिफिकेशन + थेट नोंदणी + यादी) -->
+      <section id="panel-members" class="tab-panel hidden gap-6 lg:grid-cols-12">
+        <div class="space-y-6 lg:col-span-5">
+          <!-- सभासद Admin PIN -->
+          <div class="rounded-2xl border border-gold/40 bg-white p-4 shadow-md">
+            <label for="memberAdminPin" class="mb-1 block text-sm font-bold text-maroon">
+              <i class="fa-solid fa-key mr-1.5"></i>सभासद Admin PIN
+            </label>
+            <input
+              type="password"
+              id="memberAdminPin"
+              placeholder="तुमचा Admin PIN टाका (उदा. 1234)"
+              class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none"
+            >
+          </div>
+
+          <!-- १. WhatsApp कोड व्हेरिफाय करा -->
+          <div class="rounded-2xl border border-gold/40 bg-white p-5 shadow-md">
+            <h2 class="mb-4 flex items-center gap-2 border-b pb-3 text-lg font-bold text-maroon">
+              <i class="fa-solid fa-circle-check text-emerald-600"></i>
+              १. युजर कोड व्हेरिफाय करा
+            </h2>
+            <form id="memberVerifyForm" class="space-y-3">
+              <div>
+                <label for="mVerifyMobile" class="mb-1 block text-sm font-semibold">युजरचा १० अंकी मोबाईल नंबर *</label>
+                <input type="tel" id="mVerifyMobile" maxlength="10" required placeholder="उदा. 9876543210" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-maroon focus:outline-none">
+              </div>
+              <div>
+                <label for="mVerifyCode" class="mb-1 block text-sm font-semibold">WhatsApp वर आलेला ४ अंकी कोड *</label>
+                <input type="number" id="mVerifyCode" required placeholder="उदा. 4829" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-sm focus:border-maroon focus:outline-none">
+              </div>
+              <button
+                type="submit"
+                id="mVerifyBtn"
+                class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 py-3 text-sm font-bold text-white shadow transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <i class="fa-solid fa-check-double"></i>
+                <span>Verify व Approve करा</span>
+              </button>
+              <div id="mVerifyResult" class="hidden rounded-xl border p-3 text-center text-xs font-semibold"></div>
+            </form>
+          </div>
+
+          <!-- २. थेट सभासद जोडा (Direct Verified) -->
+          <div class="rounded-2xl border border-gold/40 bg-white p-5 shadow-md">
+            <h2 class="mb-4 flex items-center gap-2 border-b pb-3 text-lg font-bold text-maroon">
+              <i class="fa-solid fa-user-plus"></i>
+              २. थेट सभासद जोडा (Direct Verified)
+            </h2>
+            <form id="memberAddForm" class="space-y-3">
+              <div>
+                <label for="mAddName" class="mb-1 block text-sm font-semibold">पूर्ण नाव *</label>
+                <input type="text" id="mAddName" required placeholder="सभासदाचे पूर्ण नाव" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none">
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="mAddVillage" class="mb-1 block text-sm font-semibold">गाव *</label>
+                  <input type="text" id="mAddVillage" required placeholder="गावाचे नाव" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none">
+                </div>
+                <div>
+                  <label for="mAddWadi" class="mb-1 block text-sm font-semibold">वाडी (ऐच्छिक)</label>
+                  <input type="text" id="mAddWadi" placeholder="वाडीचे नाव" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none">
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="mAddMobile" class="mb-1 block text-sm font-semibold">१० अंकी मोबाईल *</label>
+                  <input type="tel" id="mAddMobile" maxlength="10" required placeholder="मोबाईल नंबर" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none">
+                </div>
+                <div>
+                  <label for="mAddEmail" class="mb-1 block text-sm font-semibold">ईमेल (ऐच्छिक)</label>
+                  <input type="email" id="mAddEmail" placeholder="ईमेल आयडी" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-maroon focus:outline-none">
+                </div>
+              </div>
+              <div>
+                <label for="mAddType" class="mb-1 block text-sm font-semibold">सभासद प्रकार</label>
+                <select id="mAddType" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm focus:border-maroon focus:outline-none">
+                  <option value="साधारण / वार्षिक सभासद">साधारण / वार्षिक सभासद</option>
+                  <option value="आजीव सभासद">आजीव सभासद</option>
+                  <option value="हितचिंतक सभासद">हितचिंतक सभासद</option>
+                </select>
+              </div>
+              <div>
+                <label class="mb-1 block text-sm font-semibold">फोटो (ऐच्छिक)</label>
+                <input
+                  type="file"
+                  id="mAddPhoto"
+                  accept="image/*"
+                  class="block w-full cursor-pointer rounded-xl border border-dashed border-maroon/50 bg-maroon/5 p-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-maroon file:px-3 file:py-1 file:text-xs file:font-bold file:text-gold-light"
+                >
+                <p id="mAddSizeInfo" class="mt-1 hidden text-xs font-medium text-emerald-700"></p>
+              </div>
+              <button
+                type="submit"
+                id="mAddBtn"
+                class="flex w-full items-center justify-center gap-2 rounded-xl bg-maroon py-3 text-sm font-bold text-gold-light shadow transition hover:bg-maroon-dark disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <i class="fa-solid fa-user-check"></i>
+                <span>थेट Approved जोडा</span>
+              </button>
+              <div id="mAddResult" class="hidden rounded-xl border p-3 text-center text-xs font-semibold"></div>
+            </form>
+          </div>
+        </div>
+
+        <!-- उजवी बाजू: Approved सभासद यादी -->
+        <div class="lg:col-span-7">
+          <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-md">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+              <h2 class="flex items-center gap-2 text-lg font-bold text-maroon">
+                <i class="fa-solid fa-address-book"></i>
+                Approved सभासद यादी
+              </h2>
+              <input
+                type="text"
+                id="memberSearchInput"
+                placeholder="नाव, गाव किंवा ID शोधा..."
+                class="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-xs focus:border-maroon focus:outline-none sm:w-56"
+              >
+            </div>
+            <div id="membersList" class="max-h-[750px] space-y-2.5 overflow-y-auto pr-1">
+              <p class="py-8 text-center text-sm text-gray-500">डेटा लोड होत आहे...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: LETTERHEAD -->
       <section id="panel-letterhead" class="tab-panel hidden">
         <!-- कंट्रोल बार -->
         <div class="no-print mx-auto mb-4 flex max-w-[210mm] flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[#FACC15] bg-[#4A0707] px-4 py-3 text-white shadow-lg">
@@ -624,6 +757,8 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzmB29qwlQ4mxXGtbKYpZ1TXCedAHvl8jBeIzROPFcatY-FZKUNcT2xfZfmo7Kp-k2Esg/exec";
+    const MEMBERS_API_URL = "https://script.google.com/macros/s/AKfycbx5QZiA9TtbTehy4WN2tpiGI6Bl6bT77Tx4vVmil_l9Q_PUZnCLmtTgncAWEM5i9Juyww/exec";
+
     const SITE_URL = "https://pachalpanchkroshidhangarsamaj.online";
     const SESSION_KEY = "ppds_admin_session_pw";
     const SESSION_USER_KEY = "ppds_admin_session_user";
@@ -632,6 +767,8 @@
     let currentPassword = "";
     let galCompressed = null;
     let newsCompressed = null;
+    let memberPhotoCompressed = null;
+    let allApprovedMembers = [];
     let toastTimer = null;
 
     // Helpers
@@ -712,6 +849,24 @@
         return JSON.parse(text);
       } catch (e) {
         throw new Error("सर्व्हरकडून अवैध प्रतिसाद आला.");
+      }
+    }
+
+    async function postMembersAPI(payload) {
+      if (!MEMBERS_API_URL || !MEMBERS_API_URL.startsWith("http")) {
+        throw new Error("कृपया कोडमध्ये MEMBERS_API_URL टाका.");
+      }
+      const res = await fetch(MEMBERS_API_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error("सभासद सर्व्हरकडून अवैध प्रतिसाद आला.");
       }
     }
 
@@ -906,6 +1061,25 @@
       }
     });
 
+    document.getElementById("mAddPhoto").addEventListener("change", async e => {
+      const file = e.target.files[0];
+      const info = document.getElementById("mAddSizeInfo");
+      memberPhotoCompressed = null;
+      if (!file) {
+        info.classList.add("hidden");
+        return;
+      }
+      info.textContent = "फोटो तयार होत आहे...";
+      info.classList.remove("hidden");
+      try {
+        memberPhotoCompressed = await compressImage(file, 800, 0.8);
+        info.textContent = `फोटो तयार! (${memberPhotoCompressed.origKB} KB → ${memberPhotoCompressed.finalKB} KB)`;
+      } catch (err) {
+        info.textContent = err.message;
+        e.target.value = "";
+      }
+    });
+
     // Load Data
     async function loadAllData() {
       const refreshBtn = document.getElementById("refreshAllBtn");
@@ -921,10 +1095,186 @@
         renderNewsList(data.news || []);
       } catch (err) {
         showToast("डेटा लोड करताना त्रुटी: " + err.message, "error");
-      } finally {
-        if (origIcon) origIcon.classList.remove("fa-spin");
+      }
+
+      await loadMembersData();
+
+      if (origIcon) origIcon.classList.remove("fa-spin");
+    }
+
+    async function loadMembersData() {
+      const box = document.getElementById("membersList");
+      if (!MEMBERS_API_URL || !MEMBERS_API_URL.startsWith("http")) {
+        box.innerHTML = '<p class="rounded-xl bg-amber-50 p-4 text-center text-xs font-semibold text-amber-800">कृपया कोडमध्ये MEMBERS_API_URL च्या जागी तुमची सभासद Apps Script URL टाका.</p>';
+        return;
+      }
+      try {
+        const res = await fetch(`${MEMBERS_API_URL}?t=${Date.now()}`, { redirect: "follow" });
+        const data = await res.json();
+        if (data.status === "success") {
+          allApprovedMembers = (data.members || []).slice().reverse();
+          document.getElementById("countMembers").textContent = allApprovedMembers.length;
+          renderMembersList(allApprovedMembers);
+        }
+      } catch (err) {
+        box.innerHTML = '<p class="py-6 text-center text-xs text-red-600">सभासद यादी लोड करताना अडचण आली.</p>';
       }
     }
+
+    function renderMembersList(items) {
+      const box = document.getElementById("membersList");
+      if (!items.length) {
+        box.innerHTML = '<p class="rounded-xl bg-gray-50 py-10 text-center text-sm text-gray-500">एकही Approved सभासद सापडला नाही.</p>';
+        return;
+      }
+      box.innerHTML = items.map(m => {
+        const idCardUrl = `${SITE_URL}/members?id=${encodeURIComponent(m.id)}`;
+        return `
+          <div class="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50/70 p-3 transition hover:border-gold">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="rounded-full bg-maroon/10 px-2 py-0.5 text-[11px] font-bold text-maroon">${esc(m.id)}</span>
+                <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">Approved</span>
+                <span class="text-[11px] text-gray-500">${esc(m.date)}</span>
+              </div>
+              <h3 class="mt-1 truncate text-sm font-bold text-gray-900">${esc(m.name)}</h3>
+              <p class="text-xs text-gray-600">
+                ${esc(m.village)}${m.wadi ? " (" + esc(m.wadi) + ")" : ""} • ${esc(m.type)}
+              </p>
+            </div>
+            <div class="flex shrink-0 flex-col gap-1.5">
+              <a href="${esc(idCardUrl)}" target="_blank" rel="noopener" class="rounded-lg bg-maroon px-2.5 py-1 text-center text-[11px] font-semibold text-gold-light hover:bg-maroon-dark">
+                <i class="fa-solid fa-id-card mr-1"></i>ID Card
+              </a>
+              <button type="button" data-copy="${esc(idCardUrl)}" class="rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-gray-700 hover:bg-gray-100">
+                <i class="fa-regular fa-copy mr-1"></i>लिंक
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("memberSearchInput").addEventListener("input", e => {
+      const q = e.target.value.trim().toLowerCase();
+      if (!q) {
+        renderMembersList(allApprovedMembers);
+        return;
+      }
+      const filtered = allApprovedMembers.filter(m =>
+        String(m.name || "").toLowerCase().includes(q) ||
+        String(m.village || "").toLowerCase().includes(q) ||
+        String(m.id || "").toLowerCase().includes(q)
+      );
+      renderMembersList(filtered);
+    });
+
+    // Submit Member Verify
+    document.getElementById("memberVerifyForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const pin = document.getElementById("memberAdminPin").value.trim();
+      const mobile = document.getElementById("mVerifyMobile").value.trim();
+      const code = document.getElementById("mVerifyCode").value.trim();
+      const resBox = document.getElementById("mVerifyResult");
+      const btn = document.getElementById("mVerifyBtn");
+      const defaultHtml = '<i class="fa-solid fa-check-double"></i><span>Verify व Approve करा</span>';
+
+      if (!pin) {
+        showToast("कृपया वरती सभासद Admin PIN टाका.", "error");
+        document.getElementById("memberAdminPin").focus();
+        return;
+      }
+
+      setBtnLoading(btn, true, "व्हेरिफाय होत आहे...", defaultHtml);
+      resBox.classList.add("hidden");
+
+      try {
+        const res = await postMembersAPI({ action: "verify", pin, mobile, code });
+        resBox.classList.remove("hidden");
+        if (res.status === "success") {
+          resBox.className = "rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-center text-xs font-semibold text-emerald-900";
+          resBox.innerHTML = `
+            <p>${esc(res.message)}</p>
+            <div class="mt-2 flex flex-wrap justify-center gap-2">
+              ${res.waLink ? `<a href="${esc(res.waLink)}" target="_blank" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-white hover:bg-emerald-700"><i class="fa-brands fa-whatsapp mr-1"></i>स्वागत मेसेज पाठवा</a>` : ""}
+              ${res.idCardLink ? `<a href="${esc(res.idCardLink)}" target="_blank" class="rounded-lg bg-maroon px-3 py-1.5 text-gold-light hover:bg-maroon-dark"><i class="fa-solid fa-id-card mr-1"></i>ID Card पहा</a>` : ""}
+            </div>
+          `;
+          showToast(res.message, "success");
+          e.target.reset();
+          loadMembersData();
+        } else {
+          resBox.className = "rounded-xl border border-red-300 bg-red-50 p-3 text-center text-xs font-semibold text-red-800";
+          resBox.textContent = res.message || "व्हेरिफिकेशन अपयशी.";
+          showToast(res.message || "व्हेरिफिकेशन अपयशी.", "error");
+        }
+      } catch (err) {
+        showToast("त्रुटी: " + err.message, "error");
+      } finally {
+        setBtnLoading(btn, false, "", defaultHtml);
+      }
+    });
+
+    // Submit Direct Add Member
+    document.getElementById("memberAddForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const pin = document.getElementById("memberAdminPin").value.trim();
+      const resBox = document.getElementById("mAddResult");
+      const btn = document.getElementById("mAddBtn");
+      const defaultHtml = '<i class="fa-solid fa-user-check"></i><span>थेट Approved जोडा</span>';
+
+      if (!pin) {
+        showToast("कृपया वरती सभासद Admin PIN टाका.", "error");
+        document.getElementById("memberAdminPin").focus();
+        return;
+      }
+
+      setBtnLoading(btn, true, "सेव्ह होत आहे...", defaultHtml);
+      resBox.classList.add("hidden");
+
+      try {
+        const payload = {
+          action: "admin_add",
+          pin,
+          name: document.getElementById("mAddName").value.trim(),
+          village: document.getElementById("mAddVillage").value.trim(),
+          wadi: document.getElementById("mAddWadi").value.trim(),
+          mobile: document.getElementById("mAddMobile").value.trim(),
+          email: document.getElementById("mAddEmail").value.trim(),
+          memberType: document.getElementById("mAddType").value
+        };
+        if (memberPhotoCompressed) {
+          payload.photoBase64 = memberPhotoCompressed.dataUrl;
+          payload.photoMime = memberPhotoCompressed.mime;
+        }
+
+        const res = await postMembersAPI(payload);
+        resBox.classList.remove("hidden");
+        if (res.status === "success") {
+          resBox.className = "rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-center text-xs font-semibold text-emerald-900";
+          resBox.innerHTML = `
+            <p>${esc(res.message)} (<b>${esc(res.memberId)}</b>)</p>
+            <div class="mt-2 flex flex-wrap justify-center gap-2">
+              ${res.waLink ? `<a href="${esc(res.waLink)}" target="_blank" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-white hover:bg-emerald-700"><i class="fa-brands fa-whatsapp mr-1"></i>स्वागत मेसेज पाठवा</a>` : ""}
+              ${res.idCardLink ? `<a href="${esc(res.idCardLink)}" target="_blank" class="rounded-lg bg-maroon px-3 py-1.5 text-gold-light hover:bg-maroon-dark"><i class="fa-solid fa-id-card mr-1"></i>ID Card पहा</a>` : ""}
+            </div>
+          `;
+          showToast(res.message, "success");
+          e.target.reset();
+          document.getElementById("mAddSizeInfo").classList.add("hidden");
+          memberPhotoCompressed = null;
+          loadMembersData();
+        } else {
+          resBox.className = "rounded-xl border border-red-300 bg-red-50 p-3 text-center text-xs font-semibold text-red-800";
+          resBox.textContent = res.message || "सभासद जोडता आला नाही.";
+          showToast(res.message || "सभासद जोडता आला नाही.", "error");
+        }
+      } catch (err) {
+        showToast("त्रुटी: " + err.message, "error");
+      } finally {
+        setBtnLoading(btn, false, "", defaultHtml);
+      }
+    });
 
     document.getElementById("refreshAllBtn").addEventListener("click", loadAllData);
 
